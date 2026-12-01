@@ -293,6 +293,43 @@ export class MailService {
     return admins.map((a) => a.email);
   }
 
+  /** One-time heads-up when a licensed EA opens its very first trade. */
+  async sendEaFirstTrade(info: {
+    account: string;
+    product: string;
+    customer?: string | null;
+    symbol: string;
+    side: string;
+    lots: number;
+    openPrice: number;
+    openTime: string;
+    strategy?: string | null;
+  }): Promise<void> {
+    const to = (await this.alertRecipients()).join(',');
+    if (!to) return;
+    const when = new Date(info.openTime).toLocaleString('en-GB', { timeZone: 'UTC' }) + ' UTC';
+    const subject = `TradeFx: first trade opened on account ${info.account}`;
+    const rows = [
+      ['Account', info.account],
+      ['Product', info.product],
+      ['Customer', info.customer ?? '—'],
+      ['Symbol', info.symbol],
+      ['Direction', info.side],
+      ['Lots', String(info.lots)],
+      ['Open price', String(info.openPrice)],
+      ['Strategy', info.strategy ? `Sanket-Strat-${info.strategy}` : '—'],
+      ['Opened', when],
+    ];
+    const html =
+      `<h2>Your EA just took its first trade</h2>` +
+      `<table cellpadding="6" style="border-collapse:collapse">` +
+      rows.map(([k, v]) => `<tr><td style="color:#667"><b>${k}</b></td><td>${v}</td></tr>`).join('') +
+      `</table><p>Follow it live on the EA Monitor at <a href="https://tradefx.in/dashboard/ea">tradefx.in</a>.</p>`;
+    const text = `Your EA opened its first trade.\n` + rows.map(([k, v]) => `${k}: ${v}`).join('\n') +
+      `\n\nLive monitor: https://tradefx.in/dashboard/ea`;
+    await this.send({ to, subject, html, text });
+  }
+
   /**
    * Fire-and-forget alert on a failed execution. Skips when email/alerts are off, and
    * throttles per receiver+symbol so a broker outage can't flood the inbox.

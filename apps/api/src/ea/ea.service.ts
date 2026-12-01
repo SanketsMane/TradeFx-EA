@@ -4,6 +4,7 @@ import { createHmac } from 'node:crypto';
 import { EaAccountType, LicenseStatus, Platform, Prisma, Side } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { normalizeLicenseCode } from '../common/license-code';
+import { MailService } from '../mail/mail.service';
 import { EaVerifyDto } from './dto/ea-verify.dto';
 import { EaTradesDto } from './dto/ea-trades.dto';
 
@@ -23,6 +24,7 @@ export class EaService {
 
   constructor(
     private readonly prisma: PrismaService,
+    private readonly mail: MailService,
     config: ConfigService,
   ) {
     // Dedicated signing secret; falls back to the JWT secret so the app still boots.
@@ -130,6 +132,7 @@ export class EaService {
   async ingestTrades(dto: EaTradesDto): Promise<{ stored: number }> {
     const act = await this.matchedActivation(dto.code, dto.login);
     if (!act) return { stored: 0 };
+    const hadTradesBefore = await this.prisma.eaTrade.count({ where: { activationId: act.id } });
     let stored = 0;
     for (const t of dto.trades) {
       const data = {
@@ -155,7 +158,34 @@ export class EaService {
       stored++;
     }
     await this.prisma.eaActivation.update({ where: { id: act.id }, data: { lastSeenAt: new Date() } });
+    if (hadTradesBefore === 0 && stored > 0) void this.notifyFirstTrade(act.id, dto.trades);
     return { stored };
+  }
+
+  /** Send the one-time "first trade" email (best-effort). */
+  private async notifyFirstTrade(activationId: string, trades: EaTradesDto['trades']) {
+    try {
+      const first = [...trades].sort((a, b) => a.openTime.localeCompare(b.openTime))[0];
+      if (!first) return;
+      const a = await this.prisma.eaActivation.findUnique({
+        where: { id: activationId },
+        include: { license: { select: { productName: true, user: { select: { email: true, fullName: true } } } } },
+      });
+      if (!a) return;
+      await this.mail.sendEaFirstTrade({
+        account: a.accountLogin,
+        product: a.license.productName,
+        customer: a.license.user?.email,
+        symbol: first.symbol,
+        side: first.side,
+        lots: first.lots,
+        openPrice: first.openPrice,
+        openTime: first.openTime,
+        strategy: first.strategy,
+      });
+    } catch (e) {
+      this.log.warn(`first-trade email failed: ${String(e)}`);
+    }
   }
 
   // ---- admin monitor (called by the dashboard, JWT-protected) -------------
