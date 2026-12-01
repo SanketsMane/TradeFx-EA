@@ -12,6 +12,7 @@ import {
   LogOut,
   Menu,
   MonitorSmartphone,
+  Cpu,
   PanelLeftClose,
   PanelLeftOpen,
   FileText,
@@ -171,6 +172,7 @@ export default function DashboardLayout() {
       items: [
         { to: '/dashboard/copiers', label: 'EA Masters', icon: Copy },
         { to: '/dashboard/monitor', label: 'Live Monitor', icon: Activity },
+        { to: '/dashboard/ea', label: 'EA Monitor', icon: Cpu },
         { to: '/dashboard/history', label: 'Trade History', icon: History },
         { to: '/dashboard/reports', label: 'Reports', icon: BarChart3 },
       ],

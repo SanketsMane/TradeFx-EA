@@ -23,6 +23,7 @@ import { UsersModule } from './users/users.module';
 import { BrokersModule } from './brokers/brokers.module';
 import { PortalModule } from './portal/portal.module';
 import { HealthModule } from './health/health.module';
+import { EaModule } from './ea/ea.module';
 import { SeedModule } from './seed/seed.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
@@ -55,6 +56,7 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
     BrokersModule,
     PortalModule,
     HealthModule,
+    EaModule,
     SeedModule,
   ],
   providers: [

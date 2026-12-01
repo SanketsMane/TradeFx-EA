@@ -993,3 +993,49 @@ export const adminBrokersApi = {
     apiFetch<AdminBroker>(`/brokers/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
   remove: (id: string) => apiFetch<void>(`/brokers/${id}`, { method: 'DELETE' }),
 };
+
+// ---------------------------------------------------------------------------
+// EA licensing monitor — live view of running Expert Advisors and their trades
+// ---------------------------------------------------------------------------
+export interface EaActivation {
+  id: string;
+  account: string;
+  accountType: 'DEMO' | 'REAL';
+  broker: string | null;
+  server: string;
+  platform: Platform;
+  status: 'ACTIVE' | 'BLOCKED';
+  eaVersion: string | null;
+  balance: string | null;
+  equity: string | null;
+  openPositions: number;
+  lastSeenAt: string | null;
+  online: boolean;
+  tradeCount: number;
+  customer: { email: string; fullName: string | null } | null;
+  product: string;
+  licenseCode: string;
+}
+
+export interface EaTrade {
+  id: string;
+  ticket: string;
+  strategy: string | null;
+  symbol: string;
+  side: Side;
+  lots: string;
+  openPrice: string;
+  openTime: string;
+  sl: string | null;
+  tp: string | null;
+  closePrice: string | null;
+  closeTime: string | null;
+  profit: string | null;
+  reason: string | null;
+  open: boolean;
+}
+
+export const eaApi = {
+  activations: () => apiFetch<EaActivation[]>('/ea/activations'),
+  trades: (id: string, limit = 200) => apiFetch<EaTrade[]>(`/ea/activations/${id}/trades?limit=${limit}`),
+};

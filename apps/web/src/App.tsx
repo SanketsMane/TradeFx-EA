@@ -33,6 +33,7 @@ const AccountDetailPage = lazy(() => import('./pages/dashboard/AccountDetailPage
 const CopiersPage = lazy(() => import('./pages/dashboard/CopiersPage'));
 const CopierDetailPage = lazy(() => import('./pages/dashboard/CopierDetailPage'));
 const MonitorPage = lazy(() => import('./pages/dashboard/MonitorPage'));
+const EaMonitorPage = lazy(() => import('./pages/dashboard/EaMonitorPage'));
 const HistoryPage = lazy(() => import('./pages/dashboard/HistoryPage'));
 const ReportsPage = lazy(() => import('./pages/dashboard/ReportsPage'));
 const UsersPage = lazy(() => import('./pages/dashboard/UsersPage'));
@@ -144,6 +145,7 @@ export default function App() {
           <Route path="copiers" element={<CopiersPage />} />
           <Route path="copiers/:id" element={<CopierDetailPage />} />
           <Route path="monitor" element={<MonitorPage />} />
+          <Route path="ea" element={<EaMonitorPage />} />
           <Route path="history" element={<HistoryPage />} />
           <Route path="reports" element={<ReportsPage />} />
           {/* Customer-facing administration — readable by any staff member;

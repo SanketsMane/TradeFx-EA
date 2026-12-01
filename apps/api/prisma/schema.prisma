@@ -386,6 +386,8 @@ model BotLicense {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  eaActivation EaActivation?
+
   @@index([userId, status])
   @@map("bot_licenses")
 }
@@ -475,4 +477,83 @@ model OtpChallenge {
   @@index([phone, createdAt])
   @@index([expiresAt])
   @@map("otp_challenges")
+}
+
+// ---------------------------------------------------------------------------
+// EA licensing — the Expert Advisor verifies entitlement against the API
+// before it will trade, and reports its trades back for live monitoring.
+// ---------------------------------------------------------------------------
+
+enum EaAccountType {
+  DEMO
+  REAL
+}
+
+enum EaActivationStatus {
+  ACTIVE
+  BLOCKED
+}
+
+/// One EA installation, bound to the broker account it first ran on. A licence
+/// binds to the first account that activates it; any other account is refused.
+/// The account login is read by the EA from the terminal (not typed), so a
+/// customer cannot claim an account they are not actually running on.
+model EaActivation {
+  id        String     @id @default(uuid())
+  licenseId String     @unique
+  license   BotLicense @relation(fields: [licenseId], references: [id], onDelete: Cascade)
+
+  accountLogin String
+  accountType  EaAccountType
+  broker       String?
+  server       String
+  platform     Platform      @default(MT5)
+
+  status    EaActivationStatus @default(ACTIVE)
+  eaVersion String?
+
+  // Live snapshot for the admin monitor.
+  balance       Decimal?
+  equity        Decimal?
+  openPositions Int                @default(0)
+  lastIp        String?
+  lastSeenAt    DateTime?
+
+  firstSeenAt DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  trades      EaTrade[]
+
+  @@index([accountLogin])
+  @@index([lastSeenAt])
+  @@map("ea_activations")
+}
+
+/// Every trade the EA takes — stored for live monitoring and AI retraining.
+model EaTrade {
+  id           String       @id @default(uuid())
+  activationId String
+  activation   EaActivation @relation(fields: [activationId], references: [id], onDelete: Cascade)
+
+  ticket     String
+  strategy   String?
+  symbol     String
+  side       Side
+  lots       Decimal
+  openPrice  Decimal
+  openTime   DateTime
+  sl         Decimal?
+  tp         Decimal?
+  closePrice Decimal?
+  closeTime  DateTime?
+  profit     Decimal?
+  reason     String? // SL | TP | EA | manual
+  open       Boolean  @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([activationId, ticket])
+  @@index([activationId, openTime])
+  @@map("ea_trades")
 }
