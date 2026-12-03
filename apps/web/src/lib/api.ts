@@ -649,7 +649,51 @@ export const settingsApi = {
       body: JSON.stringify(body),
     }),
   smtpClear: () => apiFetch<SmtpStatus>('/settings/smtp', { method: 'DELETE' }),
+
+  // ---- Oxapay (crypto payments) ----
+  oxapayStatus: () => apiFetch<OxapayStatus>('/settings/oxapay'),
+  oxapaySet: (body: OxapayInput) =>
+    apiFetch<OxapayStatus>('/settings/oxapay', { method: 'PUT', body: JSON.stringify(body) }),
 };
+
+export interface OxapayStatus {
+  enabled: boolean;
+  sandbox: boolean;
+  underpaidCoverage: string | null;
+  lifetimeMinutes: number | null;
+  feePaidByPayer: boolean;
+  callbackUrl: string | null;
+  returnUrl: string | null;
+  description: string | null;
+  thanksMessage: string | null;
+  logoLightUrl: string | null;
+  logoDarkUrl: string | null;
+  themeMode: string | null;
+  orgColor: string | null;
+  configured: boolean;
+  merchantKeyPreview: string | null;
+  payoutKeyConfigured: boolean;
+  updatedAt: string | null;
+}
+
+/** Any subset may be sent; a key field is only written when present (empty clears it). */
+export interface OxapayInput {
+  merchantKey?: string;
+  payoutKey?: string;
+  enabled?: boolean;
+  sandbox?: boolean;
+  underpaidCoverage?: string | null;
+  lifetimeMinutes?: number;
+  feePaidByPayer?: boolean;
+  callbackUrl?: string;
+  returnUrl?: string;
+  description?: string;
+  thanksMessage?: string;
+  logoLightUrl?: string;
+  logoDarkUrl?: string;
+  themeMode?: string;
+  orgColor?: string;
+}
 
 // ---------------------------------------------------------------------------
 // Public (no auth) — quote requests and self-service registration
@@ -1189,4 +1233,98 @@ export const eaApi = {
       method: 'PATCH',
       body: JSON.stringify({ on }),
     }),
+};
+
+// ---------------------------------------------------------------------------
+// Checkout — self-serve purchase (customer)
+// ---------------------------------------------------------------------------
+
+export interface CheckoutQuote {
+  productSlug: string;
+  productName: string;
+  currency: string;
+  accounts: number;
+  subtotal: string;
+  discount: string;
+  total: string;
+  coupon: { code: string; applied: boolean } | null;
+  lineItems: { label: string; quantity: number; unitAmount: string; amount: string }[];
+}
+
+export type OrderStatus =
+  | 'PENDING'
+  | 'AWAITING_PAYMENT'
+  | 'PAID'
+  | 'FULFILLED'
+  | 'EXPIRED'
+  | 'CANCELLED'
+  | 'FAILED';
+
+export interface OrderView {
+  id: string;
+  reference: string;
+  productSlug: string;
+  productName: string;
+  accounts: number;
+  currency: string;
+  subtotal: string;
+  discount: string;
+  total: string;
+  couponCode: string | null;
+  status: OrderStatus;
+  paymentUrl: string | null;
+  paymentStatus: string | null;
+  createdAt: string;
+  paidAt: string | null;
+}
+
+export const checkoutApi = {
+  quote: (input: { productSlug: string; accounts: number; couponCode?: string }) =>
+    apiFetch<CheckoutQuote>('/checkout/quote', { method: 'POST', body: JSON.stringify(input) }),
+  create: (input: {
+    productSlug: string;
+    accounts: number;
+    couponCode?: string;
+    idempotencyKey?: string;
+  }) => apiFetch<OrderView>('/checkout', { method: 'POST', body: JSON.stringify(input) }),
+  orders: () => apiFetch<OrderView[]>('/checkout/orders'),
+  order: (id: string) => apiFetch<OrderView>(`/checkout/orders/${id}`),
+};
+
+// ---------------------------------------------------------------------------
+// Coupons (admin)
+// ---------------------------------------------------------------------------
+
+export interface CouponView {
+  id: string;
+  code: string;
+  productSlug: string | null;
+  priceOverride: string;
+  currency: string;
+  expiresAt: string | null;
+  maxUses: number | null;
+  usedCount: number;
+  active: boolean;
+  note: string | null;
+  createdAt: string;
+}
+
+export interface CouponInput {
+  code: string;
+  productSlug?: string | null;
+  priceOverride: string;
+  currency?: string;
+  expiresAt?: string | null;
+  maxUses?: number | null;
+  active?: boolean;
+  note?: string;
+}
+
+export const couponsApi = {
+  list: () => apiFetch<CouponView[]>('/coupons'),
+  create: (body: CouponInput) =>
+    apiFetch<CouponView>('/coupons', { method: 'POST', body: JSON.stringify(body) }),
+  update: (id: string, body: Partial<CouponInput>) =>
+    apiFetch<CouponView>(`/coupons/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+  remove: (id: string) => apiFetch<void>(`/coupons/${id}`, { method: 'DELETE' }),
 };

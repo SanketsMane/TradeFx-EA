@@ -21,6 +21,8 @@ import {
   Settings,
   ShieldCheck,
   SlidersHorizontal,
+  Ticket,
+  Wallet,
   Users,
   X,
 } from 'lucide-react';
@@ -166,6 +168,7 @@ export default function DashboardLayout() {
         { to: '/dashboard/quotes', label: 'Quotations', icon: FileText },
         { to: '/dashboard/licenses', label: 'Licences', icon: KeyRound },
         { to: '/dashboard/pricing', label: 'Pricing', icon: Tag },
+        { to: '/dashboard/coupons', label: 'Coupons', icon: Ticket },
         { to: '/dashboard/brokers', label: 'Partner Brokers', icon: Building2 },
       ],
     },
@@ -185,6 +188,7 @@ export default function DashboardLayout() {
             label: 'Administration',
             items: [
               { to: '/dashboard/admins', label: 'Admins', icon: ShieldCheck },
+              { to: '/dashboard/payments', label: 'Payments', icon: Wallet },
               { to: '/dashboard/audit', label: 'Audit Log', icon: ScrollText },
               { to: '/dashboard/settings', label: 'Settings', icon: Settings },
             ] as NavItem[],

@@ -12,6 +12,7 @@ import {
   LogOut,
   Menu,
   MonitorSmartphone,
+  Receipt,
   ShoppingBag,
   Wallet,
   X,
@@ -64,6 +65,8 @@ export function PreviewBanner() {
 const nav = [
   { to: '/app', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/app/bots', label: 'My Expert Advisors', icon: Bot },
+  { to: '/app/buy', label: 'Buy a Bot', icon: ShoppingBag },
+  { to: '/app/orders', label: 'Orders & Invoices', icon: Receipt },
   { to: '/app/accounts', label: 'Trading Accounts', icon: Wallet },
   { to: '/app/broker', label: 'Open Broker Account', icon: Building2 },
   { to: '/app/quotes', label: 'My Quotations', icon: FileText },

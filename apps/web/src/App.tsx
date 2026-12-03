@@ -47,6 +47,8 @@ const UserDetailPage = lazy(() => import('./pages/dashboard/UserDetailPage'));
 const QuotesPage = lazy(() => import('./pages/dashboard/QuotesPage'));
 const LicensesPage = lazy(() => import('./pages/dashboard/LicensesPage'));
 const PricingPage = lazy(() => import('./pages/dashboard/PricingPage'));
+const CouponsPage = lazy(() => import('./pages/dashboard/CouponsPage'));
+const PaymentsPage = lazy(() => import('./pages/dashboard/PaymentsPage'));
 const BrokersPage = lazy(() => import('./pages/dashboard/BrokersPage'));
 const AdminsPage = lazy(() => import('./pages/dashboard/AdminsPage'));
 const AuditPage = lazy(() => import('./pages/dashboard/AuditPage'));
@@ -55,6 +57,8 @@ const PortalLayout = lazy(() => import('./components/layout/PortalLayout'));
 const PortalOverviewPage = lazy(() => import('./pages/portal/PortalOverviewPage'));
 const MyExpertAdvisorsPage = lazy(() => import('./pages/portal/MyExpertAdvisorsPage'));
 const BotDetailPage = lazy(() => import('./pages/portal/BotDetailPage'));
+const BuyPage = lazy(() => import('./pages/portal/BuyPage'));
+const OrdersPage = lazy(() => import('./pages/portal/OrdersPage'));
 const TradingAccountsPage = lazy(() => import('./pages/portal/TradingAccountsPage'));
 const BrokerAccountPage = lazy(() => import('./pages/portal/BrokerAccountPage'));
 const MyQuotesPage = lazy(() => import('./pages/portal/MyQuotesPage'));
@@ -137,6 +141,8 @@ export default function App() {
           <Route index element={<PortalOverviewPage />} />
           <Route path="bots" element={<MyExpertAdvisorsPage />} />
           <Route path="bots/:id" element={<BotDetailPage />} />
+          <Route path="buy" element={<BuyPage />} />
+          <Route path="orders" element={<OrdersPage />} />
           <Route path="accounts" element={<TradingAccountsPage />} />
           <Route path="broker" element={<BrokerAccountPage />} />
           <Route path="quotes" element={<MyQuotesPage />} />
@@ -170,7 +176,16 @@ export default function App() {
           <Route path="quotes" element={<QuotesPage />} />
           <Route path="licenses" element={<LicensesPage />} />
           <Route path="pricing" element={<PricingPage />} />
+          <Route path="coupons" element={<CouponsPage />} />
           <Route path="brokers" element={<BrokersPage />} />
+          <Route
+            path="payments"
+            element={
+              <RequireSuperAdmin>
+                <PaymentsPage />
+              </RequireSuperAdmin>
+            }
+          />
           <Route
             path="admins"
             element={
