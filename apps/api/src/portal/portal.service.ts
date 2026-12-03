@@ -1,10 +1,14 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { existsSync, readdirSync, statSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import {
   LicenseStatus,
   Prisma,
@@ -17,8 +21,18 @@ import { isOnline, serializeEaTrade, startOfTodayUtc, sumProfit } from '../commo
 import { AccountsService } from '../accounts/accounts.service';
 import { CopiersService } from '../copiers/copiers.service';
 import { Actor } from '../common/scope';
+import { ProductSlug } from '../common/catalog';
+import { RELEASES, presetLabel } from '../common/releases';
 import { isValidLicenseCode, normalizeLicenseCode } from '../common/license-code';
 import { LinkAccountDto } from './dto/link-account.dto';
+
+export interface LicenseFileMeta {
+  key: string;
+  filename: string;
+  label: string;
+  kind: 'ea' | 'preset';
+  bytes: number;
+}
 
 /**
  * What the EA itself reports about the account it runs on. For self-installed
@@ -82,7 +96,103 @@ export class PortalService {
     private readonly audit: AuditService,
     private readonly accounts: AccountsService,
     private readonly copiers: CopiersService,
+    private readonly config: ConfigService,
   ) {}
+
+  // -------------------------------------------------------------------------
+  // Downloads — the EA binary + preset files, gated to the licence owner
+  // -------------------------------------------------------------------------
+
+  /** Absolute base directory holding release files, or '' when not configured. */
+  private releasesDir(): string {
+    return this.config.get<string>('RELEASES_DIR', '') || '';
+  }
+
+  /** The customer's own licence, scoped to the caller. */
+  private async ownedLicense(id: string, actor: Actor) {
+    const license = await this.prisma.botLicense.findFirst({
+      where: { id, userId: actor.sub },
+      select: { id: true, productSlug: true, status: true },
+    });
+    if (!license) throw new NotFoundException('Licence not found');
+    return license;
+  }
+
+  /** List the files downloadable for a licence (EA + presets). */
+  async licenseFiles(
+    id: string,
+    actor: Actor,
+  ): Promise<{ version: string | null; files: LicenseFileMeta[] }> {
+    const license = await this.ownedLicense(id, actor);
+    const rel = RELEASES[license.productSlug as ProductSlug];
+    if (!rel) return { version: null, files: [] };
+
+    const base = this.releasesDir();
+    if (!base) return { version: rel.version, files: [] };
+
+    const files: LicenseFileMeta[] = [];
+    const eaPath = join(base, rel.dir, rel.eaFile);
+    if (existsSync(eaPath)) {
+      files.push({
+        key: 'ea',
+        filename: rel.eaFile,
+        label: 'Expert Advisor (MT5)',
+        kind: 'ea',
+        bytes: statSync(eaPath).size,
+      });
+    }
+    const presetsPath = join(base, rel.dir, rel.presetsSubdir);
+    if (existsSync(presetsPath)) {
+      for (const name of readdirSync(presetsPath)
+        .filter((f) => f.toLowerCase().endsWith('.set'))
+        .sort()) {
+        files.push({
+          key: `preset:${name}`,
+          filename: name,
+          label: presetLabel(name),
+          kind: 'preset',
+          bytes: statSync(join(presetsPath, name)).size,
+        });
+      }
+    }
+    return { version: rel.version, files };
+  }
+
+  /**
+   * Resolve one downloadable file for a licence to an absolute path, with the
+   * owner + status checks and strict filename validation (no path traversal:
+   * the requested name is reduced to its basename and must match the EA file or
+   * an existing `.set` in the presets folder).
+   */
+  async licenseFilePath(
+    id: string,
+    requested: string,
+    actor: Actor,
+  ): Promise<{ absPath: string; filename: string; size: number }> {
+    const license = await this.ownedLicense(id, actor);
+    if (license.status === LicenseStatus.REVOKED) {
+      throw new ForbiddenException('That licence has been revoked.');
+    }
+    const rel = RELEASES[license.productSlug as ProductSlug];
+    if (!rel) throw new NotFoundException('No downloads are available for this product yet.');
+
+    const safe = basename(requested);
+    if (safe !== requested || safe.includes('/') || safe.includes('\\')) {
+      throw new BadRequestException('Invalid file name.');
+    }
+    const base = this.releasesDir();
+    if (!base) throw new NotFoundException('Downloads are not available right now.');
+
+    let absPath: string | null = null;
+    if (safe === rel.eaFile) {
+      absPath = join(base, rel.dir, rel.eaFile);
+    } else if (safe.toLowerCase().endsWith('.set')) {
+      absPath = join(base, rel.dir, rel.presetsSubdir, safe);
+    }
+    if (!absPath || !existsSync(absPath)) throw new NotFoundException('File not found.');
+
+    return { absPath, filename: safe, size: statSync(absPath).size };
+  }
 
   // -------------------------------------------------------------------------
   // Licences

@@ -5,6 +5,7 @@ import { CheckCircle2, Clock, Download, ShieldCheck } from 'lucide-react';
 import { Dialog } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import LicenseCode from '@/components/portal/LicenseCode';
+import LicenseDownloads from '@/components/portal/LicenseDownloads';
 import ConnectedCelebration from '@/components/portal/ConnectedCelebration';
 import { portalApi, type EaLicense } from '@/lib/api';
 import { money } from '@/lib/format';
@@ -30,20 +31,20 @@ function sinceLabel(iso: string | null): string {
 
 const STEPS = [
   {
-    title: 'Download the Expert Advisor + set files',
-    body: 'The .ex5 and its preset (.set) files are in your welcome email. Keep them together — the presets hold the tuned settings.',
+    title: 'Copy the EA into MetaTrader 5',
+    body: 'In MT5 open File → Open Data Folder, then put SanketsGold.ex5 into MQL5/Experts and the .set files into MQL5/Presets. Restart MT5 (or right-click Navigator → Refresh).',
   },
   {
-    title: 'Enable Algo Trading in MetaTrader 5',
-    body: 'Open MT5, then turn on the “Algo Trading” button in the toolbar so the EA is allowed to place orders.',
+    title: 'Enable Algo Trading',
+    body: 'Turn on the “Algo Trading” button in the MT5 toolbar so the EA is allowed to place orders.',
   },
   {
     title: 'Attach the EA to a Gold (XAUUSD) chart',
-    body: 'Open an XAUUSD chart, then drag the Expert Advisor onto it. Load the matching .set file from the Inputs tab.',
+    body: 'Open an XAUUSD chart, drag the Expert Advisor onto it, and on the Inputs tab load the .set preset that matches your account size.',
   },
   {
     title: 'Paste your licence code and pick Demo or Real',
-    body: 'In the EA’s inputs, paste the licence code below and choose the account type. Click OK — the EA verifies with our server and starts.',
+    body: 'In the EA’s inputs, paste the licence code below and choose the account type. Click OK — the EA verifies with our server and starts. This page turns to Active automatically.',
   },
 ] as const;
 
@@ -178,7 +179,17 @@ export default function ActivateEaDialog({
           </div>
         </div>
 
+        {/* Downloads */}
+        <div>
+          <p className="mb-2 text-xs font-medium uppercase tracking-wider text-gray-400">
+            Download your files
+          </p>
+          <LicenseDownloads licenseId={shown.id} />
+        </div>
+
         {/* Steps */}
+        <p className="text-xs font-medium uppercase tracking-wider text-gray-400">Installation</p>
+
         <ol className="space-y-3">
           {STEPS.map((step, i) => (
             <li key={step.title} className="flex gap-3">

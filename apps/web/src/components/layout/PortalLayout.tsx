@@ -15,6 +15,7 @@ import {
   PanelLeftOpen,
   Receipt,
   Rocket,
+  Server,
   ShoppingBag,
   X,
 } from 'lucide-react';
@@ -86,6 +87,7 @@ const groups: { label: string; items: NavItem[] }[] = [
       { to: '/app/buy', label: 'Store', icon: ShoppingBag },
       { to: '/app/orders', label: 'Invoices', icon: Receipt },
       { to: '/app/broker', label: 'Recommended Broker', icon: Building2 },
+      { to: '/app/vps', label: 'Forex VPS', icon: Server },
     ],
   },
 ];

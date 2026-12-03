@@ -258,6 +258,38 @@ async function apiFetch<T>(path: string, options: RequestInit = {}, allowRefresh
   return (await res.json()) as T;
 }
 
+/**
+ * Download a file from an authenticated endpoint. A plain <a href> cannot carry
+ * the bearer token, so we fetch the bytes as a blob and trigger a save. Retries
+ * once through the refresh flow on a 401, like apiFetch.
+ */
+async function downloadFile(path: string, fallbackName: string, allowRefresh = true): Promise<void> {
+  const res = await fetch(`${API}${path}`, {
+    headers: { Authorization: `Bearer ${getToken() ?? ''}` },
+  });
+  if (res.status === 401 && allowRefresh) {
+    if (await tryRefresh()) return downloadFile(path, fallbackName, false);
+    logout();
+    if (window.location.pathname !== '/login') window.location.assign('/login');
+    throw new ApiError(401, 'Your session has expired. Please sign in again.');
+  }
+  if (!res.ok) throw new ApiError(res.status, await parseError(res));
+
+  const blob = await res.blob();
+  const cd = res.headers.get('content-disposition') ?? '';
+  const match = /filename="?([^"]+)"?/.exec(cd);
+  const name = match?.[1] ?? fallbackName;
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 // ---------------------------------------------------------------------------
 // Auth
 // ---------------------------------------------------------------------------
@@ -810,6 +842,21 @@ export interface EaLicense {
   eaActivation: EaLicenseActivation | null;
 }
 
+/** A downloadable file for a licence — the EA binary or a preset. */
+export interface LicenseFile {
+  key: string;
+  filename: string;
+  label: string;
+  kind: 'ea' | 'preset';
+  bytes: number;
+}
+
+export interface LicenseFiles {
+  /** Release version, or null when no downloads exist for the product yet. */
+  version: string | null;
+  files: LicenseFile[];
+}
+
 /** Headline numbers for one active Expert Advisor. All money as decimal strings. */
 export interface EaPerformance {
   licenseId: string;
@@ -920,6 +967,15 @@ export const portalApi = {
   dashboard: () => apiFetch<PortalDashboard>('/portal/dashboard'),
   licenses: () => apiFetch<EaLicense[]>('/portal/licenses'),
   license: (id: string) => apiFetch<EaLicense>(`/portal/licenses/${id}`),
+  /** The EA binary + preset files downloadable for a licence the customer owns. */
+  licenseFiles: (licenseId: string) =>
+    apiFetch<LicenseFiles>(`/portal/licenses/${licenseId}/files`),
+  /** Download one file (EA or preset) through an authenticated request. */
+  downloadLicenseFile: (licenseId: string, filename: string) =>
+    downloadFile(
+      `/portal/licenses/${licenseId}/download/${encodeURIComponent(filename)}`,
+      filename,
+    ),
   performance: (licenseId: string) =>
     apiFetch<EaPerformance>(`/portal/licenses/${licenseId}/performance`),
   /** The trade statement for one Expert Advisor (EA telemetry, newest first). */

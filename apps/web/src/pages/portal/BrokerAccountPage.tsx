@@ -1,87 +1,129 @@
-import { ArrowUpRight, Building2, Check, Info, ShieldCheck } from 'lucide-react';
-import { PortalHeader, PreviewBanner } from '@/components/layout/PortalLayout';
-import { Card, ErrorState, LoadingBlock } from '@/components/ui/misc';
-import { portalApi } from '@/lib/api';
-import { usePortalResource } from '@/lib/portalData';
-import { demoBrokers } from '@/lib/demoPortalData';
+import { useEffect, useState } from 'react';
+import { ArrowUpRight, Check, Copy, Gauge, Headset, Info, ShieldCheck, Zap } from 'lucide-react';
+import { PortalHeader } from '@/components/layout/PortalLayout';
+import { Card } from '@/components/ui/misc';
+import { VANTAGE_REFERRAL_CODE, VANTAGE_SIGNUP_URL } from '@/lib/contact';
 import { usePageTitle } from '@/lib/usePageTitle';
+import { cn } from '@/lib/utils';
+
+const perks = [
+  { icon: Gauge, title: 'Low spreads', body: 'Raw spreads from 0.0 pips on Gold — more of the edge stays yours.' },
+  { icon: Zap, title: 'Fast execution', body: 'Deep liquidity and quick fills, which is exactly what our EAs need.' },
+  { icon: Headset, title: 'Full support', body: 'Join through us and our team helps you set up and connect, end to end.' },
+  { icon: ShieldCheck, title: 'Your money stays yours', body: 'The account is in your name. We only place trades — never hold or withdraw funds.' },
+];
 
 const steps = [
-  'Open the broker account through the link below.',
+  'Open a live account with Vantage through the button below (use referral code z5yyLyq5).',
   'Fund it with whatever you intend to trade — the money stays in your name.',
-  'Come back to Trading Accounts and connect it with your licence code.',
+  'Install your Expert Advisor, enter your licence code, and it starts trading on that account.',
 ];
 
 export default function BrokerAccountPage() {
-  usePageTitle('Open a broker account');
-  const { data, loading, error, preview, reload } = usePortalResource(
-    () => portalApi.brokers(),
-    demoBrokers,
-  );
+  usePageTitle('Recommended Broker');
+  const [copied, setCopied] = useState(false);
+  const [logoOk, setLogoOk] = useState(true);
 
-  if (loading) return <LoadingBlock label="Loading partner brokers…" />;
-  if (error) return <ErrorState message={error} onRetry={reload} />;
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 1800);
+    return () => clearTimeout(t);
+  }, [copied]);
+
+  const copyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(VANTAGE_REFERRAL_CODE);
+      setCopied(true);
+    } catch {
+      /* clipboard blocked — the code is on screen anyway */
+    }
+  };
 
   return (
     <>
-      {preview && <PreviewBanner />}
       <PortalHeader
-        title="Open a broker account"
-        subtitle="You need a MetaTrader account for the Expert Advisor to trade on."
+        title="Recommended Broker"
+        subtitle="Trade on the broker we trust — low spreads and full support when you join through us."
       />
 
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <div className="space-y-4">
-          {data?.map((b) => (
-            <Card key={b.id} className="p-6">
-              <div className="flex items-start gap-4">
-                <span className="grid h-12 w-12 shrink-0 place-content-center rounded-xl bg-brand-50 text-brand-700">
-                  {b.logo ? (
-                    <img src={b.logo} alt="" className="h-7 w-7 object-contain" />
-                  ) : (
-                    <Building2 className="h-6 w-6" />
-                  )}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <h2 className="font-semibold text-gray-900">{b.name}</h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-gray-600">{b.blurb}</p>
-                </div>
-              </div>
-
-              <ul className="mt-5 grid gap-2.5 border-t border-gray-100 pt-5 sm:grid-cols-2">
-                {b.highlights.map((h) => (
-                  <li key={h} className="flex gap-2">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" strokeWidth={3} />
-                    <span className="text-sm text-gray-700">{h}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <a
-                href={b.signupUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-5 inline-flex items-center gap-2 rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
-              >
-                Open an account with {b.name} <ArrowUpRight className="h-4 w-4" />
-              </a>
-            </Card>
-          ))}
-
-          {/*
-            Required disclosure: we are paid by the broker when someone signs up
-            through this link. Saying so plainly is both the honest thing and
-            what affiliate-marketing rules expect.
-          */}
-          <div className="flex gap-2.5 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-gray-500" />
-            <p className="text-xs leading-relaxed text-gray-600">
-              These are affiliate links. If you open an account through one, we may receive a
-              commission from the broker at no extra cost to you. You are free to use any MT4 or
-              MT5 broker you like — our Expert Advisors work the same either way.
+      <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+        {/* Hero: Vantage */}
+        <Card className="overflow-hidden">
+          <div className="border-b border-gray-100 bg-gradient-to-br from-brand-600 to-brand-700 p-6 text-white">
+            <div className="flex items-center gap-2">
+              <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider">
+                Recommended
+              </span>
+            </div>
+            {logoOk ? (
+              <img
+                src="/brokers/vantage.svg"
+                alt="Vantage"
+                className="mt-3 h-9 w-auto"
+                onError={() => setLogoOk(false)}
+              />
+            ) : (
+              <h2 className="mt-3 text-2xl font-bold">Vantage</h2>
+            )}
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-white/85">
+              A globally regulated broker with tight Gold spreads and fast execution. Open through
+              our link and you get our hands-on setup support.
             </p>
           </div>
-        </div>
+
+          <div className="p-6">
+            <div className="grid gap-4 sm:grid-cols-2">
+              {perks.map((p) => (
+                <div key={p.title} className="flex gap-3">
+                  <span className="grid h-9 w-9 shrink-0 place-content-center rounded-lg bg-brand-50 text-brand-700">
+                    <p.icon className="h-[18px] w-[18px]" />
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-semibold text-gray-900">{p.title}</h3>
+                    <p className="mt-0.5 text-xs leading-relaxed text-gray-600">{p.body}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Referral code */}
+            <div className="mt-6 rounded-xl border border-gray-200 bg-gray-50 p-4">
+              <p className="text-xs font-medium uppercase tracking-wider text-gray-400">
+                Referral code
+              </p>
+              <div className="mt-2 flex items-center gap-3">
+                <code className="flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2 font-mono text-base font-semibold tracking-[0.2em] text-gray-900">
+                  {VANTAGE_REFERRAL_CODE}
+                </code>
+                <button
+                  type="button"
+                  onClick={copyCode}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors',
+                    copied
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                      : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50',
+                  )}
+                >
+                  {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                  {copied ? 'Copied' : 'Copy'}
+                </button>
+              </div>
+              <p className="mt-2 text-xs text-gray-500">
+                Enter this code during sign-up so your account is linked to us for support.
+              </p>
+            </div>
+
+            <a
+              href={VANTAGE_SIGNUP_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700 sm:w-auto"
+            >
+              Open a live account with Vantage <ArrowUpRight className="h-4 w-4" />
+            </a>
+          </div>
+        </Card>
 
         <aside className="space-y-5">
           <Card className="p-6">
@@ -100,16 +142,14 @@ export default function BrokerAccountPage() {
             </ol>
           </Card>
 
-          <Card className="p-6">
-            <h2 className="flex items-center gap-2 font-semibold text-gray-900">
-              <ShieldCheck className="h-4 w-4 text-brand-600" /> Your money stays yours
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-gray-600">
-              The broker account is in your name and under your control. TradeFx never holds your
-              funds and cannot withdraw from your account — we only place trades on it. Deposit
-              and withdraw whenever you want.
+          <div className="flex gap-2.5 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-gray-500" />
+            <p className="text-xs leading-relaxed text-gray-600">
+              This is an affiliate link. If you open an account through it, we may receive a
+              commission from the broker at no extra cost to you. You’re free to use any MT5 broker —
+              our Expert Advisors work the same either way.
             </p>
-          </Card>
+          </div>
         </aside>
       </div>
     </>

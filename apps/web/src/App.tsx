@@ -61,6 +61,7 @@ const BuyPage = lazy(() => import('./pages/portal/BuyPage'));
 const OrdersPage = lazy(() => import('./pages/portal/OrdersPage'));
 const TradingAccountsPage = lazy(() => import('./pages/portal/TradingAccountsPage'));
 const BrokerAccountPage = lazy(() => import('./pages/portal/BrokerAccountPage'));
+const ForexVpsPage = lazy(() => import('./pages/portal/ForexVpsPage'));
 const SupportPage = lazy(() => import('./pages/portal/SupportPage'));
 
 function RequireAuth({ children }: { children: ReactElement }) {
@@ -145,6 +146,7 @@ export default function App() {
           <Route path="orders" element={<OrdersPage />} />
           <Route path="accounts" element={<TradingAccountsPage />} />
           <Route path="broker" element={<BrokerAccountPage />} />
+          <Route path="vps" element={<ForexVpsPage />} />
           <Route path="support" element={<SupportPage />} />
           {/* Old quotations link → the store is the self-serve path now. */}
           <Route path="quotes" element={<Navigate to="/app/buy" replace />} />

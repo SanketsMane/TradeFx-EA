@@ -9,3 +9,8 @@ export const TELEGRAM_URL = `https://t.me/${TELEGRAM_HANDLE}`;
 export const SUPPORT_EMAIL = 'support@tradefx.in';
 /** When the team is reachable, shown alongside the contact options. */
 export const SUPPORT_HOURS = 'Monday to Saturday, 09:00–18:00 IST';
+
+/** Recommended broker (affiliate) — Vantage. */
+export const VANTAGE_SIGNUP_URL =
+  'https://www.vantagemarkets.com/open-live-account/?affid=Mjc4NjMwNTY=&invitecode=z5yyLyq5';
+export const VANTAGE_REFERRAL_CODE = 'z5yyLyq5';

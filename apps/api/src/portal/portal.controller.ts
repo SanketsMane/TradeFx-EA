@@ -3,12 +3,17 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
   Post,
   Query,
+  Res,
+  StreamableFile,
 } from '@nestjs/common';
+import type { Response } from 'express';
+import { createReadStream } from 'node:fs';
 import { Role } from '@prisma/client';
 import { Roles } from '../common/decorators/roles.decorator';
 import { AuthPayload, CurrentUser } from '../common/decorators/current-user.decorator';
@@ -44,6 +49,28 @@ export class PortalController {
   @Get('licenses/:id')
   license(@Param('id') id: string, @CurrentUser() user: AuthPayload) {
     return this.portal.getLicense(id, user);
+  }
+
+  @Get('licenses/:id/files')
+  files(@Param('id') id: string, @CurrentUser() user: AuthPayload) {
+    return this.portal.licenseFiles(id, user);
+  }
+
+  @Get('licenses/:id/download/:filename')
+  @Header('Cache-Control', 'no-store')
+  async download(
+    @Param('id') id: string,
+    @Param('filename') filename: string,
+    @CurrentUser() user: AuthPayload,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile> {
+    const file = await this.portal.licenseFilePath(id, filename, user);
+    res.set({
+      'Content-Type': 'application/octet-stream',
+      'Content-Disposition': `attachment; filename="${file.filename}"`,
+      'Content-Length': String(file.size),
+    });
+    return new StreamableFile(createReadStream(file.absPath));
   }
 
   @Get('licenses/:id/performance')
