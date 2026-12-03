@@ -216,6 +216,138 @@ export class PortalService {
     };
   }
 
+  /**
+   * Read-only analytics for the customer KPI dashboard. Aggregates the user's
+   * own EA telemetry only (scoped by ownership through the licence). All money
+   * is summed with Prisma.Decimal and emitted as 2-dp strings — never floats.
+   */
+  async dashboard(actor: Actor) {
+    const WINDOW_DAYS = 180;
+    const TOP_SYMBOLS = 8;
+
+    // Live per-bot state + aggregate KPIs come from the same source as the
+    // overview, so the two screens never disagree.
+    const overview = await this.overview(actor);
+    const rows = overview.performance;
+
+    const sumDec = (xs: string[]) =>
+      xs.reduce((a, x) => a.plus(new Prisma.Decimal(x)), new Prisma.Decimal(0));
+    const totalEquity = sumDec(rows.map((r) => r.equity));
+    const totalBalance = sumDec(rows.map((r) => r.balance));
+    const totalPnl = sumDec(rows.map((r) => r.totalPnl));
+    const dailyPnl = sumDec(rows.map((r) => r.dailyPnl));
+    const openPositions = rows.reduce((a, r) => a + r.openPositions, 0);
+    const totalTrades = rows.reduce((a, r) => a + r.trades, 0);
+    // Weighted by closed-trade count → equals (total wins / total closed).
+    const weightedWins = rows.reduce((a, r) => a + r.winRate * r.trades, 0);
+    const winRate = totalTrades > 0 ? weightedWins / totalTrades : 0;
+    const openingEquity = totalEquity.minus(dailyPnl);
+    const dailyRoiPct = openingEquity.gt(0)
+      ? dailyPnl.div(openingEquity).times(100).toDecimalPlaces(2).toNumber()
+      : 0;
+
+    // The time-series + symbol breakdown need the raw closed trades. Resolve
+    // the user's activation ids once, then one scoped query over the window.
+    const acts = await this.prisma.botLicense.findMany({
+      where: { userId: actor.sub, eaActivation: { isNot: null } },
+      select: { eaActivation: { select: { id: true } } },
+    });
+    const activationIds = acts
+      .map((a) => a.eaActivation?.id)
+      .filter((id): id is string => Boolean(id));
+
+    const since = new Date(Date.now() - WINDOW_DAYS * 86_400_000);
+    const closed =
+      activationIds.length === 0
+        ? []
+        : await this.prisma.eaTrade.findMany({
+            where: {
+              activationId: { in: activationIds },
+              open: false,
+              closeTime: { gte: since },
+              profit: { not: null },
+            },
+            select: { profit: true, closeTime: true, symbol: true },
+          });
+
+    // Daily realised P/L (UTC day buckets), ascending.
+    const byDay = new Map<string, { pnl: Prisma.Decimal; trades: number }>();
+    const bySym = new Map<string, { pnl: Prisma.Decimal; trades: number; wins: number }>();
+    for (const t of closed) {
+      if (!t.closeTime || t.profit == null) continue;
+      const p = new Prisma.Decimal(t.profit);
+      const day = t.closeTime.toISOString().slice(0, 10);
+      const d = byDay.get(day) ?? { pnl: new Prisma.Decimal(0), trades: 0 };
+      d.pnl = d.pnl.plus(p);
+      d.trades += 1;
+      byDay.set(day, d);
+
+      const s = bySym.get(t.symbol) ?? { pnl: new Prisma.Decimal(0), trades: 0, wins: 0 };
+      s.pnl = s.pnl.plus(p);
+      s.trades += 1;
+      if (p.gt(0)) s.wins += 1;
+      bySym.set(t.symbol, s);
+    }
+
+    const dailySeries = [...byDay.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([date, v]) => ({ date, pnl: v.pnl.toFixed(2), trades: v.trades }));
+
+    const symbolsAll = [...bySym.entries()]
+      .map(([symbol, v]) => ({
+        symbol,
+        pnl: v.pnl,
+        trades: v.trades,
+        winRate: v.trades ? v.wins / v.trades : 0,
+      }))
+      .sort((a, b) => b.pnl.abs().comparedTo(a.pnl.abs()));
+    const topSymbols = symbolsAll.slice(0, TOP_SYMBOLS);
+    const rest = symbolsAll.slice(TOP_SYMBOLS);
+    const bySymbol = topSymbols.map((s) => ({
+      symbol: s.symbol,
+      pnl: s.pnl.toFixed(2),
+      trades: s.trades,
+      winRate: s.winRate,
+    }));
+    if (rest.length > 0) {
+      const restPnl = rest.reduce((a, r) => a.plus(r.pnl), new Prisma.Decimal(0));
+      const restTrades = rest.reduce((a, r) => a + r.trades, 0);
+      bySymbol.push({ symbol: 'Other', pnl: restPnl.toFixed(2), trades: restTrades, winRate: 0 });
+    }
+
+    const byBot = rows.map((r) => ({
+      licenseId: r.licenseId,
+      productName: r.productName,
+      currency: r.currency,
+      equity: r.equity,
+      totalPnl: r.totalPnl,
+      dailyPnl: r.dailyPnl,
+      trades: r.trades,
+      winRate: r.winRate,
+      online: r.online,
+    }));
+
+    return {
+      kpis: {
+        activeBots: overview.activeBots,
+        linkedAccounts: overview.linkedAccounts,
+        currency: overview.currency,
+        totalEquity: totalEquity.toFixed(2),
+        totalBalance: totalBalance.toFixed(2),
+        totalPnl: totalPnl.toFixed(2),
+        dailyPnl: dailyPnl.toFixed(2),
+        dailyRoiPct,
+        openPositions,
+        totalTrades,
+        winRate,
+      },
+      windowDays: WINDOW_DAYS,
+      dailySeries,
+      bySymbol,
+      byBot,
+    };
+  }
+
   /** Every trade the Expert Advisor has placed, newest first (EA telemetry). */
   async statement(licenseId: string, actor: Actor, limit = 100, offset = 0) {
     const license = await this.activationForLicense(licenseId, actor);

@@ -31,6 +31,11 @@ export class PortalController {
     return this.portal.overview(user);
   }
 
+  @Get('dashboard')
+  dashboard(@CurrentUser() user: AuthPayload) {
+    return this.portal.dashboard(user);
+  }
+
   @Get('licenses')
   licenses(@CurrentUser() user: AuthPayload) {
     return this.portal.listLicenses(user);

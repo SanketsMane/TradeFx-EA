@@ -859,8 +859,42 @@ export interface BrokerOffer {
   highlights: string[];
 }
 
+/** Customer KPI dashboard analytics. All money as 2dp decimal strings. */
+export interface PortalDashboard {
+  kpis: {
+    activeBots: number;
+    linkedAccounts: number;
+    currency: string;
+    totalEquity: string;
+    totalBalance: string;
+    totalPnl: string;
+    dailyPnl: string;
+    dailyRoiPct: number;
+    openPositions: number;
+    totalTrades: number;
+    /** 0..1 */
+    winRate: number;
+  };
+  windowDays: number;
+  /** Daily realised P/L over the window, ascending. */
+  dailySeries: { date: string; pnl: string; trades: number }[];
+  bySymbol: { symbol: string; pnl: string; trades: number; winRate: number }[];
+  byBot: {
+    licenseId: string;
+    productName: string;
+    currency: string;
+    equity: string;
+    totalPnl: string;
+    dailyPnl: string;
+    trades: number;
+    winRate: number;
+    online: boolean;
+  }[];
+}
+
 export const portalApi = {
   overview: () => apiFetch<PortalOverview>('/portal/overview'),
+  dashboard: () => apiFetch<PortalDashboard>('/portal/dashboard'),
   licenses: () => apiFetch<EaLicense[]>('/portal/licenses'),
   license: (id: string) => apiFetch<EaLicense>(`/portal/licenses/${id}`),
   performance: (licenseId: string) =>

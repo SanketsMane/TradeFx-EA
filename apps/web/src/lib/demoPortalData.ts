@@ -16,6 +16,7 @@ import type {
   EaPerformance,
   EaTradeRow,
   LiveTrades,
+  PortalDashboard,
   PortalOverview,
   QuoteRequest,
 } from './api';
@@ -196,6 +197,65 @@ export function demoLiveTrades(licenseId: string): LiveTrades {
   });
   return { items, openPositions: items.length, online: true, lastSeenAt: ago(90_000) };
 }
+
+/** A professional-looking 180-day analytics fixture for the KPI dashboard preview. */
+export const demoDashboard: PortalDashboard = (() => {
+  const WINDOW = 180;
+  const rnd = seeded(424242);
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+
+  const dailySeries = Array.from({ length: WINDOW }, (_, i) => {
+    const d = new Date(today.getTime() - (WINDOW - 1 - i) * day);
+    // Gentle positive drift with noise; the occasional flat/quiet day.
+    const active = rnd() > 0.18;
+    const base = active ? (rnd() - 0.42) * 160 : 0;
+    const trades = active ? Math.floor(rnd() * 7) + 1 : 0;
+    return { date: d.toISOString().slice(0, 10), pnl: base.toFixed(2), trades };
+  });
+
+  const symWeights: Record<string, number> = {
+    XAUUSD: 1980, EURUSD: 540, GBPJPY: 410, USDJPY: 260, GBPUSD: 190, AUDUSD: -120,
+  };
+  const bySymbol = Object.entries(symWeights).map(([symbol, pnl]) => ({
+    symbol,
+    pnl: pnl.toFixed(2),
+    trades: Math.floor(Math.abs(pnl) / 9) + 8,
+    winRate: pnl >= 0 ? 0.6 + rnd() * 0.12 : 0.41 + rnd() * 0.08,
+  }));
+
+  const byBot = demoPerformance.map((p) => ({
+    licenseId: p.licenseId,
+    productName: p.productName,
+    currency: p.currency,
+    equity: p.equity,
+    totalPnl: p.totalPnl,
+    dailyPnl: p.dailyPnl,
+    trades: p.trades,
+    winRate: p.winRate,
+    online: p.online,
+  }));
+
+  return {
+    kpis: {
+      activeBots: 2,
+      linkedAccounts: 2,
+      currency: 'USD',
+      totalEquity: '20705.50',
+      totalBalance: '20630.55',
+      totalPnl: '3630.55',
+      dailyPnl: '74.95',
+      dailyRoiPct: 0.36,
+      openPositions: 3,
+      totalTrades: 414,
+      winRate: 0.628,
+    },
+    windowDays: WINDOW,
+    dailySeries,
+    bySymbol,
+    byBot,
+  };
+})();
 
 export const demoQuotes: QuoteRequest[] = [
   {
