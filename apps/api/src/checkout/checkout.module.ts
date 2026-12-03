@@ -5,10 +5,11 @@ import { OxapayModule } from '../oxapay/oxapay.module';
 import { CheckoutService } from './checkout.service';
 import { CheckoutController } from './checkout.controller';
 import { PaymentsController } from './payments.controller';
+import { OrdersAdminController } from './orders-admin.controller';
 
 @Module({
   imports: [PricingModule, CouponsModule, OxapayModule],
-  controllers: [CheckoutController, PaymentsController],
+  controllers: [CheckoutController, PaymentsController, OrdersAdminController],
   providers: [CheckoutService],
 })
 export class CheckoutModule {}

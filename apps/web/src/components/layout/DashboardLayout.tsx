@@ -19,6 +19,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   FileText,
+  Receipt,
   ScrollText,
   Settings,
   ShieldCheck,
@@ -168,6 +169,7 @@ export default function DashboardLayout() {
       label: 'Customers',
       items: [
         { to: '/dashboard/users', label: 'Users', icon: Users },
+        { to: '/dashboard/orders', label: 'Orders', icon: Receipt },
         { to: '/dashboard/quotes', label: 'Quotations', icon: FileText },
         { to: '/dashboard/licenses', label: 'Licences', icon: KeyRound },
         { to: '/dashboard/pricing', label: 'Pricing', icon: Tag },

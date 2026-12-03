@@ -1614,6 +1614,37 @@ export const adminVpsApi = {
     }),
 };
 
+// Admin: all customer orders (bot, add-on, VPS). OrderStatus is defined above.
+export type OrderKind = 'BOT' | 'VPS';
+
+export interface AdminOrder {
+  id: string;
+  reference: string;
+  kind: OrderKind;
+  productName: string;
+  productSlug: string;
+  accounts: number;
+  billingCycle: string | null;
+  currency: string;
+  subtotal: string;
+  discount: string;
+  total: string;
+  couponCode: string | null;
+  status: OrderStatus;
+  paymentStatus: string | null;
+  buyerEmail: string | null;
+  buyerName: string | null;
+  licenseCount: number;
+  vpsStatus: string | null;
+  createdAt: string;
+  paidAt: string | null;
+}
+
+export const adminOrdersApi = {
+  list: (status?: string) =>
+    apiFetch<AdminOrder[]>(`/orders${status ? `?status=${encodeURIComponent(status)}` : ''}`),
+};
+
 // ---------------------------------------------------------------------------
 // Announcements (dashboard banners)
 // ---------------------------------------------------------------------------

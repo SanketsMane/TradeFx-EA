@@ -551,6 +551,46 @@ export class CheckoutService {
   }
 
   // ---------------------------------------------------------------------------
+  // Admin: every order across all customers
+  // ---------------------------------------------------------------------------
+  /** Admin listing of all orders (newest first), optionally filtered by status. */
+  async listAllOrders(opts: { status?: OrderStatus } = {}) {
+    const rows = await this.prisma.order.findMany({
+      where: opts.status ? { status: opts.status } : {},
+      orderBy: { createdAt: 'desc' },
+      take: 500,
+      include: {
+        payment: { select: { status: true, trackId: true } },
+        user: { select: { email: true, fullName: true } },
+        _count: { select: { licenses: true } },
+        vpsService: { select: { status: true } },
+      },
+    });
+    return rows.map((o) => ({
+      id: o.id,
+      reference: o.reference,
+      kind: o.kind,
+      productName: o.productName,
+      productSlug: o.productSlug,
+      accounts: o.accounts,
+      billingCycle: o.billingCycle,
+      currency: o.currency,
+      subtotal: money(o.subtotal),
+      discount: money(o.discount),
+      total: money(o.total),
+      couponCode: o.couponCode,
+      status: o.status,
+      paymentStatus: o.payment?.status ?? null,
+      buyerEmail: o.user?.email ?? null,
+      buyerName: o.user?.fullName ?? null,
+      licenseCount: o._count.licenses,
+      vpsStatus: o.vpsService?.status ?? null,
+      createdAt: o.createdAt.toISOString(),
+      paidAt: o.paidAt ? o.paidAt.toISOString() : null,
+    }));
+  }
+
+  // ---------------------------------------------------------------------------
   // Webhook (verified + deduped + re-inquired before fulfilment)
   // ---------------------------------------------------------------------------
   async handleWebhook(rawBody: string, hmacHeader: string | undefined) {

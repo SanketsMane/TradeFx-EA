@@ -52,6 +52,7 @@ const PaymentsPage = lazy(() => import('./pages/dashboard/PaymentsPage'));
 const BrokersPage = lazy(() => import('./pages/dashboard/BrokersPage'));
 const VpsAdminPage = lazy(() => import('./pages/dashboard/VpsAdminPage'));
 const AnnouncementsPage = lazy(() => import('./pages/dashboard/AnnouncementsPage'));
+const OrdersAdminPage = lazy(() => import('./pages/dashboard/OrdersAdminPage'));
 const AdminsPage = lazy(() => import('./pages/dashboard/AdminsPage'));
 const AuditPage = lazy(() => import('./pages/dashboard/AuditPage'));
 const SettingsPage = lazy(() => import('./pages/dashboard/SettingsPage'));
@@ -201,6 +202,7 @@ export default function App() {
           <Route path="brokers" element={<BrokersPage />} />
           <Route path="vps" element={<VpsAdminPage />} />
           <Route path="announcements" element={<AnnouncementsPage />} />
+          <Route path="orders" element={<OrdersAdminPage />} />
           <Route
             path="payments"
             element={
