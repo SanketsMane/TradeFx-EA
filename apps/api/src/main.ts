@@ -6,7 +6,10 @@ import helmet from 'helmet';
 import { AppModule } from './app.module';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule);
+  // rawBody: true preserves the exact bytes of each request body so the Oxapay
+  // webhook handler can verify the HMAC signature over the raw payload (parsing
+  // and re-serialising JSON would change the bytes and break the signature).
+  const app = await NestFactory.create(AppModule, { rawBody: true });
 
   app.setGlobalPrefix('api/v1');
   app.useGlobalPipes(

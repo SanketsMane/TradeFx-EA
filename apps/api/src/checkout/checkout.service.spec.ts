@@ -1,0 +1,78 @@
+import { BadRequestException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import { CheckoutService } from './checkout.service';
+
+const D = (v: string | number) => new Prisma.Decimal(v);
+
+function make(opts: {
+  base?: string;
+  extra?: string;
+  currency?: string;
+  coupon?: { priceOverride: string; currency: string; code: string } | null;
+}) {
+  const pricing = {
+    priceConfig: jest.fn().mockResolvedValue({
+      base: D(opts.base ?? '1600'),
+      extra: D(opts.extra ?? '800'),
+      currency: opts.currency ?? 'USD',
+    }),
+  };
+  const coupons = {
+    validate: jest.fn().mockImplementation(async () => {
+      if (!opts.coupon) throw new BadRequestException('no coupon');
+      return { ...opts.coupon, id: 'c1' };
+    }),
+  };
+  const svc = new CheckoutService(
+    {} as never,
+    {} as never,
+    {} as never,
+    pricing as never,
+    coupons as never,
+    {} as never,
+  );
+  return svc;
+}
+
+describe('CheckoutService.quote (money math)', () => {
+  it('prices one account with no coupon', async () => {
+    const svc = make({});
+    const q = await svc.quote({ productSlug: 'scalper', accounts: 1 });
+    expect(q.subtotal).toBe('1600.00');
+    expect(q.total).toBe('1600.00');
+    expect(q.discount).toBe('0.00');
+    expect(q.coupon).toBeNull();
+  });
+
+  it('adds the extra-account price for additional accounts', async () => {
+    const svc = make({});
+    const q = await svc.quote({ productSlug: 'scalper', accounts: 3 });
+    // 1600 + 2 * 800
+    expect(q.subtotal).toBe('3200.00');
+    expect(q.total).toBe('3200.00');
+  });
+
+  it('applies a coupon to the base price only, keeping extra accounts at list price', async () => {
+    const svc = make({ coupon: { priceOverride: '1500', currency: 'USD', code: 'SAVE100' } });
+    const q = await svc.quote({ productSlug: 'scalper', accounts: 2, couponCode: 'SAVE100' });
+    // base 1500 + 1*800 = 2300 ; list 1600 + 800 = 2400 ; discount 100
+    expect(q.subtotal).toBe('2400.00');
+    expect(q.total).toBe('2300.00');
+    expect(q.discount).toBe('100.00');
+    expect(q.coupon).toEqual({ code: 'SAVE100', applied: true });
+  });
+
+  it('rejects a coupon whose currency differs from the product', async () => {
+    const svc = make({ coupon: { priceOverride: '1500', currency: 'EUR', code: 'EURO' } });
+    await expect(
+      svc.quote({ productSlug: 'scalper', accounts: 1, couponCode: 'EURO' }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('rejects a coupon that does not reduce the price', async () => {
+    const svc = make({ coupon: { priceOverride: '1600', currency: 'USD', code: 'NOOP' } });
+    await expect(
+      svc.quote({ productSlug: 'scalper', accounts: 1, couponCode: 'NOOP' }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+});

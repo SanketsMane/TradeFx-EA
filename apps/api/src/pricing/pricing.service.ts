@@ -17,7 +17,7 @@ const DEFAULT_EXTRA = '800.00';
 const DEFAULT_CURRENCY = 'USD';
 
 /** Guard-rail so a fat-fingered "accounts=100000" can't build an absurd order. */
-const MAX_ACCOUNTS = 50;
+export const MAX_ACCOUNTS = 50;
 
 export interface PriceView {
   productSlug: string;
@@ -153,6 +153,28 @@ export class PricingService implements OnModuleInit {
       subtotal: money(total),
       total: money(total),
       lineItems,
+    };
+  }
+
+  /**
+   * Raw price config for a purchasable product, as exact Decimals. Throws if the
+   * product is unknown or not available for online purchase. Used by checkout to
+   * compute order totals server-side (never trusting a client-sent amount).
+   */
+  async priceConfig(slug: string): Promise<{
+    base: Prisma.Decimal;
+    extra: Prisma.Decimal;
+    currency: string;
+  }> {
+    if (!isProductSlug(slug)) throw new BadRequestException('Unknown product');
+    const row = await this.prisma.productPrice.findUnique({ where: { productSlug: slug } });
+    if (!row || !row.active) {
+      throw new BadRequestException('This product is not available for online purchase.');
+    }
+    return {
+      base: new Prisma.Decimal(row.basePrice),
+      extra: new Prisma.Decimal(row.extraAccountPrice),
+      currency: row.currency,
     };
   }
 

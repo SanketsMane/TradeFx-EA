@@ -23,6 +23,9 @@ import { UsersModule } from './users/users.module';
 import { BrokersModule } from './brokers/brokers.module';
 import { PortalModule } from './portal/portal.module';
 import { PricingModule } from './pricing/pricing.module';
+import { CouponsModule } from './coupons/coupons.module';
+import { OxapayModule } from './oxapay/oxapay.module';
+import { CheckoutModule } from './checkout/checkout.module';
 import { ShowcaseModule } from './showcase/showcase.module';
 import { HealthModule } from './health/health.module';
 import { EaModule } from './ea/ea.module';
@@ -58,6 +61,9 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
     BrokersModule,
     PortalModule,
     PricingModule,
+    CouponsModule,
+    OxapayModule,
+    CheckoutModule,
     ShowcaseModule,
     HealthModule,
     EaModule,

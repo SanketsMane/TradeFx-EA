@@ -1,9 +1,10 @@
 import { BadRequestException, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { PlatformSetting } from '@prisma/client';
+import { PlatformSetting, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CryptoService } from '../common/crypto/crypto.service';
 import { SetSmtpDto, TestSmtpDto } from './dto/update-settings.dto';
+import { SetOxapayDto } from './dto/oxapay.dto';
 
 const SINGLETON = 'singleton';
 
@@ -48,6 +49,37 @@ function maskToken(t: string): string {
   return `${t.slice(0, 6)}…${t.slice(-4)}`;
 }
 
+/** Admin-tunable Oxapay invoice options (no secrets). */
+export interface OxapayOptions {
+  enabled: boolean;
+  sandbox: boolean;
+  underpaidCoverage: string | null; // decimal string 0–60
+  lifetimeMinutes: number | null;
+  feePaidByPayer: boolean;
+  callbackUrl: string | null;
+  returnUrl: string | null;
+  description: string | null;
+  thanksMessage: string | null;
+  logoLightUrl: string | null;
+  logoDarkUrl: string | null;
+  themeMode: string | null; // "light" | "dark"
+  orgColor: string | null; // hex without '#'
+}
+
+/** Full Oxapay config incl. decrypted keys — never leaves the server. */
+export interface OxapayConfig extends OxapayOptions {
+  merchantKey: string | null;
+  payoutKey: string | null;
+}
+
+/** Safe Oxapay view for the admin UI — keys masked, never sent in full. */
+export interface OxapayStatus extends OxapayOptions {
+  configured: boolean; // merchant key present
+  merchantKeyPreview: string | null;
+  payoutKeyConfigured: boolean;
+  updatedAt: string | null;
+}
+
 /**
  * Platform settings: the operator's MetaApi token and the outbound email (SMTP)
  * configuration. Secrets (MetaApi token, SMTP password) are AES-256-GCM encrypted
@@ -63,6 +95,8 @@ export class SettingsService implements OnModuleInit {
   private smtp: SmtpConfig | null = null;
   private smtpSource: 'settings' | 'env' | 'none' = 'none';
   private smtpUpdatedAt: Date | null = null;
+
+  private oxapay: OxapayConfig | null = null;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -80,6 +114,7 @@ export class SettingsService implements OnModuleInit {
     });
     this.loadMetaApi(row);
     this.loadSmtp(row);
+    this.loadOxapay(row);
   }
 
   // ---------------------------------------------------------------------------
@@ -345,5 +380,124 @@ export class SettingsService implements OnModuleInit {
       alertEmail: base?.alertEmail ?? null,
       alertsEnabled: base?.alertsEnabled ?? true,
     };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Oxapay (crypto payment gateway)
+  // ---------------------------------------------------------------------------
+  private loadOxapay(row: PlatformSetting | null): void {
+    if (!row) {
+      this.oxapay = null;
+      return;
+    }
+    let merchantKey: string | null = null;
+    let payoutKey: string | null = null;
+    try {
+      merchantKey = row.oxapayMerchantKeyEncrypted
+        ? this.crypto.decrypt(row.oxapayMerchantKeyEncrypted)
+        : null;
+    } catch {
+      this.logger.error('Failed to decrypt stored Oxapay merchant key');
+    }
+    try {
+      payoutKey = row.oxapayPayoutKeyEncrypted
+        ? this.crypto.decrypt(row.oxapayPayoutKeyEncrypted)
+        : null;
+    } catch {
+      this.logger.error('Failed to decrypt stored Oxapay payout key');
+    }
+    this.oxapay = {
+      enabled: row.oxapayEnabled,
+      sandbox: row.oxapaySandbox,
+      underpaidCoverage: row.oxapayUnderpaidCoverage ? row.oxapayUnderpaidCoverage.toString() : null,
+      lifetimeMinutes: row.oxapayLifetimeMinutes,
+      feePaidByPayer: row.oxapayFeePaidByPayer,
+      callbackUrl: row.oxapayCallbackUrl,
+      returnUrl: row.oxapayReturnUrl,
+      description: row.oxapayDescription,
+      thanksMessage: row.oxapayThanksMessage,
+      logoLightUrl: row.oxapayLogoLightUrl,
+      logoDarkUrl: row.oxapayLogoDarkUrl,
+      themeMode: row.oxapayThemeMode,
+      orgColor: row.oxapayOrgColor,
+      merchantKey,
+      payoutKey,
+    };
+  }
+
+  /** Server-only: full Oxapay config incl. the decrypted merchant key. */
+  getOxapayConfig(): OxapayConfig | null {
+    return this.oxapay;
+  }
+
+  /** True when payments are switched on AND a merchant key is stored. */
+  isOxapayReady(): boolean {
+    return !!this.oxapay?.enabled && !!this.oxapay?.merchantKey;
+  }
+
+  async getOxapayStatus(): Promise<OxapayStatus> {
+    const row = await this.prisma.platformSetting.findUnique({ where: { id: SINGLETON } });
+    const cfg = this.oxapay;
+    return {
+      enabled: cfg?.enabled ?? false,
+      sandbox: cfg?.sandbox ?? false,
+      underpaidCoverage: cfg?.underpaidCoverage ?? null,
+      lifetimeMinutes: cfg?.lifetimeMinutes ?? null,
+      feePaidByPayer: cfg?.feePaidByPayer ?? true,
+      callbackUrl: cfg?.callbackUrl ?? null,
+      returnUrl: cfg?.returnUrl ?? null,
+      description: cfg?.description ?? null,
+      thanksMessage: cfg?.thanksMessage ?? null,
+      logoLightUrl: cfg?.logoLightUrl ?? null,
+      logoDarkUrl: cfg?.logoDarkUrl ?? null,
+      themeMode: cfg?.themeMode ?? null,
+      orgColor: cfg?.orgColor ?? null,
+      configured: !!cfg?.merchantKey,
+      merchantKeyPreview: cfg?.merchantKey ? maskToken(cfg.merchantKey) : null,
+      payoutKeyConfigured: !!cfg?.payoutKey,
+      updatedAt: row?.oxapayUpdatedAt?.toISOString() ?? null,
+    };
+  }
+
+  /**
+   * Upsert Oxapay settings. Keys are only overwritten when a non-empty value is
+   * supplied, so saving the options form does not wipe stored keys. A key equal
+   * to the empty string clears that key.
+   */
+  async setOxapay(dto: SetOxapayDto, userId: string): Promise<OxapayStatus> {
+    const data: Prisma.PlatformSettingUpdateInput = { updatedById: userId, oxapayUpdatedAt: new Date() };
+
+    if (dto.merchantKey !== undefined) {
+      data.oxapayMerchantKeyEncrypted =
+        dto.merchantKey.length > 0 ? this.crypto.encrypt(dto.merchantKey) : null;
+    }
+    if (dto.payoutKey !== undefined) {
+      data.oxapayPayoutKeyEncrypted =
+        dto.payoutKey.length > 0 ? this.crypto.encrypt(dto.payoutKey) : null;
+    }
+    if (dto.enabled !== undefined) data.oxapayEnabled = dto.enabled;
+    if (dto.sandbox !== undefined) data.oxapaySandbox = dto.sandbox;
+    if (dto.underpaidCoverage !== undefined) {
+      data.oxapayUnderpaidCoverage =
+        dto.underpaidCoverage === null ? null : new Prisma.Decimal(dto.underpaidCoverage);
+    }
+    if (dto.lifetimeMinutes !== undefined) data.oxapayLifetimeMinutes = dto.lifetimeMinutes;
+    if (dto.feePaidByPayer !== undefined) data.oxapayFeePaidByPayer = dto.feePaidByPayer;
+    if (dto.callbackUrl !== undefined) data.oxapayCallbackUrl = dto.callbackUrl || null;
+    if (dto.returnUrl !== undefined) data.oxapayReturnUrl = dto.returnUrl || null;
+    if (dto.description !== undefined) data.oxapayDescription = dto.description || null;
+    if (dto.thanksMessage !== undefined) data.oxapayThanksMessage = dto.thanksMessage || null;
+    if (dto.logoLightUrl !== undefined) data.oxapayLogoLightUrl = dto.logoLightUrl || null;
+    if (dto.logoDarkUrl !== undefined) data.oxapayLogoDarkUrl = dto.logoDarkUrl || null;
+    if (dto.themeMode !== undefined) data.oxapayThemeMode = dto.themeMode || null;
+    if (dto.orgColor !== undefined) data.oxapayOrgColor = dto.orgColor ? dto.orgColor.replace(/^#/, '') : null;
+
+    await this.prisma.platformSetting.upsert({
+      where: { id: SINGLETON },
+      update: data,
+      create: { id: SINGLETON, ...data } as Prisma.PlatformSettingCreateInput,
+    });
+    await this.reload();
+    return this.getOxapayStatus();
   }
 }

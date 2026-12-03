@@ -12,6 +12,7 @@ import {
   TestConnectionDto,
   TestSmtpDto,
 } from './dto/update-settings.dto';
+import { SetOxapayDto } from './dto/oxapay.dto';
 
 // Super-admin only.
 @Controller('settings')
@@ -157,6 +158,31 @@ export class SettingsController {
       action: 'SMTP_CONFIG_CLEARED',
       entityType: 'PlatformSetting',
       entityId: 'singleton',
+    });
+    return status;
+  }
+
+  // ---- Oxapay (crypto payments) ----
+  @Get('oxapay')
+  oxapayStatus() {
+    return this.settings.getOxapayStatus();
+  }
+
+  @Put('oxapay')
+  async setOxapay(@Body() dto: SetOxapayDto, @CurrentUser('sub') userId: string) {
+    const status = await this.settings.setOxapay(dto, userId);
+    await this.audit.log({
+      userId,
+      action: 'OXAPAY_CONFIG_SET',
+      entityType: 'PlatformSetting',
+      entityId: 'singleton',
+      // Never log the keys themselves — only which knobs changed.
+      meta: {
+        enabled: status.enabled,
+        sandbox: status.sandbox,
+        merchantKeyConfigured: status.configured,
+        payoutKeyConfigured: status.payoutKeyConfigured,
+      },
     });
     return status;
   }
