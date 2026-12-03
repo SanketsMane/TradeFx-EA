@@ -12,9 +12,10 @@
 import type {
   AccountMini,
   BrokerOffer,
-  CopyEvent,
   EaLicense,
   EaPerformance,
+  EaTradeRow,
+  LiveTrades,
   PortalOverview,
   QuoteRequest,
 } from './api';
@@ -94,6 +95,11 @@ export const demoPerformance: EaPerformance[] = [
     trades: 318,
     winRate: 0.641,
     lastTradeAt: ago(1_800_000),
+    online: true,
+    lastSeenAt: ago(120_000),
+    accountLogin: '555123',
+    accountType: 'REAL',
+    eaVersion: '1.11',
   },
   {
     licenseId: 'lic-demo-2',
@@ -109,6 +115,11 @@ export const demoPerformance: EaPerformance[] = [
     trades: 96,
     winRate: 0.583,
     lastTradeAt: ago(5_400_000),
+    online: false,
+    lastSeenAt: ago(7_200_000),
+    accountLogin: '778420',
+    accountType: 'REAL',
+    eaVersion: '1.11',
   },
 ];
 
@@ -133,31 +144,57 @@ function seeded(seed: number) {
   };
 }
 
-export function demoStatement(licenseId: string, count = 40): CopyEvent[] {
+const STRATEGIES = ['S13', 'S10', 'S12', 'S1'];
+
+export function demoStatement(licenseId: string, count = 40): EaTradeRow[] {
   const rnd = seeded(licenseId.length * 7919 + 13);
-  const accountId = licenseId === 'lic-demo-1' ? 'acc-demo-1' : 'acc-demo-2';
   return Array.from({ length: count }, (_, i) => {
     const win = rnd() > 0.38;
     const magnitude = Number((rnd() * 140 + 6).toFixed(2));
+    const openPrice = Number((2600 + rnd() * 80).toFixed(2));
     return {
-      id: `ev-${licenseId}-${i}`,
-      copierConfigId: null,
-      sourceAccountId: 'master',
-      receiverAccountId: accountId,
-      sourceTicket: String(80_000_000 + i * 37),
-      receiverTicket: String(90_000_000 + i * 41),
+      id: `tr-${licenseId}-${i}`,
+      ticket: String(90_000_000 + i * 41),
+      strategy: STRATEGIES[Math.floor(rnd() * STRATEGIES.length)],
       symbol: SYMBOLS[Math.floor(rnd() * SYMBOLS.length)],
       side: rnd() > 0.5 ? 'BUY' : 'SELL',
       lots: (Math.floor(rnd() * 8 + 1) / 100).toFixed(2),
+      openPrice: openPrice.toFixed(2),
+      openTime: ago(i * 3_600_000 + Math.floor(rnd() * 900_000) + 1_800_000),
       sl: null,
       tp: null,
-      action: 'CLOSE',
-      status: 'SUCCESS',
-      latencyMs: Math.floor(rnd() * 90 + 20),
-      pnl: (win ? magnitude : -magnitude).toFixed(2),
-      ts: ago(i * 3_600_000 + Math.floor(rnd() * 900_000)),
-    } satisfies CopyEvent;
+      closePrice: (openPrice + (win ? 1 : -1) * rnd() * 5).toFixed(2),
+      closeTime: ago(i * 3_600_000 + Math.floor(rnd() * 400_000)),
+      profit: (win ? magnitude : -magnitude).toFixed(2),
+      reason: win ? 'TP' : 'SL',
+      open: false,
+    } satisfies EaTradeRow;
   });
+}
+
+export function demoLiveTrades(licenseId: string): LiveTrades {
+  const rnd = seeded(licenseId.length * 104729 + 5);
+  const items: EaTradeRow[] = Array.from({ length: 2 }, (_, i) => {
+    const openPrice = Number((2600 + rnd() * 80).toFixed(2));
+    return {
+      id: `live-${licenseId}-${i}`,
+      ticket: String(95_000_000 + i),
+      strategy: STRATEGIES[i % 2],
+      symbol: 'XAUUSD',
+      side: rnd() > 0.5 ? 'BUY' : 'SELL',
+      lots: (Math.floor(rnd() * 5 + 1) / 100).toFixed(2),
+      openPrice: openPrice.toFixed(2),
+      openTime: ago(Math.floor(rnd() * 3_600_000)),
+      sl: (openPrice - 8).toFixed(2),
+      tp: (openPrice + 12).toFixed(2),
+      closePrice: null,
+      closeTime: null,
+      profit: ((rnd() - 0.4) * 40).toFixed(2),
+      reason: null,
+      open: true,
+    } satisfies EaTradeRow;
+  });
+  return { items, openPositions: items.length, online: true, lastSeenAt: ago(90_000) };
 }
 
 export const demoQuotes: QuoteRequest[] = [

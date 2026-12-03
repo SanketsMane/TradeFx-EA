@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  EaTrade,
   LicenseStatus,
   Prisma,
   Role,
@@ -50,6 +51,34 @@ function startOfToday(): Date {
   return d;
 }
 
+/** The online window: an EA that checked in within 3 hours is "live". */
+const ONLINE_WINDOW_MS = 3 * 60 * 60 * 1000;
+
+/** Serialise an EaTrade for the portal — decimals as strings, dates as ISO. */
+export function serializeEaTrade(t: EaTrade) {
+  return {
+    id: t.id,
+    ticket: t.ticket,
+    strategy: t.strategy,
+    symbol: t.symbol,
+    side: t.side,
+    lots: t.lots.toString(),
+    openPrice: t.openPrice.toString(),
+    openTime: t.openTime.toISOString(),
+    sl: t.sl?.toString() ?? null,
+    tp: t.tp?.toString() ?? null,
+    closePrice: t.closePrice?.toString() ?? null,
+    closeTime: t.closeTime?.toISOString() ?? null,
+    profit: t.profit?.toString() ?? null,
+    reason: t.reason,
+    open: t.open,
+  };
+}
+
+function sumProfit(rows: { profit: Prisma.Decimal | null }[]): Prisma.Decimal {
+  return rows.reduce((acc, r) => acc.plus(r.profit ?? 0), new Prisma.Decimal(0));
+}
+
 @Injectable()
 export class PortalService {
   private readonly logger = new Logger(PortalService.name);
@@ -86,81 +115,113 @@ export class PortalService {
   // -------------------------------------------------------------------------
 
   /**
-   * Headline numbers for one licence.
-   *
-   * Equity and balance come from the most recent snapshot; today's return is
-   * measured against the last snapshot taken before midnight UTC, which is the
-   * closest thing we have to an opening figure. With no prior snapshot the
-   * return is reported as 0 rather than guessed at.
+   * The customer's own EA installation for a licence, scoped to the caller.
+   * Returns null when the EA has never connected (nothing to show yet).
    */
-  async performance(licenseId: string, actor: Actor) {
+  private async activationForLicense(licenseId: string, actor: Actor) {
     const license = await this.prisma.botLicense.findFirst({
       where: { id: licenseId, userId: actor.sub },
-      include: { linkedAccount: true },
+      include: { eaActivation: true, linkedAccount: true },
     });
     if (!license) throw new NotFoundException('Licence not found');
-    if (!license.linkedAccount) {
-      throw new BadRequestException('This licence is not connected to a trading account yet.');
+    return license;
+  }
+
+  /**
+   * Headline numbers for one licence, sourced from the EA's own telemetry
+   * (EaActivation snapshot + EaTrade rows) — not the copier pipeline. Balance,
+   * equity and open positions come from the EA's last check-in; realised P/L is
+   * summed from closed trades with exact Decimal maths.
+   */
+  async performance(licenseId: string, actor: Actor) {
+    const license = await this.activationForLicense(licenseId, actor);
+    const activation = license.eaActivation;
+    if (!activation) {
+      throw new BadRequestException('This bot has not connected to a trading account yet.');
     }
 
-    const account = license.linkedAccount;
     const midnight = startOfToday();
-
-    const [latest, opening, events, todayEvents] = await Promise.all([
-      this.prisma.accountSnapshot.findFirst({
-        where: { accountId: account.id },
-        orderBy: { ts: 'desc' },
+    const [closed, todayClosed, openCount, tradesToday, lastTrade] = await Promise.all([
+      this.prisma.eaTrade.findMany({
+        where: { activationId: activation.id, open: false },
+        select: { profit: true },
       }),
-      this.prisma.accountSnapshot.findFirst({
-        where: { accountId: account.id, ts: { lt: midnight } },
-        orderBy: { ts: 'desc' },
+      this.prisma.eaTrade.findMany({
+        where: { activationId: activation.id, open: false, closeTime: { gte: midnight } },
+        select: { profit: true },
       }),
-      this.prisma.copyEvent.findMany({
-        where: { receiverAccountId: account.id, pnl: { not: null } },
-        select: { pnl: true, ts: true },
+      this.prisma.eaTrade.count({ where: { activationId: activation.id, open: true } }),
+      this.prisma.eaTrade.count({
+        where: { activationId: activation.id, openTime: { gte: midnight } },
       }),
-      this.prisma.copyEvent.count({
-        where: { receiverAccountId: account.id, ts: { gte: midnight } },
+      this.prisma.eaTrade.findFirst({
+        where: { activationId: activation.id },
+        orderBy: { openTime: 'desc' },
+        select: { openTime: true },
       }),
     ]);
 
-    const closed = events.map((e) => Number(e.pnl ?? 0));
-    const totalPnl = closed.reduce((a, b) => a + b, 0);
-    const dailyPnl = events
-      .filter((e) => e.ts >= midnight)
-      .reduce((a, e) => a + Number(e.pnl ?? 0), 0);
-    const wins = closed.filter((v) => v > 0).length;
+    const totalPnl = sumProfit(closed);
+    const dailyPnl = sumProfit(todayClosed);
+    const wins = closed.filter((r) => r.profit != null && new Prisma.Decimal(r.profit).gt(0)).length;
 
-    const openingEquity = Number(opening?.equity ?? 0);
-    const dailyRoiPct = openingEquity > 0 ? (dailyPnl / openingEquity) * 100 : 0;
+    const equity = new Prisma.Decimal(activation.equity ?? 0);
+    const balance = new Prisma.Decimal(activation.balance ?? 0);
+    const openingEquity = equity.minus(dailyPnl);
+    const dailyRoiPct = openingEquity.gt(0)
+      ? dailyPnl.div(openingEquity).times(100).toDecimalPlaces(2).toNumber()
+      : 0;
 
-    const lastTrade = await this.prisma.copyEvent.findFirst({
-      where: { receiverAccountId: account.id },
-      orderBy: { ts: 'desc' },
-      select: { ts: true },
-    });
+    const online = activation.lastSeenAt
+      ? Date.now() - activation.lastSeenAt.getTime() < ONLINE_WINDOW_MS
+      : false;
 
     return {
       licenseId: license.id,
       productName: license.productName,
-      accountLabel: account.label,
-      currency: account.currency,
-      balance: (latest?.balance ?? 0).toString(),
-      equity: (latest?.equity ?? 0).toString(),
-      dailyRoiPct: Number(dailyRoiPct.toFixed(2)),
+      accountLabel: license.linkedAccount?.label ?? `Account ${activation.accountLogin}`,
+      accountLogin: activation.accountLogin,
+      accountType: activation.accountType,
+      currency: license.linkedAccount?.currency ?? 'USD',
+      balance: balance.toFixed(2),
+      equity: equity.toFixed(2),
+      dailyRoiPct,
       dailyPnl: dailyPnl.toFixed(2),
       totalPnl: totalPnl.toFixed(2),
-      openPositions: latest?.openPositions ?? 0,
+      openPositions: openCount || activation.openPositions,
       trades: closed.length,
       winRate: closed.length ? wins / closed.length : 0,
-      lastTradeAt: lastTrade?.ts.toISOString() ?? null,
-      tradesToday: todayEvents,
+      lastTradeAt: lastTrade?.openTime.toISOString() ?? null,
+      tradesToday,
+      online,
+      lastSeenAt: activation.lastSeenAt?.toISOString() ?? null,
+      eaVersion: activation.eaVersion,
+    };
+  }
+
+  /** The EA's current open positions for one licence (the live view). */
+  async liveTrades(licenseId: string, actor: Actor) {
+    const license = await this.activationForLicense(licenseId, actor);
+    const activation = license.eaActivation;
+    if (!activation) return { items: [], openPositions: 0, online: false, lastSeenAt: null };
+    const items = await this.prisma.eaTrade.findMany({
+      where: { activationId: activation.id, open: true },
+      orderBy: { openTime: 'desc' },
+    });
+    const online = activation.lastSeenAt
+      ? Date.now() - activation.lastSeenAt.getTime() < ONLINE_WINDOW_MS
+      : false;
+    return {
+      items: items.map(serializeEaTrade),
+      openPositions: items.length,
+      online,
+      lastSeenAt: activation.lastSeenAt?.toISOString() ?? null,
     };
   }
 
   async overview(actor: Actor) {
     const licenses = await this.prisma.botLicense.findMany({
-      where: { userId: actor.sub, status: LicenseStatus.ACTIVE, linkedAccountId: { not: null } },
+      where: { userId: actor.sub, eaActivation: { isNot: null } },
       select: { id: true },
     });
 
@@ -190,26 +251,23 @@ export class PortalService {
     };
   }
 
-  /** Every trade the Expert Advisor has placed on the licensed account. */
+  /** Every trade the Expert Advisor has placed, newest first (EA telemetry). */
   async statement(licenseId: string, actor: Actor, limit = 100, offset = 0) {
-    const license = await this.prisma.botLicense.findFirst({
-      where: { id: licenseId, userId: actor.sub },
-      select: { linkedAccountId: true },
-    });
-    if (!license) throw new NotFoundException('Licence not found');
-    if (!license.linkedAccountId) return { items: [], total: 0 };
+    const license = await this.activationForLicense(licenseId, actor);
+    const activation = license.eaActivation;
+    if (!activation) return { items: [], total: 0 };
 
-    const where = { receiverAccountId: license.linkedAccountId };
+    const where = { activationId: activation.id };
     const [items, total] = await Promise.all([
-      this.prisma.copyEvent.findMany({
+      this.prisma.eaTrade.findMany({
         where,
-        orderBy: { ts: 'desc' },
+        orderBy: { openTime: 'desc' },
         take: Math.min(limit, 500),
         skip: offset,
       }),
-      this.prisma.copyEvent.count({ where }),
+      this.prisma.eaTrade.count({ where }),
     ]);
-    return { items, total };
+    return { items: items.map(serializeEaTrade), total };
   }
 
   // -------------------------------------------------------------------------

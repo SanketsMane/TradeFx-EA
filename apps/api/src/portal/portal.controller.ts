@@ -46,6 +46,11 @@ export class PortalController {
     return this.portal.performance(id, user);
   }
 
+  @Get('licenses/:id/live')
+  liveTrades(@Param('id') id: string, @CurrentUser() user: AuthPayload) {
+    return this.portal.liveTrades(id, user);
+  }
+
   @Get('licenses/:id/statement')
   statement(
     @Param('id') id: string,

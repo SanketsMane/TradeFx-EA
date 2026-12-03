@@ -760,6 +760,38 @@ export interface EaPerformance {
   trades: number;
   winRate: number;
   lastTradeAt: string | null;
+  /** EA telemetry: whether the bot checked in within the last ~3h. */
+  online: boolean;
+  lastSeenAt: string | null;
+  accountLogin: string;
+  accountType: 'DEMO' | 'REAL';
+  eaVersion: string | null;
+}
+
+/** One trade reported by the Expert Advisor. Money/price as decimal strings. */
+export interface EaTradeRow {
+  id: string;
+  ticket: string;
+  strategy: string | null;
+  symbol: string;
+  side: Side;
+  lots: string;
+  openPrice: string;
+  openTime: string;
+  sl: string | null;
+  tp: string | null;
+  closePrice: string | null;
+  closeTime: string | null;
+  profit: string | null;
+  reason: string | null;
+  open: boolean;
+}
+
+export interface LiveTrades {
+  items: EaTradeRow[];
+  openPositions: number;
+  online: boolean;
+  lastSeenAt: string | null;
 }
 
 export interface PortalOverview {
@@ -789,11 +821,14 @@ export const portalApi = {
   license: (id: string) => apiFetch<EaLicense>(`/portal/licenses/${id}`),
   performance: (licenseId: string) =>
     apiFetch<EaPerformance>(`/portal/licenses/${licenseId}/performance`),
-  /** The trade statement for one Expert Advisor. */
+  /** The trade statement for one Expert Advisor (EA telemetry, newest first). */
   statement: (licenseId: string, limit = 100) =>
-    apiFetch<{ items: CopyEvent[]; total: number }>(
+    apiFetch<{ items: EaTradeRow[]; total: number }>(
       `/portal/licenses/${licenseId}/statement?limit=${limit}`,
     ),
+  /** The EA's current open positions — the live view. */
+  liveTrades: (licenseId: string) =>
+    apiFetch<LiveTrades>(`/portal/licenses/${licenseId}/live`),
   /** The customer's own MetaTrader accounts. */
   accounts: () => apiFetch<AccountMini[]>('/portal/accounts'),
   /**

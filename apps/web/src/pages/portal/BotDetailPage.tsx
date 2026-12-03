@@ -1,11 +1,16 @@
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Bot, Download } from 'lucide-react';
+import { ArrowLeft, Bot, Download, Radio } from 'lucide-react';
 import { PortalHeader, PreviewBanner } from '@/components/layout/PortalLayout';
 import { Card, EmptyState, ErrorState, LoadingBlock, StatCard } from '@/components/ui/misc';
 import LicenseCode from '@/components/portal/LicenseCode';
-import { portalApi, type CopyEvent } from '@/lib/api';
+import { portalApi, type EaTradeRow } from '@/lib/api';
 import { usePortalResource } from '@/lib/portalData';
-import { demoLicenses, demoPerformance, demoStatement } from '@/lib/demoPortalData';
+import {
+  demoLicenses,
+  demoLiveTrades,
+  demoPerformance,
+  demoStatement,
+} from '@/lib/demoPortalData';
 import { productBySlug } from '@/lib/catalog';
 import { amount, num, pct, pnlColor } from '@/lib/format';
 import { usePageTitle } from '@/lib/usePageTitle';
@@ -20,15 +25,17 @@ const when = (iso: string) =>
   });
 
 /** Downloads the statement as CSV — the format every accountant asks for. */
-function exportCsv(rows: CopyEvent[], name: string) {
-  const head = ['Date', 'Symbol', 'Side', 'Lots', 'Profit/Loss', 'Ticket'];
+function exportCsv(rows: EaTradeRow[], name: string) {
+  const head = ['Open time', 'Close time', 'Symbol', 'Side', 'Lots', 'Strategy', 'Profit/Loss', 'Ticket'];
   const body = rows.map((r) => [
-    new Date(r.ts).toISOString(),
+    new Date(r.openTime).toISOString(),
+    r.closeTime ? new Date(r.closeTime).toISOString() : '',
     r.symbol,
     r.side,
     r.lots,
-    r.pnl ?? '',
-    r.receiverTicket ?? r.sourceTicket,
+    r.strategy ?? '',
+    r.profit ?? '',
+    r.ticket,
   ]);
   const csv = [head, ...body]
     .map((cols) => cols.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))
@@ -54,6 +61,7 @@ export default function BotDetailPage() {
     () => ({ items: demoStatement(id), total: 40 }),
     [id],
   );
+  const live = usePortalResource(() => portalApi.liveTrades(id), () => demoLiveTrades(id), [id]);
 
   const license = demoLicenses.find((l) => l.id === id);
   usePageTitle(perf.data?.productName ?? 'Expert Advisor');
@@ -64,8 +72,9 @@ export default function BotDetailPage() {
 
   const p = perf.data;
   const rows = statement.data?.items ?? [];
+  const openRows = live.data?.items ?? [];
   const product = productBySlug(license?.productSlug ?? '');
-  const realized = rows.reduce((sum, r) => sum + num(r.pnl), 0);
+  const realized = rows.reduce((sum, r) => sum + num(r.profit), 0);
 
   return (
     <>
@@ -107,6 +116,75 @@ export default function BotDetailPage() {
         />
         <StatCard label="Win rate" value={pct(p.winRate)} sub={`${p.trades} trades · ${p.openPositions} open`} />
       </div>
+
+      {/* Live positions — the bot's open trades right now */}
+      <div className="mb-4 mt-10 flex items-center gap-2">
+        <Radio
+          className={cn('h-4 w-4', live.data?.online ? 'text-emerald-500' : 'text-gray-300')}
+          aria-hidden="true"
+        />
+        <h2 className="text-lg font-bold text-gray-900">Live positions</h2>
+        <span className="text-sm text-gray-400">
+          {live.data?.online ? 'Bot online' : 'Bot offline'}
+          {openRows.length > 0 ? ` · ${openRows.length} open` : ''}
+        </span>
+      </div>
+      {live.loading ? (
+        <LoadingBlock label="Loading live positions…" />
+      ) : openRows.length === 0 ? (
+        <Card className="p-6 text-sm text-gray-500">No open positions right now.</Card>
+      ) : (
+        <Card className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="border-b border-gray-100 bg-gray-50 text-left">
+                <tr>
+                  {['Opened', 'Symbol', 'Side', 'Lots', 'Entry', 'Strategy', 'Open P/L'].map((h, i) => (
+                    <th
+                      key={h}
+                      className={cn(
+                        'whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500',
+                        i === 6 && 'text-right',
+                      )}
+                    >
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {openRows.map((r) => (
+                  <tr key={r.id} className="hover:bg-gray-50">
+                    <td className="whitespace-nowrap px-4 py-3 text-gray-500">{when(r.openTime)}</td>
+                    <td className="whitespace-nowrap px-4 py-3 font-medium text-gray-900">{r.symbol}</td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={cn(
+                          'rounded px-1.5 py-0.5 text-xs font-semibold',
+                          r.side === 'BUY' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700',
+                        )}
+                      >
+                        {r.side}
+                      </span>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 tabular-nums text-gray-600">{r.lots}</td>
+                    <td className="whitespace-nowrap px-4 py-3 tabular-nums text-gray-600">{r.openPrice}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-gray-400">{r.strategy ?? '—'}</td>
+                    <td
+                      className={cn(
+                        'whitespace-nowrap px-4 py-3 text-right font-semibold tabular-nums',
+                        pnlColor(r.profit),
+                      )}
+                    >
+                      {amount(r.profit, p.currency, { sign: true })}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
 
       <div className="mb-4 mt-10 flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -156,7 +234,7 @@ export default function BotDetailPage() {
               <tbody className="divide-y divide-gray-100">
                 {rows.map((r) => (
                   <tr key={r.id} className="hover:bg-gray-50">
-                    <td className="whitespace-nowrap px-4 py-3 text-gray-500">{when(r.ts)}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-gray-500">{when(r.openTime)}</td>
                     <td className="whitespace-nowrap px-4 py-3 font-medium text-gray-900">{r.symbol}</td>
                     <td className="px-4 py-3">
                       <span
@@ -172,15 +250,15 @@ export default function BotDetailPage() {
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 tabular-nums text-gray-600">{r.lots}</td>
                     <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-gray-400">
-                      {r.receiverTicket ?? r.sourceTicket}
+                      {r.ticket}
                     </td>
                     <td
                       className={cn(
                         'whitespace-nowrap px-4 py-3 text-right font-semibold tabular-nums',
-                        pnlColor(r.pnl),
+                        pnlColor(r.profit),
                       )}
                     >
-                      {amount(r.pnl, p.currency, { sign: true })}
+                      {amount(r.profit, p.currency, { sign: true })}
                     </td>
                   </tr>
                 ))}
