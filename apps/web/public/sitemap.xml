@@ -91,6 +91,18 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://tradefx.in/backtest</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://tradefx.in/performance</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://tradefx.in/faq</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>

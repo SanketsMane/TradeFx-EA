@@ -48,6 +48,8 @@ const routes = [
   ...serviceSlugs.map((s) => ({ path: `/services/${s}`, priority: '0.8', changefreq: 'monthly' })),
   { path: '/supported-brokers', priority: '0.8', changefreq: 'monthly' },
   { path: '/how-it-works', priority: '0.7', changefreq: 'monthly' },
+  { path: '/backtest', priority: '0.8', changefreq: 'weekly' },
+  { path: '/performance', priority: '0.8', changefreq: 'daily' },
   { path: '/faq', priority: '0.7', changefreq: 'monthly' },
   { path: '/guides', priority: '0.7', changefreq: 'weekly' },
   ...guideSlugs.map((g) => ({ path: `/guides/${g}`, priority: '0.7', changefreq: 'monthly' })),
