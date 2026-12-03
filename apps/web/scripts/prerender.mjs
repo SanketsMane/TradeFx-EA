@@ -50,6 +50,7 @@ const ROUTES = [
   '/services/crypto-p2p',
   '/services/custom-development',
   '/how-it-works',
+  '/forex-vps',
   '/backtest',
   '/faq',
   '/guides',

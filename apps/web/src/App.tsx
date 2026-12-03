@@ -14,6 +14,7 @@ import GuidesPage from './pages/GuidesPage';
 import GuidePage from './pages/GuidePage';
 import HowItWorksPage from './pages/HowItWorksPage';
 import BacktestPage from './pages/BacktestPage';
+import ForexVpsMarketingPage from './pages/ForexVpsMarketingPage';
 import FaqPage from './pages/FaqPage';
 import ContactPage from './pages/ContactPage';
 import QuotePage from './pages/QuotePage';
@@ -118,6 +119,7 @@ export default function App() {
         <Route path="/services" element={<ServicesPage />} />
         <Route path="/services/:slug" element={<ServiceDetailPage />} />
         <Route path="/how-it-works" element={<HowItWorksPage />} />
+        <Route path="/forex-vps" element={<ForexVpsMarketingPage />} />
         {/* Live-results page retired — keep the URL alive by redirecting to the backtest. */}
         <Route path="/performance" element={<Navigate to="/backtest" replace />} />
         <Route path="/backtest" element={<BacktestPage />} />

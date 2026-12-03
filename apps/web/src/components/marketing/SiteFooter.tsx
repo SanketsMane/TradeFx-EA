@@ -18,6 +18,7 @@ const columns = [
     title: 'Help',
     links: [
       { to: '/how-it-works', label: 'How it works' },
+      { to: '/forex-vps', label: 'Forex VPS' },
       { to: '/supported-brokers', label: 'Brokers' },
       { to: '/guides', label: 'Guides' },
       { to: '/faq', label: 'FAQ' },

@@ -20,33 +20,14 @@ import { Card } from '@/components/ui/misc';
 import { useToast } from '@/components/ui/toast';
 import { useAsync } from '@/hooks/useAsync';
 import { checkoutApi, vpsApi, type VpsSubscription } from '@/lib/api';
+import {
+  VPS_PLANS as PLANS,
+  type VpsBilling as Billing,
+  type VpsPlan as Plan,
+  type VpsPlanId as PlanId,
+} from '@/lib/vpsPlans';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { cn } from '@/lib/utils';
-
-type Billing = 'monthly' | 'annual';
-type PlanId = 'W1' | 'W2' | 'W3' | 'W4';
-
-interface Plan {
-  id: PlanId;
-  name: string;
-  tag?: string;
-  monthly: number;
-  annual: number;
-  monthlyEquiv: string;
-  ram: string;
-  cpu: string;
-  ssd: string;
-  bandwidth: string;
-  port: string;
-  featured?: boolean;
-}
-
-const PLANS: Plan[] = [
-  { id: 'W1', name: 'Cloud W1', tag: 'Entry', monthly: 25, annual: 250, monthlyEquiv: '20.83', ram: '2 GB', cpu: '1 vCPU', ssd: '40 GB NVMe', bandwidth: '2 TB', port: '1 Gbps' },
-  { id: 'W2', name: 'Cloud W2', monthly: 35, annual: 350, monthlyEquiv: '29.17', ram: '4 GB', cpu: '2 vCPU', ssd: '80 GB NVMe', bandwidth: '4 TB', port: '1 Gbps', featured: true },
-  { id: 'W3', name: 'Cloud W3', tag: 'Advanced', monthly: 45, annual: 450, monthlyEquiv: '37.50', ram: '6 GB', cpu: '4 vCPU', ssd: '120 GB NVMe', bandwidth: '8 TB', port: '1 Gbps' },
-  { id: 'W4', name: 'Cloud W4', monthly: 55, annual: 550, monthlyEquiv: '45.83', ram: '12 GB', cpu: '8 vCPU', ssd: '160 GB NVMe', bandwidth: '16 TB', port: '1 Gbps' },
-];
 
 const TRUST = [
   { icon: Zap, title: 'Instant execution', body: 'Sits next to the broker, so orders fire with near-zero latency.' },
