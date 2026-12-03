@@ -6,6 +6,8 @@ import { PrismaService } from '../prisma/prisma.service';
 import { SettingsService, SmtpConfig } from '../settings/settings.service';
 import { ResendService } from './resend.service';
 import {
+  eaOfflineEmail,
+  eaRecoveredEmail,
   executionAlertEmail,
   newQuoteAlertEmail,
   inviteEmail,
@@ -252,6 +254,24 @@ export class MailService {
     },
   ): Promise<MailResult> {
     const { subject, html, text } = vpsProvisionedEmail({ ...p, url: this.appUrl() });
+    return this.send({ to: email, subject, html, text });
+  }
+
+  /** Tells a customer their activated EA has stopped checking in. */
+  async sendEaOffline(
+    email: string,
+    p: { productName: string; accountLogin: string; minutes: number },
+  ): Promise<MailResult> {
+    const { subject, html, text } = eaOfflineEmail({ ...p, url: this.appUrl() });
+    return this.send({ to: email, subject, html, text });
+  }
+
+  /** Tells a customer their EA is reporting again after an outage. */
+  async sendEaRecovered(
+    email: string,
+    p: { productName: string; accountLogin: string },
+  ): Promise<MailResult> {
+    const { subject, html, text } = eaRecoveredEmail({ ...p, url: this.appUrl() });
     return this.send({ to: email, subject, html, text });
   }
 

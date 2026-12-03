@@ -563,6 +563,10 @@ model EaActivation {
   lastIp        String?
   lastSeenAt    DateTime?
 
+  /// Set when we email the customer that this EA went offline; cleared when it
+  /// reports again. Guards against repeat offline alerts for one outage.
+  offlineAlertAt DateTime?
+
   firstSeenAt DateTime  @default(now())
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt

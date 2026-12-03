@@ -742,3 +742,77 @@ export function vpsProvisionedEmail(p: {
     textFooter(p.url);
   return { subject: `Your ${p.planName} VPS is ready`, html, text };
 }
+
+/**
+ * Customer alert: an activated EA has stopped checking in.
+ *
+ * `minutes` is how long it has been silent, rounded to whole minutes, so the
+ * reader can judge whether it is a blip or a real outage.
+ */
+export function eaOfflineEmail(p: {
+  productName: string;
+  accountLogin: string;
+  minutes: number;
+  url: string | null;
+}): RenderedEmail {
+  const link = p.url ? `${p.url.replace(/\/+$/, '')}/app/bots` : '#';
+  const last = p.minutes >= 120 ? `${Math.round(p.minutes / 60)} hours` : `${p.minutes} minutes`;
+  const html = shell(
+    `${p.productName} on account ${p.accountLogin} has gone quiet.`,
+    `${header(logoOf(p.url))}
+     ${pill('EA offline', 'warning')}
+     ${heading('Your EA stopped reporting', `${esc(p.productName)} on account ${esc(p.accountLogin)} has not checked in for about ${last}. While it is offline it is not placing or managing trades.`)}
+     ${details([
+       ['Product', p.productName],
+       ['Account', p.accountLogin],
+       ['Silent for', `~${last}`],
+       ['Detected at', new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC'],
+     ])}
+     ${notice(
+       'What to check',
+       'Your VPS or computer is powered on and online, MetaTrader is running with the Expert Advisor attached, AutoTrading is enabled, and the terminal is logged in to the broker.',
+       'warning',
+     )}
+     ${button('Open my EA', link)}
+     ${linkFallback(link)}
+     ${footer(p.url, 'We will email you again once it comes back online.')}`,
+  );
+  const text =
+    `Your EA stopped reporting\n\n` +
+    `${p.productName} on account ${p.accountLogin} has not checked in for about ${last}. ` +
+    `While it is offline it is not placing or managing trades.\n\n` +
+    `What to check: your VPS/computer is on and online, MetaTrader is running with the EA attached, ` +
+    `AutoTrading is on, and the terminal is logged in to the broker.\n\n` +
+    `Open my EA: ${link}` +
+    textFooter(p.url);
+  return { subject: `EA offline — ${p.productName} on ${p.accountLogin}`, html, text };
+}
+
+/** Customer alert: a previously-offline EA has started reporting again. */
+export function eaRecoveredEmail(p: {
+  productName: string;
+  accountLogin: string;
+  url: string | null;
+}): RenderedEmail {
+  const link = p.url ? `${p.url.replace(/\/+$/, '')}/app/bots` : '#';
+  const html = shell(
+    `${p.productName} on account ${p.accountLogin} is back online.`,
+    `${header(logoOf(p.url))}
+     ${pill('EA online', 'success')}
+     ${heading('Your EA is back online', `${esc(p.productName)} on account ${esc(p.accountLogin)} has started reporting again and is managing trades as normal.`)}
+     ${details([
+       ['Product', p.productName],
+       ['Account', p.accountLogin],
+       ['Recovered at', new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC'],
+     ])}
+     ${button('Open my EA', link)}
+     ${linkFallback(link)}
+     ${footer(p.url)}`,
+  );
+  const text =
+    `Your EA is back online\n\n` +
+    `${p.productName} on account ${p.accountLogin} has started reporting again and is managing trades as normal.\n\n` +
+    `Open my EA: ${link}` +
+    textFooter(p.url);
+  return { subject: `EA back online — ${p.productName} on ${p.accountLogin}`, html, text };
+}
