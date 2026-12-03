@@ -515,7 +515,7 @@ model EaActivation {
   // Live snapshot for the admin monitor.
   balance       Decimal?
   equity        Decimal?
-  openPositions Int                @default(0)
+  openPositions Int       @default(0)
   lastIp        String?
   lastSeenAt    DateTime?
 
@@ -548,7 +548,7 @@ model EaTrade {
   closeTime  DateTime?
   profit     Decimal?
   reason     String? // SL | TP | EA | manual
-  open       Boolean  @default(true)
+  open       Boolean   @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -556,4 +556,29 @@ model EaTrade {
   @@unique([activationId, ticket])
   @@index([activationId, openTime])
   @@map("ea_trades")
+}
+
+// ---------------------------------------------------------------------------
+// Commerce — admin-configurable pricing (Phase 1 of self-serve bot sales)
+// ---------------------------------------------------------------------------
+
+/// Admin-configurable price for one product (one row per catalogue slug).
+/// `basePrice` buys the bot for the FIRST trading account (one licence + set
+/// files). Each ADDITIONAL account costs `extraAccountPrice`. Money is stored
+/// as exact DECIMAL(12,2) with an explicit currency — never a float. A product
+/// with no row, or `active = false`, is not purchasable online (quote-only).
+model ProductPrice {
+  id                String  @id @default(uuid())
+  productSlug       String  @unique
+  basePrice         Decimal @db.Decimal(12, 2)
+  extraAccountPrice Decimal @db.Decimal(12, 2)
+  currency          String  @default("USD")
+  /// When false the product shows "quote only" and cannot be bought online.
+  active            Boolean @default(true)
+
+  updatedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("product_prices")
 }

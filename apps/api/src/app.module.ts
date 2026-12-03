@@ -22,6 +22,7 @@ import { LicensesModule } from './licenses/licenses.module';
 import { UsersModule } from './users/users.module';
 import { BrokersModule } from './brokers/brokers.module';
 import { PortalModule } from './portal/portal.module';
+import { PricingModule } from './pricing/pricing.module';
 import { HealthModule } from './health/health.module';
 import { EaModule } from './ea/ea.module';
 import { SeedModule } from './seed/seed.module';
@@ -55,6 +56,7 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
     UsersModule,
     BrokersModule,
     PortalModule,
+    PricingModule,
     HealthModule,
     EaModule,
     SeedModule,
