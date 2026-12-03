@@ -1,15 +1,33 @@
-import { useState } from 'react';
-import { Check, Clock, Cpu, Gauge, HardDrive, MemoryStick, Network, Send, Server, Zap } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  CheckCircle2,
+  Clock,
+  Copy,
+  Cpu,
+  Eye,
+  EyeOff,
+  Gauge,
+  HardDrive,
+  Loader2,
+  MemoryStick,
+  Network,
+  Server,
+  ShoppingCart,
+  Zap,
+} from 'lucide-react';
 import { PortalHeader } from '@/components/layout/PortalLayout';
-import { getUser } from '@/lib/api';
-import { SUPPORT_EMAIL, TELEGRAM_URL } from '@/lib/contact';
+import { Card } from '@/components/ui/misc';
+import { useToast } from '@/components/ui/toast';
+import { useAsync } from '@/hooks/useAsync';
+import { checkoutApi, vpsApi, type VpsSubscription } from '@/lib/api';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { cn } from '@/lib/utils';
 
 type Billing = 'monthly' | 'annual';
+type PlanId = 'W1' | 'W2' | 'W3' | 'W4';
 
 interface Plan {
-  id: string;
+  id: PlanId;
   name: string;
   tag?: string;
   monthly: number;
@@ -36,26 +54,162 @@ const TRUST = [
   { icon: Clock, title: '99.99% uptime', body: 'Your EA runs 24/5 even when your PC is off or offline.' },
 ];
 
+function countdown(toIso: string): { text: string; done: boolean } {
+  const ms = new Date(toIso).getTime() - Date.now();
+  if (ms <= 0) return { text: 'any moment now', done: true };
+  const m = Math.floor(ms / 60000);
+  const s = Math.floor((ms % 60000) / 1000);
+  return { text: `${m}m ${String(s).padStart(2, '0')}s`, done: false };
+}
+
+function CopyRow({ label, value, secret }: { label: string; value: string; secret?: boolean }) {
+  const toast = useToast();
+  const [show, setShow] = useState(!secret);
+  return (
+    <div className="flex items-center justify-between gap-3 border-b border-gray-50 py-2 last:border-0">
+      <span className="text-sm text-gray-500">{label}</span>
+      <div className="flex items-center gap-2">
+        <span className="font-mono text-sm text-gray-900">{show ? value : '••••••••'}</span>
+        {secret && (
+          <button
+            onClick={() => setShow((v) => !v)}
+            className="text-gray-400 hover:text-gray-600"
+            aria-label={show ? 'Hide' : 'Show'}
+          >
+            {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+        )}
+        <button
+          onClick={() => {
+            void navigator.clipboard?.writeText(value);
+            toast(`${label} copied`, 'success');
+          }}
+          className="text-gray-400 hover:text-gray-600"
+          aria-label={`Copy ${label}`}
+        >
+          <Copy className="h-4 w-4" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function VpsCard({ v }: { v: VpsSubscription }) {
+  const [, setTick] = useState(0);
+  const pending = v.status === 'PENDING_SETUP';
+  // Tick every second so the countdown stays live.
+  useEffect(() => {
+    if (!pending) return;
+    const t = setInterval(() => setTick((n) => n + 1), 1000);
+    return () => clearInterval(t);
+  }, [pending]);
+
+  if (pending) {
+    const cd = countdown(v.dueBy);
+    return (
+      <Card className="p-5">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="font-semibold text-gray-900">{v.planName}</h3>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
+            <Loader2 className="h-3 w-3 animate-spin" /> Activation in process
+          </span>
+        </div>
+        <p className="mt-3 text-sm text-gray-600">
+          Payment received. Our team is setting up your VPS and will deliver the login within 1 hour —
+          here and by email.
+        </p>
+        <div className="mt-4 flex items-center gap-2 rounded-xl bg-amber-50 px-4 py-3">
+          <Clock className="h-5 w-5 text-amber-600" />
+          <div>
+            <div className="text-xs font-medium text-amber-700">Estimated ready in</div>
+            <div className="font-mono text-lg font-bold tabular-nums text-amber-900">{cd.text}</div>
+          </div>
+        </div>
+      </Card>
+    );
+  }
+
+  if (v.status === 'ACTIVE') {
+    return (
+      <Card className="p-5">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="font-semibold text-gray-900">{v.planName}</h3>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+            <CheckCircle2 className="h-3.5 w-3.5" /> Active
+          </span>
+        </div>
+        <p className="mt-2 text-xs text-gray-500">
+          Connect with Remote Desktop (RDP) using the details below.
+        </p>
+        <div className="mt-3 rounded-xl border border-gray-100 px-4">
+          {v.host && <CopyRow label="Host / IP" value={v.host} />}
+          {v.port != null && <CopyRow label="Port" value={String(v.port)} />}
+          {v.username && <CopyRow label="Username" value={v.username} />}
+          {v.password && <CopyRow label="Password" value={v.password} secret />}
+        </div>
+        {v.notes && <p className="mt-3 text-sm text-gray-600">{v.notes}</p>}
+        {v.expiresAt && (
+          <p className="mt-3 text-xs text-gray-400">
+            Renews / expires {new Date(v.expiresAt).toLocaleDateString()}
+          </p>
+        )}
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="p-5">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="font-semibold text-gray-900">{v.planName}</h3>
+        <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold capitalize text-gray-600">
+          {v.status.toLowerCase().replace('_', ' ')}
+        </span>
+      </div>
+      <p className="mt-2 text-sm text-gray-500">
+        This VPS is {v.status.toLowerCase()}. Contact support if you need it restored.
+      </p>
+    </Card>
+  );
+}
+
 export default function ForexVpsPage() {
   usePageTitle('Forex VPS');
-  const user = getUser();
+  const toast = useToast();
   const [billing, setBilling] = useState<Billing>('annual');
+  const [buying, setBuying] = useState<PlanId | null>(null);
 
-  const order = (p: Plan) => {
-    const cycleLabel = billing === 'annual' ? 'Annual (2 months free)' : 'Monthly';
-    const price = billing === 'annual' ? `$${p.annual}/year` : `$${p.monthly}/month`;
-    const subject = `Forex VPS order — ${p.name} (${billing === 'annual' ? 'Annual' : 'Monthly'})`;
-    const body = [
-      "I'd like to order a Forex VPS:",
-      '',
-      `Plan: ${p.name}`,
-      `Billing: ${cycleLabel}`,
-      `Price: ${price}`,
-      `Specs: ${p.ram} RAM · ${p.cpu} · ${p.ssd} · ${p.bandwidth} bandwidth · ${p.port}`,
-      '',
-      `Account: ${user?.email ?? ''}`,
-    ].join('\n');
-    window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const mine = useAsync(() => vpsApi.list(), []);
+  const subs = mine.data ?? [];
+
+  // Poll while any VPS is still being provisioned.
+  const hasPending = subs.some((v) => v.status === 'PENDING_SETUP');
+  const reloadMine = mine.reload;
+  useEffect(() => {
+    if (!hasPending) return;
+    const t = setInterval(() => reloadMine(), 15000);
+    return () => clearInterval(t);
+  }, [hasPending, reloadMine]);
+
+  const order = async (p: Plan) => {
+    setBuying(p.id);
+    try {
+      const o = await checkoutApi.createVps({
+        plan: p.id,
+        cycle: billing,
+        idempotencyKey: `vps-${p.id}-${billing}-${Date.now()}`,
+      });
+      if (o.paymentUrl) {
+        window.open(o.paymentUrl, '_blank', 'noopener');
+        toast('Payment opened in a new tab. Your VPS appears above once it confirms.', 'info');
+        reloadMine();
+      } else {
+        toast('Could not open the payment page. Please try again.', 'error');
+      }
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'Could not start checkout.', 'error');
+    } finally {
+      setBuying(null);
+    }
   };
 
   const specs = (p: Plan) => [
@@ -70,18 +224,20 @@ export default function ForexVpsPage() {
     <>
       <PortalHeader
         title="Forex VPS"
-        subtitle="Run your Expert Advisor 24/7 on a low-latency server built for trading."
-        actions={
-          <a
-            href={TELEGRAM_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
-          >
-            <Send className="h-4 w-4" /> Ask about VPS
-          </a>
-        }
+        subtitle="Run your Expert Advisor 24/7 on a low-latency server built for trading. Pay in crypto; we set it up within an hour."
       />
+
+      {/* My VPS */}
+      {subs.length > 0 && (
+        <div className="mb-8">
+          <h2 className="mb-3 text-sm font-semibold text-gray-700">Your VPS</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {subs.map((v) => (
+              <VpsCard key={v.id} v={v} />
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Trust strip */}
       <div className="grid gap-4 sm:grid-cols-3">
@@ -190,22 +346,31 @@ export default function ForexVpsPage() {
             <button
               type="button"
               onClick={() => order(p)}
+              disabled={buying !== null}
               className={cn(
-                'mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors',
+                'mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-60',
                 p.featured
                   ? 'bg-brand-600 text-white hover:bg-brand-700'
                   : 'border border-brand-200 bg-brand-50 text-brand-700 hover:bg-brand-100',
               )}
             >
-              <Check className="h-4 w-4" /> Get {p.name}
+              {buying === p.id ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" /> Starting checkout…
+                </>
+              ) : (
+                <>
+                  <ShoppingCart className="h-4 w-4" /> Get {p.name}
+                </>
+              )}
             </button>
           </div>
         ))}
       </div>
 
       <p className="mt-4 text-center text-xs text-gray-400">
-        Prices in USD and exclude applicable taxes. Choosing a plan sends your order to our team,
-        who set up your VPS and share the login — usually the same day.
+        Prices in USD and exclude applicable taxes. Pay in USDT or any supported coin via Oxapay — your
+        VPS login is delivered within 1 hour, here and by email.
       </p>
     </>
   );

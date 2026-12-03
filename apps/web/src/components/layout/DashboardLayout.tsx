@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Activity,
   Building2,
+  Server,
   BarChart3,
   ChevronDown,
   Copy,
@@ -11,6 +12,7 @@ import {
   Tag,
   LayoutDashboard,
   LogOut,
+  Megaphone,
   Menu,
   MonitorSmartphone,
   Cpu,
@@ -159,6 +161,7 @@ export default function DashboardLayout() {
       items: [
         { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
         { to: '/dashboard/accounts', label: 'Accounts', icon: SlidersHorizontal },
+        { to: '/dashboard/announcements', label: 'Announcements', icon: Megaphone },
       ],
     },
     {
@@ -170,6 +173,7 @@ export default function DashboardLayout() {
         { to: '/dashboard/pricing', label: 'Pricing', icon: Tag },
         { to: '/dashboard/coupons', label: 'Coupons', icon: Ticket },
         { to: '/dashboard/brokers', label: 'Partner Brokers', icon: Building2 },
+        { to: '/dashboard/vps', label: 'Forex VPS', icon: Server },
       ],
     },
     {

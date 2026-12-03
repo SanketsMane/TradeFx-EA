@@ -111,6 +111,8 @@ model User {
   quotesAnswered QuoteRequest[] @relation("QuoteResponder")
   licensesIssued BotLicense[]   @relation("LicenseIssuer")
   orders         Order[]        @relation("OrderOwner")
+  vpsServices    VpsService[]   @relation("VpsOwner")
+  announcements  Announcement[] @relation("AnnouncementAuthor")
   couponsCreated Coupon[]       @relation("CouponCreator")
 
   createdAt DateTime @default(now())
@@ -537,8 +539,14 @@ model EaActivation {
   accountLogin String
   accountType  EaAccountType
   broker       String?
-  server       String
+  /// Broker server name. Null when the customer pre-registered the account in
+  /// the portal before the EA ever connected; the EA fills it on first verify.
+  server       String?
   platform     Platform      @default(MT5)
+
+  /// How this activation was created: "PORTAL" (customer pre-registered the
+  /// account number) or "EA" (bound automatically on the EA's first verify).
+  source    String?            @default("EA")
 
   status    EaActivationStatus @default(ACTIVE)
   eaVersion String?
@@ -635,6 +643,54 @@ enum OrderStatus {
   FAILED // payment failed
 }
 
+/// What an order sells: a bot licence (default) or a Forex VPS subscription.
+enum OrderKind {
+  BOT
+  VPS
+}
+
+/// Lifecycle of a purchased VPS. PENDING_SETUP → ACTIVE once an admin delivers
+/// the credentials (within the 1-hour SLA); the rest are manual states.
+enum VpsStatus {
+  PENDING_SETUP
+  ACTIVE
+  SUSPENDED
+  CANCELLED
+  EXPIRED
+}
+
+/// Visual tone of an announcement banner.
+enum AnnouncementLevel {
+  INFO
+  SUCCESS
+  WARNING
+  CRITICAL
+}
+
+/// A dashboard banner message, shown to customers (and optionally on the public
+/// site) while active and within its optional time window.
+model Announcement {
+  id    String            @id @default(uuid())
+  title String
+  body  String?
+  level AnnouncementLevel @default(INFO)
+
+  /// Master on/off switch, independent of the time window.
+  active Boolean @default(true)
+  /// Optional schedule; null bound = open-ended on that side.
+  startsAt DateTime?
+  endsAt   DateTime?
+
+  createdById String?
+  createdBy   User?   @relation("AnnouncementAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([active])
+  @@map("announcements")
+}
+
 /// Payment state as reported by the gateway, normalised to our own vocabulary.
 enum PaymentStatus {
   NEW
@@ -685,9 +741,14 @@ model Order {
   userId    String
   user      User   @relation("OrderOwner", fields: [userId], references: [id], onDelete: Cascade)
 
+  /// What this order sells. BOT issues licences on payment; VPS creates a
+  /// provisioning record for an admin to fulfil.
+  kind        OrderKind @default(BOT)
   productSlug String
   productName String
   accounts    Int    @default(1)
+  /// For VPS orders: "monthly" | "annual". Null for bot orders.
+  billingCycle String?
 
   currency String  @default("USD")
   /// List price before any discount.
@@ -710,15 +771,55 @@ model Order {
   paidAt      DateTime?
   fulfilledAt DateTime?
 
-  payment  Payment?
-  invoice  Invoice?
-  licenses BotLicense[] @relation("OrderLicenses")
+  payment    Payment?
+  invoice    Invoice?
+  licenses   BotLicense[] @relation("OrderLicenses")
+  vpsService VpsService?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([userId, status])
   @@map("orders")
+}
+
+/// A purchased Forex VPS awaiting or holding its delivered credentials.
+/// Created on payment of a VPS order; an admin fills the credentials within the
+/// 1-hour SLA (dueBy). The password is stored encrypted (AES-256-GCM).
+model VpsService {
+  id      String @id @default(uuid())
+  orderId String @unique
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  userId  String
+  user    User   @relation("VpsOwner", fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Plan code (W1..W4) and its display name captured at purchase.
+  plan     String
+  planName String
+  /// "monthly" | "annual".
+  cycle    String
+
+  status VpsStatus @default(PENDING_SETUP)
+  /// SLA deadline shown to the customer as a 1-hour countdown (paidAt + 1h).
+  dueBy  DateTime
+
+  // Delivered credentials. host/port/username in clear; password encrypted.
+  host        String?
+  port        Int?
+  username    String?
+  passwordEnc String?
+  notes       String?
+
+  provisionedAt DateTime?
+  /// Subscription period end (for display / renewal reminders).
+  expiresAt     DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, status])
+  @@index([status])
+  @@map("vps_services")
 }
 
 /// The gateway side of an order. One payment per order.

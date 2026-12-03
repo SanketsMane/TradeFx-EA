@@ -14,6 +14,7 @@ import {
   quoteAnsweredEmail,
   quoteReceivedEmail,
   resetEmail,
+  vpsProvisionedEmail,
   welcomeEmail,
 } from './templates';
 
@@ -234,6 +235,23 @@ export class MailService {
       expiresAt: p.expiresAt ? p.expiresAt.toISOString().slice(0, 10) : null,
       url: this.appUrl(),
     });
+    return this.send({ to: email, subject, html, text });
+  }
+
+  /** Sends the VPS login once an admin has provisioned it. */
+  async sendVpsProvisioned(
+    email: string,
+    p: {
+      planName: string;
+      host: string;
+      port: number;
+      username: string;
+      password: string;
+      notes: string | null;
+      expiresAt: string | null;
+    },
+  ): Promise<MailResult> {
+    const { subject, html, text } = vpsProvisionedEmail({ ...p, url: this.appUrl() });
     return this.send({ to: email, subject, html, text });
   }
 

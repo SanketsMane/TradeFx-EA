@@ -3,7 +3,13 @@ import { Role } from '@prisma/client';
 import { Roles } from '../common/decorators/roles.decorator';
 import { AuthPayload, CurrentUser } from '../common/decorators/current-user.decorator';
 import { CheckoutService } from './checkout.service';
-import { CreateOrderDto, QuoteDto } from './dto/checkout.dto';
+import {
+  AddonQuoteDto,
+  CreateAddonOrderDto,
+  CreateOrderDto,
+  CreateVpsOrderDto,
+  QuoteDto,
+} from './dto/checkout.dto';
 
 /**
  * Customer self-serve checkout. Every route is scoped to the caller's own id,
@@ -26,6 +32,27 @@ export class CheckoutController {
   @HttpCode(HttpStatus.CREATED)
   create(@Body() dto: CreateOrderDto, @CurrentUser() user: AuthPayload) {
     return this.checkout.createOrder(user, dto);
+  }
+
+  /** Price an additional-account purchase (50% off) for a product already owned. */
+  @Post('addon/quote')
+  @HttpCode(HttpStatus.OK)
+  addonQuote(@Body() dto: AddonQuoteDto) {
+    return this.checkout.addonQuote(dto);
+  }
+
+  /** Create an additional-account order + invoice; returns the payment URL. */
+  @Post('addon')
+  @HttpCode(HttpStatus.CREATED)
+  createAddon(@Body() dto: CreateAddonOrderDto, @CurrentUser() user: AuthPayload) {
+    return this.checkout.createAddonOrder(user, dto);
+  }
+
+  /** Buy a Forex VPS subscription; returns the payment URL. */
+  @Post('vps')
+  @HttpCode(HttpStatus.CREATED)
+  createVps(@Body() dto: CreateVpsOrderDto, @CurrentUser() user: AuthPayload) {
+    return this.checkout.createVpsOrder(user, dto);
   }
 
   @Get('orders')

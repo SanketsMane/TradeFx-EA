@@ -24,6 +24,7 @@ import { getUser, logout, logoutServer } from '@/lib/api';
 import { ToastProvider } from '@/components/ui/toast';
 import { Avatar } from '@/components/ui/misc';
 import { NotificationBell } from '@/components/NotificationBell';
+import { AnnouncementBanner } from '@/components/AnnouncementBanner';
 import FloatingTelegram from '@/components/marketing/FloatingTelegram';
 import { ChangePasswordDialog } from '@/components/ChangePasswordDialog';
 import { SessionsDialog } from '@/components/SessionsDialog';
@@ -318,6 +319,10 @@ export default function PortalLayout() {
           </header>
 
           <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+            {/* Site-wide notices from the admin, dismissible per visitor. */}
+            <div className="mb-6 empty:mb-0">
+              <AnnouncementBanner />
+            </div>
             {/* Inner boundary: a lazy page loads inside the content area only,
                 so the sidebar and header stay mounted (no full-screen flash). */}
             <Suspense

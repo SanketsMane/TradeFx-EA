@@ -200,23 +200,39 @@ function storeSession(data: { accessToken: string; refreshToken: string; user?: 
 // ---------------------------------------------------------------------------
 export class ApiError extends Error {
   status: number;
-  constructor(status: number, message: string) {
+  /** The parsed JSON error body, when the server sent one — carries typed codes. */
+  body?: unknown;
+  constructor(status: number, message: string, body?: unknown) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+    this.body = body;
   }
 }
 
-async function parseError(res: Response): Promise<string> {
+/** Reads the response body once, returning a display message and the raw body. */
+async function readError(res: Response): Promise<{ message: string; body: unknown }> {
+  let body: unknown;
   try {
-    const body = await res.json();
-    if (typeof body?.message === 'string') return body.message;
-    if (Array.isArray(body?.message)) return body.message.join(', ');
-    if (typeof body?.error === 'string') return body.error;
+    body = await res.json();
   } catch {
-    /* fall through */
+    return { message: `Request failed (${res.status})`, body: undefined };
   }
-  return `Request failed (${res.status})`;
+  const b = body as { message?: unknown; error?: unknown } | null;
+  // A typed error may carry its own object in `message` (code + details).
+  const inner = b?.message;
+  let message = `Request failed (${res.status})`;
+  if (typeof inner === 'string') message = inner;
+  else if (Array.isArray(inner)) message = inner.join(', ');
+  else if (inner && typeof inner === 'object' && typeof (inner as { message?: unknown }).message === 'string') {
+    message = (inner as { message: string }).message;
+  } else if (typeof b?.error === 'string') message = b.error;
+  return { message, body };
+}
+
+/** Back-compat message-only reader for endpoints that don't need the body. */
+async function parseError(res: Response): Promise<string> {
+  return (await readError(res)).message;
 }
 
 async function tryRefresh(): Promise<boolean> {
@@ -253,7 +269,10 @@ async function apiFetch<T>(path: string, options: RequestInit = {}, allowRefresh
     throw new ApiError(401, 'Your session has expired. Please sign in again.');
   }
 
-  if (!res.ok) throw new ApiError(res.status, await parseError(res));
+  if (!res.ok) {
+    const { message, body } = await readError(res);
+    throw new ApiError(res.status, message, body);
+  }
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }
@@ -816,7 +835,8 @@ export interface EaLicenseActivation {
   accountLogin: string;
   accountType: 'DEMO' | 'REAL';
   broker: string | null;
-  server: string;
+  /** Null until the EA reports it (portal-pre-registered accounts). */
+  server: string | null;
   platform: Platform;
   status: 'ACTIVE' | 'BLOCKED';
   eaVersion: string | null;
@@ -1002,7 +1022,118 @@ export const portalApi = {
   }) => apiFetch<AccountMini>('/portal/accounts', { method: 'POST', body: JSON.stringify(input) }),
   unlinkAccount: (id: string) => apiFetch<void>(`/portal/accounts/${id}`, { method: 'DELETE' }),
   brokers: () => apiFetch<BrokerOffer[]>('/portal/brokers'),
+
+  // --- Expert Advisor activation (self-installed model) ---
+  activationOverview: () => apiFetch<ActivationOverview>('/portal/activation'),
+  activate: (input: { productSlug: string; accountLogin: string; accountType: 'DEMO' | 'REAL' }) =>
+    apiFetch<ActivateResult>('/portal/activate', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+  removeActivation: (activationId: string) =>
+    apiFetch<void>(`/portal/activations/${activationId}`, { method: 'DELETE' }),
+
+  // --- Invoices (rendered + printed to PDF in the browser) ---
+  invoices: () => apiFetch<InvoiceListItem[]>('/portal/invoices'),
+  invoice: (id: string) => apiFetch<InvoiceDetail>(`/portal/invoices/${id}`),
 };
+
+export interface InvoiceListItem {
+  id: string;
+  number: string;
+  amount: string;
+  currency: string;
+  issuedAt: string;
+  reference: string | null;
+  productName: string | null;
+  accounts: number | null;
+  status: OrderStatus | null;
+}
+
+export interface InvoiceDetail {
+  id: string;
+  number: string;
+  issuedAt: string;
+  currency: string;
+  status: OrderStatus;
+  buyer: { email: string | null; name: string | null };
+  order: {
+    reference: string;
+    productName: string;
+    accounts: number;
+    subtotal: string;
+    discount: string;
+    total: string;
+    couponCode: string | null;
+    paidAt: string | null;
+    createdAt: string;
+  };
+  items: { label: string; quantity: number; unitAmount: string; amount: string }[];
+}
+
+/** Per-product licence capacity on the activation page. */
+export interface ActivationProduct {
+  slug: string;
+  name: string;
+  owned: number;
+  used: number;
+  available: number;
+}
+
+/** One activated trading account (one licence = one account). */
+export interface ActivatedAccount {
+  activationId: string;
+  licenseId: string;
+  productSlug: string;
+  productName: string;
+  accountLogin: string;
+  accountType: 'DEMO' | 'REAL';
+  server: string | null;
+  platform: Platform;
+  status: 'ACTIVE' | 'BLOCKED';
+  eaVersion: string | null;
+  online: boolean;
+  lastSeenAt: string | null;
+  activatedAt: string | null;
+  expiresAt: string | null;
+  isTrial: boolean;
+  trialDaysLeft: number | null;
+}
+
+export interface ActivationOverview {
+  products: ActivationProduct[];
+  accounts: ActivatedAccount[];
+  addonDiscountPct: number;
+}
+
+export interface ActivateResult {
+  activationId: string;
+  licenseId: string;
+  productSlug: string;
+  productName: string;
+  accountLogin: string;
+  accountType: 'DEMO' | 'REAL';
+}
+
+/** The typed body a capacity error carries, for the "buy another" prompt. */
+export interface CapacityError {
+  code: 'NO_LICENCE_AVAILABLE' | 'PRODUCT_NOT_OWNED';
+  message: string;
+  productSlug: string;
+  productName: string;
+  owned: number;
+}
+
+/** Reads a capacity error off an ApiError, or null if it isn't one. */
+export function capacityError(err: unknown): CapacityError | null {
+  if (!(err instanceof ApiError) || err.status !== 409) return null;
+  const inner = (err.body as { message?: unknown } | null)?.message;
+  if (inner && typeof inner === 'object' && 'code' in inner) {
+    const c = inner as CapacityError;
+    if (c.code === 'NO_LICENCE_AVAILABLE' || c.code === 'PRODUCT_NOT_OWNED') return c;
+  }
+  return null;
+}
 
 // ---------------------------------------------------------------------------
 // Pricing — admin-configurable product prices (public read, admin write)
@@ -1402,6 +1533,132 @@ export const checkoutApi = {
   }) => apiFetch<OrderView>('/checkout', { method: 'POST', body: JSON.stringify(input) }),
   orders: () => apiFetch<OrderView[]>('/checkout/orders'),
   order: (id: string) => apiFetch<OrderView>(`/checkout/orders/${id}`),
+
+  // --- Additional accounts (50% off the base price) for an owned product ---
+  addonQuote: (input: { productSlug: string; accounts: number }) =>
+    apiFetch<CheckoutQuote>('/checkout/addon/quote', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+  createAddon: (input: { productSlug: string; accounts: number; idempotencyKey?: string }) =>
+    apiFetch<OrderView>('/checkout/addon', { method: 'POST', body: JSON.stringify(input) }),
+
+  // --- Forex VPS subscription (Oxapay) ---
+  createVps: (input: {
+    plan: 'W1' | 'W2' | 'W3' | 'W4';
+    cycle: 'monthly' | 'annual';
+    idempotencyKey?: string;
+  }) => apiFetch<OrderView>('/checkout/vps', { method: 'POST', body: JSON.stringify(input) }),
+};
+
+// ---------------------------------------------------------------------------
+// Forex VPS
+// ---------------------------------------------------------------------------
+
+export type VpsStatus = 'PENDING_SETUP' | 'ACTIVE' | 'SUSPENDED' | 'CANCELLED' | 'EXPIRED';
+
+/** A customer's own VPS subscription (credentials present once ACTIVE). */
+export interface VpsSubscription {
+  id: string;
+  plan: string;
+  planName: string;
+  cycle: string;
+  status: VpsStatus;
+  dueBy: string;
+  host: string | null;
+  port: number | null;
+  username: string | null;
+  password: string | null;
+  notes: string | null;
+  provisionedAt: string | null;
+  expiresAt: string | null;
+  createdAt: string;
+  reference: string | null;
+  amount: string | null;
+  currency: string;
+}
+
+/** Admin view of a VPS order, with the customer + decrypted credentials. */
+export interface AdminVps extends VpsSubscription {
+  overdue: boolean;
+  provisioned: boolean;
+  customer: { email: string; name: string | null } | null;
+}
+
+export interface ProvisionVpsInput {
+  host: string;
+  port: number;
+  username: string;
+  password: string;
+  notes?: string;
+  expiresAt?: string;
+}
+
+export const vpsApi = {
+  /** The customer's own VPS subscriptions. */
+  list: () => apiFetch<VpsSubscription[]>('/portal/vps'),
+};
+
+export const adminVpsApi = {
+  list: (status?: string) =>
+    apiFetch<AdminVps[]>(`/vps${status ? `?status=${encodeURIComponent(status)}` : ''}`),
+  provision: (id: string, input: ProvisionVpsInput) =>
+    apiFetch<{ id: string; status: VpsStatus }>(`/vps/${id}/provision`, {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+  setStatus: (id: string, status: VpsStatus) =>
+    apiFetch<{ id: string; status: VpsStatus }>(`/vps/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }),
+};
+
+// ---------------------------------------------------------------------------
+// Announcements (dashboard banners)
+// ---------------------------------------------------------------------------
+
+export type AnnouncementLevel = 'INFO' | 'SUCCESS' | 'WARNING' | 'CRITICAL';
+
+export interface ActiveAnnouncement {
+  id: string;
+  title: string;
+  body: string | null;
+  level: AnnouncementLevel;
+  createdAt: string;
+}
+
+export interface AdminAnnouncement extends ActiveAnnouncement {
+  active: boolean;
+  startsAt: string | null;
+  endsAt: string | null;
+  updatedAt: string;
+  createdBy: { email: string; fullName: string | null } | null;
+}
+
+export interface AnnouncementInput {
+  title: string;
+  body?: string;
+  level?: AnnouncementLevel;
+  active?: boolean;
+  startsAt?: string | null;
+  endsAt?: string | null;
+}
+
+export const announcementsApi = {
+  active: () => apiFetch<ActiveAnnouncement[]>('/announcements/active'),
+};
+
+export const adminAnnouncementsApi = {
+  list: () => apiFetch<AdminAnnouncement[]>('/announcements'),
+  create: (input: AnnouncementInput) =>
+    apiFetch<AdminAnnouncement>('/announcements', { method: 'POST', body: JSON.stringify(input) }),
+  update: (id: string, input: Partial<AnnouncementInput>) =>
+    apiFetch<AdminAnnouncement>(`/announcements/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+    }),
+  remove: (id: string) => apiFetch<void>(`/announcements/${id}`, { method: 'DELETE' }),
 };
 
 // ---------------------------------------------------------------------------

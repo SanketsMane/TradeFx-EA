@@ -1,10 +1,17 @@
-import { ExternalLink, Receipt, ShoppingBag } from 'lucide-react';
+import { useEffect, useMemo } from 'react';
+import { ExternalLink, FileText, Receipt, ShoppingBag } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PortalHeader } from '@/components/layout/PortalLayout';
 import { Card, EmptyState, ErrorState, LoadingBlock } from '@/components/ui/misc';
 import { useAsync } from '@/hooks/useAsync';
 import { usePageTitle } from '@/lib/usePageTitle';
-import { checkoutApi, formatMoney, type OrderStatus, type OrderView } from '@/lib/api';
+import {
+  checkoutApi,
+  formatMoney,
+  portalApi,
+  type OrderStatus,
+  type OrderView,
+} from '@/lib/api';
 import { cn } from '@/lib/utils';
 
 const STATUS_STYLE: Record<OrderStatus, { label: string; cls: string }> = {
@@ -26,7 +33,7 @@ function StatusBadge({ status }: { status: OrderStatus }) {
   );
 }
 
-function OrderRow({ o }: { o: OrderView }) {
+function OrderRow({ o, invoiceId }: { o: OrderView; invoiceId?: string }) {
   const payable =
     (o.status === 'PENDING' || o.status === 'AWAITING_PAYMENT') && Boolean(o.paymentUrl);
   return (
@@ -58,29 +65,60 @@ function OrderRow({ o }: { o: OrderView }) {
         })}
       </td>
       <td className="px-4 py-3 text-right">
-        {payable && (
+        {payable ? (
           <a
             href={o.paymentUrl!}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700"
           >
             Pay now <ExternalLink className="h-3.5 w-3.5" />
           </a>
-        )}
+        ) : invoiceId ? (
+          <Link
+            to={`/invoice/${invoiceId}`}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+          >
+            <FileText className="h-3.5 w-3.5" /> Invoice
+          </Link>
+        ) : null}
       </td>
     </tr>
   );
 }
 
 export default function OrdersPage() {
-  usePageTitle('Orders & Invoices');
+  usePageTitle('Invoices');
   const { data, loading, error, reload } = useAsync(() => checkoutApi.orders(), []);
+  const inv = useAsync(() => portalApi.invoices(), []);
   const orders = data ?? [];
+
+  // Build reference → invoice id so a completed order links to its invoice.
+  const invoiceByRef = useMemo(() => {
+    const m = new Map<string, string>();
+    (inv.data ?? []).forEach((i) => {
+      if (i.reference) m.set(i.reference, i.id);
+    });
+    return m;
+  }, [inv.data]);
+
+  // Auto-refresh while any order is still awaiting payment.
+  const hasPending = orders.some((o) => o.status === 'PENDING' || o.status === 'AWAITING_PAYMENT');
+  const reloadInvoices = inv.reload;
+  useEffect(() => {
+    if (!hasPending) return;
+    const t = setInterval(() => {
+      reload();
+      reloadInvoices();
+    }, 6000);
+    return () => clearInterval(t);
+  }, [hasPending, reload, reloadInvoices]);
 
   return (
     <>
       <PortalHeader
-        title="Orders & Invoices"
-        subtitle="Your bot purchases and their payment status. Finish any pending payment to have your licence codes issued automatically."
+        title="Invoices"
+        subtitle="Your bot purchases and their payment status. Finish any pending payment to have your licence codes issued automatically — then download your invoice."
         actions={
           <Link
             to="/app/buy"
@@ -116,7 +154,7 @@ export default function OrdersPage() {
             </thead>
             <tbody>
               {orders.map((o) => (
-                <OrderRow key={o.id} o={o} />
+                <OrderRow key={o.id} o={o} invoiceId={invoiceByRef.get(o.reference)} />
               ))}
             </tbody>
           </table>

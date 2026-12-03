@@ -77,3 +77,35 @@ describe('CheckoutService.quote (money math)', () => {
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 });
+
+describe('CheckoutService.addonQuote (additional accounts at 50% off)', () => {
+  it('charges half the base price for one extra account', async () => {
+    const svc = make({ base: '1600' });
+    const q = await svc.addonQuote({ productSlug: 'scalper', accounts: 1 });
+    expect(q.subtotal).toBe('1600.00'); // list price of one account
+    expect(q.total).toBe('800.00'); // half off
+    expect(q.discount).toBe('800.00');
+    expect(q.coupon).toBeNull();
+  });
+
+  it('scales the half price across multiple extra accounts', async () => {
+    const svc = make({ base: '1600' });
+    const q = await svc.addonQuote({ productSlug: 'scalper', accounts: 2 });
+    expect(q.subtotal).toBe('3200.00');
+    expect(q.total).toBe('1600.00'); // 2 * 800
+    expect(q.discount).toBe('1600.00');
+  });
+
+  it('rounds the half price once, to the cent', async () => {
+    const svc = make({ base: '1595' }); // half = 797.50
+    const q = await svc.addonQuote({ productSlug: 'scalper', accounts: 3 });
+    expect(q.total).toBe('2392.50'); // 3 * 797.50
+  });
+
+  it('rejects an unknown product', async () => {
+    const svc = make({});
+    await expect(
+      svc.addonQuote({ productSlug: 'not-a-product', accounts: 1 }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+});

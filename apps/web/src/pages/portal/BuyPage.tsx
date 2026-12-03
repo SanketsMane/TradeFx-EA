@@ -1,5 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Check, Loader2, Minus, Plus, ShoppingBag, Tag } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  Loader2,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Tag,
+} from 'lucide-react';
 import { PortalHeader } from '@/components/layout/PortalLayout';
 import { Card, ErrorState, LoadingBlock } from '@/components/ui/misc';
 import { useToast } from '@/components/ui/toast';
@@ -10,6 +22,7 @@ import {
   formatMoney,
   pricingApi,
   type CheckoutQuote,
+  type OrderView,
   type ProductPriceView,
 } from '@/lib/api';
 import { productBySlug } from '@/lib/catalog';
@@ -29,6 +42,30 @@ export default function BuyPage() {
   const [quoting, setQuoting] = useState(false);
   const [quoteErr, setQuoteErr] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
+
+  // Post-payment tracking: the pending order + its live status, polled while the
+  // customer pays in the gateway tab.
+  const [order, setOrder] = useState<OrderView | null>(null);
+  const [checking, setChecking] = useState(false);
+  const paymentWindow = useRef<Window | null>(null);
+
+  const settled = order?.status === 'PAID' || order?.status === 'FULFILLED';
+  const dead = order?.status === 'EXPIRED' || order?.status === 'FAILED' || order?.status === 'CANCELLED';
+
+  // Poll the order until it is paid/fulfilled (or dies), while one is pending.
+  useEffect(() => {
+    if (!order || settled || dead) return;
+    const id = order.id;
+    const t = setInterval(async () => {
+      try {
+        const fresh = await checkoutApi.order(id);
+        setOrder(fresh);
+      } catch {
+        /* transient — keep polling */
+      }
+    }, 4000);
+    return () => clearInterval(t);
+  }, [order, settled, dead]);
 
   // Pick the first product once prices load.
   useEffect(() => {
@@ -73,14 +110,17 @@ export default function BuyPage() {
     if (!slug) return;
     setPaying(true);
     try {
-      const order = await checkoutApi.create({
+      const created = await checkoutApi.create({
         productSlug: slug,
         accounts,
         couponCode: appliedCoupon,
         idempotencyKey: crypto.randomUUID(),
       });
-      if (order.paymentUrl) {
-        window.location.href = order.paymentUrl;
+      if (created.paymentUrl) {
+        // Open the gateway in a NEW tab so the customer keeps this page (and its
+        // live payment tracking) open.
+        paymentWindow.current = window.open(created.paymentUrl, '_blank', 'noopener');
+        setOrder(created);
       } else {
         toast('Order created, but no payment link was returned.', 'error');
       }
@@ -90,6 +130,24 @@ export default function BuyPage() {
       setPaying(false);
     }
   };
+
+  const checkNow = async () => {
+    if (!order) return;
+    setChecking(true);
+    try {
+      setOrder(await checkoutApi.order(order.id));
+    } catch {
+      /* ignore */
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  const reopenPayment = () => {
+    if (order?.paymentUrl) paymentWindow.current = window.open(order.paymentUrl, '_blank', 'noopener');
+  };
+
+  const startOver = () => setOrder(null);
 
   const selected = useMemo<ProductPriceView | undefined>(
     () => prices.data?.find((p) => p.productSlug === slug),
@@ -223,24 +281,85 @@ export default function BuyPage() {
 
             {quoteErr && <p className="mt-2 text-sm text-red-600">{quoteErr}</p>}
 
-            <button
-              onClick={pay}
-              disabled={paying || quoting || !quote}
-              className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 font-semibold text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
-            >
-              {paying ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" /> Starting checkout…
-                </>
-              ) : (
-                <>
-                  <ShoppingBag className="h-4 w-4" /> Pay with crypto
-                </>
-              )}
-            </button>
-            <p className="mt-3 text-center text-xs text-gray-400">
-              Secure crypto checkout via Oxapay. Licence codes are issued automatically on payment.
-            </p>
+            {!order ? (
+              <>
+                <button
+                  onClick={pay}
+                  disabled={paying || quoting || !quote}
+                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 font-semibold text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
+                >
+                  {paying ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" /> Starting checkout…
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag className="h-4 w-4" /> Pay with crypto
+                    </>
+                  )}
+                </button>
+                <p className="mt-3 text-center text-xs text-gray-400">
+                  Secure crypto checkout via Oxapay — opens in a new tab. Licence codes are issued
+                  automatically on payment.
+                </p>
+              </>
+            ) : settled ? (
+              <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-center">
+                <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-600" />
+                <p className="mt-2 font-semibold text-emerald-900">Payment confirmed</p>
+                <p className="mt-1 text-sm text-emerald-800">
+                  Your licence{accounts > 1 ? 's are' : ' is'} ready. Activate your account to start
+                  trading.
+                </p>
+                <Link
+                  to="/app/accounts"
+                  className="mt-3 inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+                >
+                  Activate an account <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            ) : dead ? (
+              <div className="mt-5 rounded-xl border border-gray-200 bg-gray-50 p-4 text-center">
+                <p className="font-semibold text-gray-800">
+                  Payment {order.status.toLowerCase()}
+                </p>
+                <p className="mt-1 text-sm text-gray-600">
+                  No charge was completed. You can start a new checkout.
+                </p>
+                <button
+                  onClick={startOver}
+                  className="mt-3 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+                >
+                  Try again
+                </button>
+              </div>
+            ) : (
+              <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                <div className="flex items-center gap-2 text-amber-900">
+                  <Clock className="h-5 w-5 animate-pulse" />
+                  <span className="font-semibold">Waiting for your payment…</span>
+                </div>
+                <p className="mt-1 text-sm text-amber-800">
+                  Complete the payment in the new tab (USDT or any supported coin). This updates
+                  automatically the moment it confirms.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button
+                    onClick={reopenPayment}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100"
+                  >
+                    Reopen payment <ExternalLink className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    onClick={checkNow}
+                    disabled={checking}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100 disabled:opacity-60"
+                  >
+                    {checking ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null} Check now
+                  </button>
+                </div>
+              </div>
+            )}
           </Card>
         </div>
       )}

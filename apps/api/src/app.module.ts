@@ -26,6 +26,8 @@ import { PricingModule } from './pricing/pricing.module';
 import { CouponsModule } from './coupons/coupons.module';
 import { OxapayModule } from './oxapay/oxapay.module';
 import { CheckoutModule } from './checkout/checkout.module';
+import { VpsModule } from './vps/vps.module';
+import { AnnouncementsModule } from './announcements/announcements.module';
 import { ShowcaseModule } from './showcase/showcase.module';
 import { HealthModule } from './health/health.module';
 import { EaModule } from './ea/ea.module';
@@ -64,6 +66,8 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
     CouponsModule,
     OxapayModule,
     CheckoutModule,
+    VpsModule,
+    AnnouncementsModule,
     ShowcaseModule,
     HealthModule,
     EaModule,

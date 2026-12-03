@@ -35,7 +35,7 @@ function StatTile({ label, value, sub, accent }: { label: string; value: string;
   return (
     <div className="rounded-2xl border border-line bg-panel p-5">
       <div className="text-sm text-soft">{label}</div>
-      <div className={cn('figure mt-1 text-[1.625rem]', accent && 'text-action-text')}>{value}</div>
+      <div className={cn('figure mt-1 text-[1.625rem]', accent && 'text-good')}>{value}</div>
       {sub && <div className="mt-1 text-sm text-faint">{sub}</div>}
     </div>
   );
@@ -80,8 +80,8 @@ export default function BacktestPage() {
             so read it as what the strategy did on historical prices, not a promise.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/performance" className="btn btn-brand">
-              See it trade live
+            <Link to="/products" className="btn btn-brand">
+              Explore the bots
             </Link>
             <Link to="/quote" className="btn btn-line">
               Request a quotation
@@ -140,7 +140,7 @@ export default function BacktestPage() {
               return (
                 <div key={y.year} className="rounded-2xl border border-line bg-panel p-5">
                   <div className="text-sm font-semibold uppercase tracking-wider text-faint">{y.year}</div>
-                  <div className={cn('figure mt-2 text-[1.5rem]', net >= 0 ? 'text-action-text' : 'text-price-down')}>
+                  <div className={cn('figure mt-2 text-[1.5rem]', net >= 0 ? 'text-good' : 'text-price-down')}>
                     {signPct(pct)}
                   </div>
                   <div className="mt-1 text-sm text-soft">{usd2(net)}</div>
@@ -179,7 +179,7 @@ export default function BacktestPage() {
                       <span
                         className={cn(
                           'absolute left-1/2 w-[70%] max-w-4 -translate-x-1/2',
-                          pct >= 0 ? 'bottom-1/2 rounded-t-[2px] bg-action' : 'top-1/2 rounded-b-[2px] bg-price-down',
+                          pct >= 0 ? 'bottom-1/2 rounded-t-[2px] bg-good' : 'top-1/2 rounded-b-[2px] bg-price-down',
                           hover !== null && hover !== i && 'opacity-40',
                         )}
                         style={{ height: `${h}%` }}
@@ -200,7 +200,7 @@ export default function BacktestPage() {
             </div>
             <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-[0.8125rem] text-soft">
               {[
-                ['bg-action', 'Month in profit'],
+                ['bg-good', 'Month in profit'],
                 ['bg-price-down', 'Month at a loss'],
               ].map(([c, t]) => (
                 <li key={t} className="flex items-center gap-2">
@@ -235,10 +235,10 @@ export default function BacktestPage() {
                       <td className="px-4 py-2.5 text-fg">{monthName(m.m)}</td>
                       <td className="px-4 py-2.5 text-right text-soft">{m.trades}</td>
                       <td className="px-4 py-2.5 text-right text-soft">{`${m.winPct}%`}</td>
-                      <td className={cn('px-4 py-2.5 text-right font-medium', net >= 0 ? 'text-action-text' : 'text-price-down')}>
+                      <td className={cn('px-4 py-2.5 text-right font-medium', net >= 0 ? 'text-good' : 'text-price-down')}>
                         {usd2(net)}
                       </td>
-                      <td className={cn('px-4 py-2.5 text-right', pct >= 0 ? 'text-action-text' : 'text-price-down')}>
+                      <td className={cn('px-4 py-2.5 text-right', pct >= 0 ? 'text-good' : 'text-price-down')}>
                         {signPct(pct)}
                       </td>
                     </tr>

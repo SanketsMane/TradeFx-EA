@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, CheckCircle2, CreditCard, Info, KeyRound, WifiOff, Wifi, XCircle } from 'lucide-react';
+import { Bell, CheckCircle2, CreditCard, Info, KeyRound, Server, WifiOff, Wifi, XCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getUser, notificationsApi, type Notification, type NotificationType } from '@/lib/api';
 
@@ -17,6 +17,11 @@ function iconFor(n: Notification) {
       return <KeyRound className="h-4 w-4 text-brand-600" />;
     case 'ea_activated':
       return <CheckCircle2 className="h-4 w-4 text-emerald-500" />;
+    case 'vps_active':
+      return <Server className="h-4 w-4 text-emerald-500" />;
+    case 'vps_pending':
+    case 'vps_provision':
+      return <Server className="h-4 w-4 text-amber-500" />;
     default:
       break;
   }
@@ -52,10 +57,15 @@ function destinationFor(n: Notification): string | null {
         return '/app/bots';
       case 'payment_received':
         return '/app/orders';
+      case 'vps_pending':
+      case 'vps_active':
+        return '/app/vps';
       default:
         return null;
     }
   }
+
+  if (metaKind(n) === 'vps_provision') return '/dashboard/vps';
 
   if (id('quoteId')) return '/dashboard/quotes';
   if (n.type === 'COPY_FAILED') return '/dashboard/monitor';

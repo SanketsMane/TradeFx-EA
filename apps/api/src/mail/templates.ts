@@ -685,3 +685,60 @@ export function newQuoteAlertEmail(p: {
     textFooter(p.url);
   return { subject: `New quotation request — ${p.reference} (${p.subjectLine})`, html, text };
 }
+
+export function vpsProvisionedEmail(p: {
+  planName: string;
+  host: string;
+  port: number;
+  username: string;
+  password: string;
+  notes: string | null;
+  expiresAt: string | null;
+  url: string | null;
+}): RenderedEmail {
+  const link = p.url ? `${p.url.replace(/\/+$/, '')}/app/vps` : '#';
+  const html = shell(
+    `Your ${p.planName} VPS is ready.`,
+    `${header(logoOf(p.url))}
+     ${pill('VPS active', 'success')}
+     ${heading(`Your ${p.planName} VPS is ready`, 'Connect with Remote Desktop (RDP) using the details below, then install your Expert Advisor so it trades 24/7.')}
+     ${details(
+       [
+         ['Plan', p.planName],
+         ['Host / IP', p.host],
+         ['Port', String(p.port)],
+         ['Username', p.username],
+         ['Password', p.password],
+         ['Renews / expires', p.expiresAt ?? 'No expiry'],
+       ],
+       { mono: true },
+     )}
+     ${p.notes ? notice('Notes from our team', esc(p.notes), 'brand') : ''}
+     ${steps([
+       'Open Remote Desktop (RDP) on your computer.',
+       'Enter the host, then sign in with the username and password above.',
+       'Install MetaTrader + your Expert Advisor and leave the VPS running.',
+     ])}
+     ${notice(
+       'Keep these details private',
+       'Anyone with this login can control your VPS. Treat it like a password and change it after first sign-in.',
+       'warning',
+     )}
+     ${button('Open Forex VPS', link)}
+     ${linkFallback(link)}
+     ${footer(p.url)}`,
+  );
+  const text =
+    `Your ${p.planName} VPS is ready\n\n` +
+    `Connect with Remote Desktop (RDP):\n` +
+    `Host / IP: ${p.host}\n` +
+    `Port: ${p.port}\n` +
+    `Username: ${p.username}\n` +
+    `Password: ${p.password}\n` +
+    `Renews / expires: ${p.expiresAt ?? 'No expiry'}\n` +
+    (p.notes ? `\nNotes: ${p.notes}\n` : '') +
+    `\nKeep these details private — change the password after first sign-in.\n\n` +
+    `Open Forex VPS: ${link}` +
+    textFooter(p.url);
+  return { subject: `Your ${p.planName} VPS is ready`, html, text };
+}

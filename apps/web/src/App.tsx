@@ -13,7 +13,6 @@ import ServiceDetailPage from './pages/ServiceDetailPage';
 import GuidesPage from './pages/GuidesPage';
 import GuidePage from './pages/GuidePage';
 import HowItWorksPage from './pages/HowItWorksPage';
-import PerformancePage from './pages/PerformancePage';
 import BacktestPage from './pages/BacktestPage';
 import FaqPage from './pages/FaqPage';
 import ContactPage from './pages/ContactPage';
@@ -50,6 +49,8 @@ const PricingPage = lazy(() => import('./pages/dashboard/PricingPage'));
 const CouponsPage = lazy(() => import('./pages/dashboard/CouponsPage'));
 const PaymentsPage = lazy(() => import('./pages/dashboard/PaymentsPage'));
 const BrokersPage = lazy(() => import('./pages/dashboard/BrokersPage'));
+const VpsAdminPage = lazy(() => import('./pages/dashboard/VpsAdminPage'));
+const AnnouncementsPage = lazy(() => import('./pages/dashboard/AnnouncementsPage'));
 const AdminsPage = lazy(() => import('./pages/dashboard/AdminsPage'));
 const AuditPage = lazy(() => import('./pages/dashboard/AuditPage'));
 const SettingsPage = lazy(() => import('./pages/dashboard/SettingsPage'));
@@ -59,6 +60,7 @@ const MyExpertAdvisorsPage = lazy(() => import('./pages/portal/MyExpertAdvisorsP
 const BotDetailPage = lazy(() => import('./pages/portal/BotDetailPage'));
 const BuyPage = lazy(() => import('./pages/portal/BuyPage'));
 const OrdersPage = lazy(() => import('./pages/portal/OrdersPage'));
+const InvoicePage = lazy(() => import('./pages/portal/InvoicePage'));
 const TradingAccountsPage = lazy(() => import('./pages/portal/TradingAccountsPage'));
 const BrokerAccountPage = lazy(() => import('./pages/portal/BrokerAccountPage'));
 const ForexVpsPage = lazy(() => import('./pages/portal/ForexVpsPage'));
@@ -116,7 +118,8 @@ export default function App() {
         <Route path="/services" element={<ServicesPage />} />
         <Route path="/services/:slug" element={<ServiceDetailPage />} />
         <Route path="/how-it-works" element={<HowItWorksPage />} />
-        <Route path="/performance" element={<PerformancePage />} />
+        {/* Live-results page retired — keep the URL alive by redirecting to the backtest. */}
+        <Route path="/performance" element={<Navigate to="/backtest" replace />} />
         <Route path="/backtest" element={<BacktestPage />} />
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/guides" element={<GuidesPage />} />
@@ -127,6 +130,18 @@ export default function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+
+        {/* Standalone printable invoice (protected, no portal chrome for clean print) */}
+        <Route
+          path="/invoice/:id"
+          element={
+            <RequireAuth>
+              <Suspense fallback={<RouteFallback />}>
+                <InvoicePage />
+              </Suspense>
+            </RequireAuth>
+          }
+        />
 
         {/* ---- Customer portal ---- */}
         <Route
@@ -182,6 +197,8 @@ export default function App() {
           <Route path="pricing" element={<PricingPage />} />
           <Route path="coupons" element={<CouponsPage />} />
           <Route path="brokers" element={<BrokersPage />} />
+          <Route path="vps" element={<VpsAdminPage />} />
+          <Route path="announcements" element={<AnnouncementsPage />} />
           <Route
             path="payments"
             element={

@@ -112,6 +112,13 @@ export class EaService {
       return { allowed: false, reason: 'Licence is already in use on a different account' };
     }
 
+    // If the activation was pre-registered in the portal (account number only),
+    // the broker server is unknown until the EA first reports it. Fill it in on
+    // first contact without overwriting an already-known server on later checks.
+    if (act.server == null && dto.server) snapshot.server = dto.server;
+    if (act.broker == null && dto.broker != null) snapshot.broker = dto.broker;
+    if (dto.platform != null) snapshot.platform = dto.platform as Platform;
+
     await this.prisma.eaActivation.update({ where: { id: act.id }, data: snapshot });
     return this.allow(code, login);
   }

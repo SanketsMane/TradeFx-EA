@@ -10,21 +10,25 @@ import { ConfigService } from '@nestjs/config';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import {
+  EaAccountType,
   LicenseStatus,
+  Platform,
   Prisma,
   Role,
   SizingMode,
 } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../common/audit/audit.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { isOnline, serializeEaTrade, startOfTodayUtc, sumProfit } from '../common/ea-metrics';
 import { AccountsService } from '../accounts/accounts.service';
 import { CopiersService } from '../copiers/copiers.service';
 import { Actor } from '../common/scope';
-import { ProductSlug } from '../common/catalog';
+import { ProductSlug, isProductSlug, productName } from '../common/catalog';
 import { RELEASES, presetLabel } from '../common/releases';
 import { isValidLicenseCode, normalizeLicenseCode } from '../common/license-code';
 import { LinkAccountDto } from './dto/link-account.dto';
+import { ActivateEaDto } from './dto/activate-ea.dto';
 
 export interface LicenseFileMeta {
   key: string;
@@ -97,6 +101,7 @@ export class PortalService {
     private readonly accounts: AccountsService,
     private readonly copiers: CopiersService,
     private readonly config: ConfigService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   // -------------------------------------------------------------------------
@@ -638,6 +643,338 @@ export class PortalService {
       entityType: 'Account',
       entityId: id,
     });
+  }
+
+  // -------------------------------------------------------------------------
+  // Expert Advisor activation (self-installed model)
+  //
+  // The real activation path for all current products: one licence = one
+  // account. The customer enters an account NUMBER + demo/real + product; we
+  // bind one of their available licences to it. No password, no broker server
+  // (the EA reports the server itself on its first verify).
+  // -------------------------------------------------------------------------
+
+  /** How much a customer saves on each additional account/licence. */
+  static readonly ADDON_DISCOUNT_PCT = 50;
+
+  /**
+   * Activation overview for the portal page: per-product licence capacity
+   * (owned / used / available) and the list of already-activated accounts.
+   */
+  async activationOverview(actor: Actor) {
+    const licences = await this.prisma.botLicense.findMany({
+      where: { userId: actor.sub },
+      orderBy: { issuedAt: 'asc' },
+      select: {
+        id: true,
+        productSlug: true,
+        productName: true,
+        status: true,
+        activatedAt: true,
+        expiresAt: true,
+        eaActivation: { select: EA_ACTIVATION_VIEW },
+      },
+    });
+
+    // Per-product capacity. A licence counts as "available" when it is not
+    // revoked/expired and has no EA activation bound to it yet.
+    const byProduct = new Map<
+      string,
+      { slug: string; name: string; owned: number; used: number; available: number }
+    >();
+    const accounts: Array<Record<string, unknown>> = [];
+    const now = Date.now();
+
+    for (const lic of licences) {
+      const p = byProduct.get(lic.productSlug) ?? {
+        slug: lic.productSlug,
+        name: lic.productName,
+        owned: 0,
+        used: 0,
+        available: 0,
+      };
+      p.owned += 1;
+
+      const expired =
+        lic.status === LicenseStatus.EXPIRED ||
+        lic.status === LicenseStatus.REVOKED ||
+        (lic.expiresAt != null && lic.expiresAt.getTime() < now);
+
+      if (lic.eaActivation) {
+        p.used += 1;
+        const trialDaysLeft =
+          lic.expiresAt != null
+            ? Math.max(0, Math.ceil((lic.expiresAt.getTime() - now) / 86_400_000))
+            : null;
+        accounts.push({
+          activationId: lic.eaActivation.id,
+          licenseId: lic.id,
+          productSlug: lic.productSlug,
+          productName: lic.productName,
+          accountLogin: lic.eaActivation.accountLogin,
+          accountType: lic.eaActivation.accountType,
+          server: lic.eaActivation.server,
+          platform: lic.eaActivation.platform,
+          status: lic.eaActivation.status,
+          eaVersion: lic.eaActivation.eaVersion,
+          online: isOnline(lic.eaActivation.lastSeenAt),
+          lastSeenAt: lic.eaActivation.lastSeenAt,
+          activatedAt: lic.activatedAt,
+          expiresAt: lic.expiresAt,
+          isTrial: lic.expiresAt != null,
+          trialDaysLeft,
+        });
+      } else if (!expired) {
+        p.available += 1;
+      }
+
+      byProduct.set(lic.productSlug, p);
+    }
+
+    return {
+      products: [...byProduct.values()].sort((a, b) => a.name.localeCompare(b.name)),
+      accounts: accounts.sort(
+        (a, b) =>
+          new Date((b.activatedAt as Date) ?? 0).getTime() -
+          new Date((a.activatedAt as Date) ?? 0).getTime(),
+      ),
+      addonDiscountPct: PortalService.ADDON_DISCOUNT_PCT,
+    };
+  }
+
+  /**
+   * Activate (bind) one available licence of a product to a trading account.
+   *
+   * Capacity is enforced by the one licence ↔ one account model: when the
+   * customer has no free licence left for the product we throw a typed 409 that
+   * the UI turns into the "buy another account at 50% off" prompt. The whole
+   * pick-and-bind runs in a single transaction and the unique licenseId on
+   * EaActivation makes a concurrent double-submit safe.
+   */
+  async activateAccount(dto: ActivateEaDto, actor: Actor) {
+    if (!isProductSlug(dto.productSlug)) {
+      throw new BadRequestException('Unknown product.');
+    }
+    const slug = dto.productSlug;
+    const login = dto.accountLogin.trim();
+    const accountType = dto.accountType as EaAccountType;
+    const name = productName(slug);
+
+    const result = await this.prisma.$transaction(async (tx) => {
+      // One account number can be activated once per product.
+      const dupe = await tx.eaActivation.findFirst({
+        where: { accountLogin: login, license: { userId: actor.sub, productSlug: slug } },
+        select: { id: true },
+      });
+      if (dupe) {
+        throw new ConflictException(`Account ${login} is already activated for ${name}.`);
+      }
+
+      // Pick the oldest available (unassigned, unbound, unexpired) licence.
+      const licence = await tx.botLicense.findFirst({
+        where: {
+          userId: actor.sub,
+          productSlug: slug,
+          status: LicenseStatus.UNASSIGNED,
+          eaActivation: null,
+          OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+        },
+        orderBy: { issuedAt: 'asc' },
+        select: { id: true, code: true, expiresAt: true },
+      });
+
+      if (!licence) {
+        const owned = await tx.botLicense.count({
+          where: { userId: actor.sub, productSlug: slug },
+        });
+        throw new ConflictException({
+          code: owned > 0 ? 'NO_LICENCE_AVAILABLE' : 'PRODUCT_NOT_OWNED',
+          message:
+            owned > 0
+              ? `You've activated all your ${name} licences. Buy another account at ${PortalService.ADDON_DISCOUNT_PCT}% off to activate this one.`
+              : `You don't own a ${name} licence yet. Buy one from the Store to activate an account.`,
+          productSlug: slug,
+          productName: name,
+          owned,
+        });
+      }
+
+      const activation = await tx.eaActivation.create({
+        data: {
+          licenseId: licence.id,
+          accountLogin: login,
+          accountType,
+          server: null, // the EA fills this on its first verify
+          platform: Platform.MT5,
+          source: 'PORTAL',
+        },
+        select: EA_ACTIVATION_VIEW,
+      });
+      await tx.botLicense.update({
+        where: { id: licence.id },
+        data: { status: LicenseStatus.ACTIVE, activatedAt: new Date() },
+      });
+      return { activation, licenseId: licence.id };
+    });
+
+    await this.audit.log({
+      userId: actor.sub,
+      action: 'PORTAL_EA_ACTIVATED',
+      entityType: 'BotLicense',
+      entityId: result.licenseId,
+      meta: { productSlug: slug, accountLogin: login, accountType },
+    });
+    await this.notifications.createForUsers([actor.sub], {
+      type: 'INFO',
+      title: 'Account activated',
+      body: `${name} is activated on account ${login} (${accountType.toLowerCase()}). Attach the EA in MetaTrader to start trading.`,
+      meta: { kind: 'ea_activated', licenseId: result.licenseId },
+    });
+
+    return {
+      activationId: result.activation.id,
+      licenseId: result.licenseId,
+      productSlug: slug,
+      productName: name,
+      accountLogin: login,
+      accountType,
+    };
+  }
+
+  /**
+   * Remove an activated account: unbinds the EA installation, deletes its
+   * recorded trades (cascade) and frees the licence so it can activate a
+   * different account.
+   */
+  async removeActivation(activationId: string, actor: Actor): Promise<void> {
+    const act = await this.prisma.eaActivation.findFirst({
+      where: { id: activationId, license: { userId: actor.sub } },
+      select: { id: true, accountLogin: true, license: { select: { id: true, productSlug: true } } },
+    });
+    if (!act) throw new NotFoundException('Activation not found');
+
+    await this.prisma.$transaction([
+      // Trades cascade-delete with the activation (EaTrade onDelete: Cascade).
+      this.prisma.eaActivation.delete({ where: { id: act.id } }),
+      this.prisma.botLicense.update({
+        where: { id: act.license.id },
+        data: { status: LicenseStatus.UNASSIGNED, activatedAt: null },
+      }),
+    ]);
+
+    await this.audit.log({
+      userId: actor.sub,
+      action: 'PORTAL_EA_ACTIVATION_REMOVED',
+      entityType: 'BotLicense',
+      entityId: act.license.id,
+      meta: { productSlug: act.license.productSlug, accountLogin: act.accountLogin },
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // Invoices — the customer's own, for viewing / printing to PDF
+  // -------------------------------------------------------------------------
+
+  /** List the customer's invoices (one per fulfilled order), newest first. */
+  async listInvoices(actor: Actor) {
+    const rows = await this.prisma.invoice.findMany({
+      where: { userId: actor.sub },
+      orderBy: { issuedAt: 'desc' },
+      select: {
+        id: true,
+        number: true,
+        amount: true,
+        currency: true,
+        issuedAt: true,
+        order: { select: { reference: true, productName: true, accounts: true, status: true } },
+      },
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      number: r.number,
+      amount: new Prisma.Decimal(r.amount).toFixed(2),
+      currency: r.currency,
+      issuedAt: r.issuedAt.toISOString(),
+      reference: r.order?.reference ?? null,
+      productName: r.order?.productName ?? null,
+      accounts: r.order?.accounts ?? null,
+      status: r.order?.status ?? null,
+    }));
+  }
+
+  /** Full invoice for the printable view, scoped to the owner. */
+  async getInvoice(id: string, actor: Actor) {
+    const inv = await this.prisma.invoice.findFirst({
+      where: { id, userId: actor.sub },
+      select: {
+        id: true,
+        number: true,
+        amount: true,
+        currency: true,
+        issuedAt: true,
+        order: {
+          select: {
+            reference: true,
+            productSlug: true,
+            productName: true,
+            accounts: true,
+            subtotal: true,
+            discount: true,
+            total: true,
+            couponCode: true,
+            status: true,
+            paidAt: true,
+            createdAt: true,
+            user: { select: { email: true, fullName: true } },
+          },
+        },
+      },
+    });
+    if (!inv || !inv.order) throw new NotFoundException('Invoice not found');
+
+    const o = inv.order;
+    const d2 = (v: Prisma.Decimal) => new Prisma.Decimal(v).toFixed(2);
+    const extra = Math.max(0, o.accounts - 1);
+    // Reconstruct line items from the stored order totals (the quote's breakdown
+    // is not persisted; this mirrors it from subtotal/accounts).
+    const perAccount = new Prisma.Decimal(o.subtotal).div(o.accounts);
+    const items = [
+      {
+        label: `${o.productName} — licence${o.accounts > 1 ? ' (first account)' : ''}`,
+        quantity: 1,
+        unitAmount: d2(perAccount),
+        amount: d2(perAccount),
+      },
+    ];
+    if (extra > 0) {
+      items.push({
+        label: 'Additional trading account licence',
+        quantity: extra,
+        unitAmount: d2(perAccount),
+        amount: d2(perAccount.times(extra)),
+      });
+    }
+
+    return {
+      id: inv.id,
+      number: inv.number,
+      issuedAt: inv.issuedAt.toISOString(),
+      currency: inv.currency,
+      status: o.status,
+      buyer: { email: o.user?.email ?? null, name: o.user?.fullName ?? null },
+      order: {
+        reference: o.reference,
+        productName: o.productName,
+        accounts: o.accounts,
+        subtotal: d2(o.subtotal),
+        discount: d2(o.discount),
+        total: d2(o.total),
+        couponCode: o.couponCode,
+        paidAt: o.paidAt ? o.paidAt.toISOString() : null,
+        createdAt: o.createdAt.toISOString(),
+      },
+      items,
+    };
   }
 
   // -------------------------------------------------------------------------

@@ -19,6 +19,7 @@ import { Roles } from '../common/decorators/roles.decorator';
 import { AuthPayload, CurrentUser } from '../common/decorators/current-user.decorator';
 import { PortalService } from './portal.service';
 import { LinkAccountDto } from './dto/link-account.dto';
+import { ActivateEaDto } from './dto/activate-ea.dto';
 import { StatementQueryDto } from './dto/statement-query.dto';
 
 /**
@@ -92,6 +93,27 @@ export class PortalController {
     return this.portal.statement(id, user, q.limit ?? 100, q.offset ?? 0);
   }
 
+  // --- Expert Advisor activation (self-installed, the real activation flow) ---
+
+  @Get('activation')
+  activationOverview(@CurrentUser() user: AuthPayload) {
+    return this.portal.activationOverview(user);
+  }
+
+  @Post('activate')
+  @HttpCode(HttpStatus.CREATED)
+  activate(@Body() dto: ActivateEaDto, @CurrentUser() user: AuthPayload) {
+    return this.portal.activateAccount(dto, user);
+  }
+
+  @Delete('activations/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  removeActivation(@Param('id') id: string, @CurrentUser() user: AuthPayload) {
+    return this.portal.removeActivation(id, user);
+  }
+
+  // --- Legacy copier-model account linking (kept for any copier products) ---
+
   @Get('accounts')
   accounts(@CurrentUser() user: AuthPayload) {
     return this.portal.listAccounts(user);
@@ -107,6 +129,18 @@ export class PortalController {
   @HttpCode(HttpStatus.NO_CONTENT)
   unlinkAccount(@Param('id') id: string, @CurrentUser() user: AuthPayload) {
     return this.portal.unlinkAccount(id, user);
+  }
+
+  // --- Invoices (customer's own; rendered/printed to PDF in the web app) ---
+
+  @Get('invoices')
+  invoices(@CurrentUser() user: AuthPayload) {
+    return this.portal.listInvoices(user);
+  }
+
+  @Get('invoices/:id')
+  invoice(@Param('id') id: string, @CurrentUser() user: AuthPayload) {
+    return this.portal.getInvoice(id, user);
   }
 
   @Get('brokers')
