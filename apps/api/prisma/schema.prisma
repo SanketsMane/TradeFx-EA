@@ -512,6 +512,11 @@ model EaActivation {
   status    EaActivationStatus @default(ACTIVE)
   eaVersion String?
 
+  /// When true, this installation's (anonymised) performance is shown publicly
+  /// as the live "house account" showcase. At most one activation is the
+  /// showcase at a time (enforced in code when toggling).
+  showcase Boolean @default(false)
+
   // Live snapshot for the admin monitor.
   balance       Decimal?
   equity        Decimal?

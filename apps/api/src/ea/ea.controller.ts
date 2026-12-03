@@ -1,9 +1,11 @@
-import { Body, Controller, Get, Ip, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Ip, Param, Patch, Post, Query } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { Public } from '../common/decorators/public.decorator';
+import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { EaService } from './ea.service';
 import { EaVerifyDto } from './dto/ea-verify.dto';
 import { EaTradesDto } from './dto/ea-trades.dto';
+import { ShowcaseToggleDto } from './dto/showcase-toggle.dto';
 
 @Controller('ea')
 export class EaController {
@@ -45,5 +47,15 @@ export class EaController {
   @Get('activations/:id/trades')
   activationTrades(@Param('id') id: string, @Query('limit') limit?: string) {
     return this.ea.recentTrades(id, limit ? parseInt(limit, 10) : 200);
+  }
+
+  /** Make this activation the public performance showcase (or clear it). */
+  @Patch('activations/:id/showcase')
+  setShowcase(
+    @Param('id') id: string,
+    @Body() dto: ShowcaseToggleDto,
+    @CurrentUser('sub') actorId: string,
+  ) {
+    return this.ea.setShowcase(id, dto.on, actorId);
   }
 }

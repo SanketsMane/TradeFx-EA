@@ -6,7 +6,6 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
-  EaTrade,
   LicenseStatus,
   Prisma,
   Role,
@@ -14,6 +13,7 @@ import {
 } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../common/audit/audit.service';
+import { isOnline, serializeEaTrade, startOfTodayUtc, sumProfit } from '../common/ea-metrics';
 import { AccountsService } from '../accounts/accounts.service';
 import { CopiersService } from '../copiers/copiers.service';
 import { Actor } from '../common/scope';
@@ -45,39 +45,8 @@ const ACCOUNT_VIEW = {
   currency: true,
 } satisfies Prisma.AccountSelect;
 
-function startOfToday(): Date {
-  const d = new Date();
-  d.setUTCHours(0, 0, 0, 0);
-  return d;
-}
-
-/** The online window: an EA that checked in within 3 hours is "live". */
-const ONLINE_WINDOW_MS = 3 * 60 * 60 * 1000;
-
-/** Serialise an EaTrade for the portal — decimals as strings, dates as ISO. */
-export function serializeEaTrade(t: EaTrade) {
-  return {
-    id: t.id,
-    ticket: t.ticket,
-    strategy: t.strategy,
-    symbol: t.symbol,
-    side: t.side,
-    lots: t.lots.toString(),
-    openPrice: t.openPrice.toString(),
-    openTime: t.openTime.toISOString(),
-    sl: t.sl?.toString() ?? null,
-    tp: t.tp?.toString() ?? null,
-    closePrice: t.closePrice?.toString() ?? null,
-    closeTime: t.closeTime?.toISOString() ?? null,
-    profit: t.profit?.toString() ?? null,
-    reason: t.reason,
-    open: t.open,
-  };
-}
-
-function sumProfit(rows: { profit: Prisma.Decimal | null }[]): Prisma.Decimal {
-  return rows.reduce((acc, r) => acc.plus(r.profit ?? 0), new Prisma.Decimal(0));
-}
+// Re-exported from the shared EA-metrics util so existing importers (tests) keep working.
+export { serializeEaTrade };
 
 @Injectable()
 export class PortalService {
@@ -140,7 +109,7 @@ export class PortalService {
       throw new BadRequestException('This bot has not connected to a trading account yet.');
     }
 
-    const midnight = startOfToday();
+    const midnight = startOfTodayUtc();
     const [closed, todayClosed, openCount, tradesToday, lastTrade] = await Promise.all([
       this.prisma.eaTrade.findMany({
         where: { activationId: activation.id, open: false },
@@ -172,9 +141,7 @@ export class PortalService {
       ? dailyPnl.div(openingEquity).times(100).toDecimalPlaces(2).toNumber()
       : 0;
 
-    const online = activation.lastSeenAt
-      ? Date.now() - activation.lastSeenAt.getTime() < ONLINE_WINDOW_MS
-      : false;
+    const online = isOnline(activation.lastSeenAt);
 
     return {
       licenseId: license.id,
@@ -208,9 +175,7 @@ export class PortalService {
       where: { activationId: activation.id, open: true },
       orderBy: { openTime: 'desc' },
     });
-    const online = activation.lastSeenAt
-      ? Date.now() - activation.lastSeenAt.getTime() < ONLINE_WINDOW_MS
-      : false;
+    const online = isOnline(activation.lastSeenAt);
     return {
       items: items.map(serializeEaTrade),
       openPositions: items.length,

@@ -23,6 +23,7 @@ import { UsersModule } from './users/users.module';
 import { BrokersModule } from './brokers/brokers.module';
 import { PortalModule } from './portal/portal.module';
 import { PricingModule } from './pricing/pricing.module';
+import { ShowcaseModule } from './showcase/showcase.module';
 import { HealthModule } from './health/health.module';
 import { EaModule } from './ea/ea.module';
 import { SeedModule } from './seed/seed.module';
@@ -57,6 +58,7 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
     BrokersModule,
     PortalModule,
     PricingModule,
+    ShowcaseModule,
     HealthModule,
     EaModule,
     SeedModule,

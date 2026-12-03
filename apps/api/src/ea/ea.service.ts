@@ -1,9 +1,10 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHmac } from 'node:crypto';
 import { EaAccountType, LicenseStatus, Platform, Prisma, Side } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { normalizeLicenseCode } from '../common/license-code';
+import { AuditService } from '../common/audit/audit.service';
 import { MailService } from '../mail/mail.service';
 import { EaVerifyDto } from './dto/ea-verify.dto';
 import { EaTradesDto } from './dto/ea-trades.dto';
@@ -25,6 +26,7 @@ export class EaService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly mail: MailService,
+    private readonly audit: AuditService,
     config: ConfigService,
   ) {
     // Dedicated signing secret; falls back to the JWT secret so the app still boots.
@@ -208,6 +210,7 @@ export class EaService {
       platform: r.platform,
       status: r.status,
       eaVersion: r.eaVersion,
+      showcase: r.showcase,
       balance: r.balance,
       equity: r.equity,
       openPositions: r.openPositions,
@@ -226,5 +229,38 @@ export class EaService {
       orderBy: { openTime: 'desc' },
       take: Math.min(limit, 1000),
     });
+  }
+
+  /**
+   * Set (or clear) which activation is the PUBLIC performance showcase.
+   * At most one activation is the showcase at a time: turning one on turns
+   * every other one off, in a single transaction. Staff-only (enforced by the
+   * global guard on the controller route).
+   */
+  async setShowcase(activationId: string, on: boolean, actorId?: string) {
+    const activation = await this.prisma.eaActivation.findUnique({ where: { id: activationId } });
+    if (!activation) throw new NotFoundException('Activation not found');
+
+    await this.prisma.$transaction(async (tx) => {
+      if (on) {
+        // Clear any existing showcase first, then flag this one — one at a time.
+        await tx.eaActivation.updateMany({
+          where: { showcase: true, id: { not: activationId } },
+          data: { showcase: false },
+        });
+        await tx.eaActivation.update({ where: { id: activationId }, data: { showcase: true } });
+      } else {
+        await tx.eaActivation.update({ where: { id: activationId }, data: { showcase: false } });
+      }
+    });
+
+    await this.audit.log({
+      userId: actorId,
+      action: on ? 'EA_SHOWCASE_SET' : 'EA_SHOWCASE_CLEARED',
+      entityType: 'EaActivation',
+      entityId: activationId,
+    });
+
+    return { id: activationId, showcase: on };
   }
 }

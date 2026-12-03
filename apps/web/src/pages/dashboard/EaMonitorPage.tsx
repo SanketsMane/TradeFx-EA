@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Cpu, RefreshCw } from 'lucide-react';
+import { Cpu, RefreshCw, Radio } from 'lucide-react';
 import { PageHeader } from '@/components/layout/DashboardLayout';
 import { Badge, Card, EmptyState, ErrorState, LoadingBlock, StatCard } from '@/components/ui/misc';
 import { useAsync } from '@/hooks/useAsync';
+import { useToast } from '@/components/ui/toast';
 import { money, num, pnlColor } from '@/lib/format';
 import { eaApi, type EaActivation, type EaTrade } from '@/lib/api';
 
@@ -24,12 +25,30 @@ function dt(ts: string | null): string {
 export default function EaMonitorPage() {
   const { data: rows, loading, error, reload } = useAsync(() => eaApi.activations(), []);
   const [selected, setSelected] = useState<EaActivation | null>(null);
+  const [showcasePending, setShowcasePending] = useState<string | null>(null);
+  const toast = useToast();
 
   // Live refresh of the activations list.
   useEffect(() => {
     const t = setInterval(reload, REFRESH_MS);
     return () => clearInterval(t);
   }, [reload]);
+
+  async function toggleShowcase(r: EaActivation) {
+    setShowcasePending(r.id);
+    try {
+      await eaApi.setShowcase(r.id, !r.showcase);
+      toast(
+        r.showcase ? 'Removed from public showcase' : 'Set as the public showcase',
+        'success',
+      );
+      await reload();
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'Could not update showcase', 'error');
+    } finally {
+      setShowcasePending(null);
+    }
+  }
 
   const list = rows ?? [];
   const online = list.filter((r) => r.online).length;
@@ -78,6 +97,7 @@ export default function EaMonitorPage() {
                 <th className="px-4 py-3 text-right">Trades</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Last seen</th>
+                <th className="px-4 py-3">Showcase</th>
               </tr>
             </thead>
             <tbody>
@@ -112,6 +132,28 @@ export default function EaMonitorPage() {
                     )}
                   </td>
                   <td className="px-4 py-3 text-gray-500">{ago(r.lastSeenAt)}</td>
+                  <td className="px-4 py-3">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void toggleShowcase(r);
+                      }}
+                      disabled={showcasePending === r.id}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors disabled:opacity-50 ${
+                        r.showcase
+                          ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                          : 'border-gray-200 text-gray-500 hover:bg-gray-50'
+                      }`}
+                      title={
+                        r.showcase
+                          ? 'This account is shown publicly. Click to stop showing it.'
+                          : 'Show this account publicly as the live performance showcase.'
+                      }
+                    >
+                      <Radio className="h-3.5 w-3.5" />
+                      {r.showcase ? 'Public' : 'Set public'}
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>

@@ -8,6 +8,7 @@ import Logo from './Logo';
 import ThemeToggle from './ThemeToggle';
 
 const links = [
+  { to: '/performance', label: 'Live results' },
   { to: '/services', label: 'Services' },
   { to: '/guides', label: 'Guides' },
   { to: '/faq', label: 'FAQ' },

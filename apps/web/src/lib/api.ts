@@ -897,6 +897,49 @@ export const pricingApi = {
   ) => apiFetch<ProductPriceView>(`/pricing/${slug}`, { method: 'PUT', body: JSON.stringify(input) }),
 };
 
+// ---------------------------------------------------------------------------
+// Public performance showcase — the one admin-selected "house account"
+// ---------------------------------------------------------------------------
+
+/** When no account is flagged as the public showcase. */
+export interface ShowcaseUnavailable {
+  available: false;
+}
+
+/** Anonymised live performance of the showcase account. Money as 2dp strings. */
+export interface ShowcaseSummary {
+  available: true;
+  productSlug: string;
+  productName: string;
+  accountType: 'DEMO' | 'REAL';
+  eaVersion: string | null;
+  currency: string;
+  /** ISO timestamp the account first came online. */
+  since: string;
+  online: boolean;
+  lastSeenAt: string | null;
+  balance: string | null;
+  equity: string | null;
+  totalPnl: string;
+  dailyPnl: string;
+  winRate: number;
+  closedTrades: number;
+  openPositions: number;
+  openTrades: EaTradeRow[];
+}
+
+export type Showcase = ShowcaseSummary | ShowcaseUnavailable;
+
+export const showcaseApi = {
+  /** Public: headline stats + live open positions for the showcase account. */
+  summary: () => publicFetch<Showcase>('/showcase'),
+  /** Public: paged closed-trade history for the showcase account. */
+  statement: (limit = 100, offset = 0) =>
+    publicFetch<{ items: EaTradeRow[]; total: number }>(
+      `/showcase/statement?limit=${limit}&offset=${offset}`,
+    ),
+};
+
 /** Format a decimal money string + ISO currency for display, e.g. "$1,600". */
 export function formatMoney(amount: string, currency = 'USD'): string {
   const n = Number(amount);
@@ -1106,6 +1149,8 @@ export interface EaActivation {
   platform: Platform;
   status: 'ACTIVE' | 'BLOCKED';
   eaVersion: string | null;
+  /** Whether this installation is the public performance showcase. */
+  showcase: boolean;
   balance: string | null;
   equity: string | null;
   openPositions: number;
@@ -1138,4 +1183,10 @@ export interface EaTrade {
 export const eaApi = {
   activations: () => apiFetch<EaActivation[]>('/ea/activations'),
   trades: (id: string, limit = 200) => apiFetch<EaTrade[]>(`/ea/activations/${id}/trades?limit=${limit}`),
+  /** Admin: make this activation the public showcase (or clear it). */
+  setShowcase: (id: string, on: boolean) =>
+    apiFetch<{ id: string; showcase: boolean }>(`/ea/activations/${id}/showcase`, {
+      method: 'PATCH',
+      body: JSON.stringify({ on }),
+    }),
 };

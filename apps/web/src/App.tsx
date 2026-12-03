@@ -13,6 +13,7 @@ import ServiceDetailPage from './pages/ServiceDetailPage';
 import GuidesPage from './pages/GuidesPage';
 import GuidePage from './pages/GuidePage';
 import HowItWorksPage from './pages/HowItWorksPage';
+import PerformancePage from './pages/PerformancePage';
 import FaqPage from './pages/FaqPage';
 import ContactPage from './pages/ContactPage';
 import QuotePage from './pages/QuotePage';
@@ -109,6 +110,7 @@ export default function App() {
         <Route path="/services" element={<ServicesPage />} />
         <Route path="/services/:slug" element={<ServiceDetailPage />} />
         <Route path="/how-it-works" element={<HowItWorksPage />} />
+        <Route path="/performance" element={<PerformancePage />} />
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/guides" element={<GuidesPage />} />
         <Route path="/guides/:slug" element={<GuidePage />} />
