@@ -6,6 +6,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { normalizeLicenseCode } from '../common/license-code';
 import { AuditService } from '../common/audit/audit.service';
 import { MailService } from '../mail/mail.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { EaVerifyDto } from './dto/ea-verify.dto';
 import { EaTradesDto } from './dto/ea-trades.dto';
 
@@ -27,6 +28,7 @@ export class EaService {
     private readonly prisma: PrismaService,
     private readonly mail: MailService,
     private readonly audit: AuditService,
+    private readonly notifications: NotificationsService,
     config: ConfigService,
   ) {
     // Dedicated signing secret; falls back to the JWT secret so the app still boots.
@@ -95,6 +97,13 @@ export class EaService {
         }),
       ]);
       this.log.log(`licence ${code} bound to account ${login} (${accountType})`);
+      // Tell the customer their EA is live (best-effort, never blocks the EA).
+      await this.notifications.createForUsers([license.userId], {
+        type: 'INFO',
+        title: 'Expert Advisor activated',
+        body: `Your ${license.productName} is now live on account ${login} (${accountType.toLowerCase()}).`,
+        meta: { kind: 'ea_activated', licenseId: license.id },
+      });
       return this.allow(code, login);
     }
 

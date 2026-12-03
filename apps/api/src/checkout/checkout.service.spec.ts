@@ -24,12 +24,13 @@ function make(opts: {
     }),
   };
   const svc = new CheckoutService(
-    {} as never,
-    {} as never,
-    {} as never,
+    {} as never, // prisma
+    {} as never, // audit
+    {} as never, // mail
+    {} as never, // notifications
     pricing as never,
     coupons as never,
-    {} as never,
+    {} as never, // oxapay
   );
   return svc;
 }

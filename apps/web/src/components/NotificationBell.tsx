@@ -1,11 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, Info, WifiOff, Wifi, XCircle } from 'lucide-react';
+import { Bell, CheckCircle2, CreditCard, Info, KeyRound, WifiOff, Wifi, XCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { notificationsApi, type Notification, type NotificationType } from '@/lib/api';
+import { getUser, notificationsApi, type Notification, type NotificationType } from '@/lib/api';
 
-function iconFor(type: NotificationType) {
-  switch (type) {
+function metaKind(n: Notification): string | null {
+  const meta = (n.meta ?? {}) as Record<string, unknown>;
+  return typeof meta.kind === 'string' ? meta.kind : null;
+}
+
+function iconFor(n: Notification) {
+  switch (metaKind(n)) {
+    case 'payment_received':
+      return <CreditCard className="h-4 w-4 text-emerald-500" />;
+    case 'license_issued':
+      return <KeyRound className="h-4 w-4 text-brand-600" />;
+    case 'ea_activated':
+      return <CheckCircle2 className="h-4 w-4 text-emerald-500" />;
+    default:
+      break;
+  }
+  switch (n.type as NotificationType) {
     case 'COPY_FAILED':
       return <XCircle className="h-4 w-4 text-red-500" />;
     case 'ACCOUNT_OFFLINE':
@@ -28,6 +43,19 @@ function iconFor(type: NotificationType) {
 function destinationFor(n: Notification): string | null {
   const meta = (n.meta ?? {}) as Record<string, unknown>;
   const id = (k: string) => (typeof meta[k] === 'string' ? (meta[k] as string) : null);
+
+  // Customers live under /app — never point them at a staff route.
+  if (getUser()?.role === 'CUSTOMER') {
+    switch (metaKind(n)) {
+      case 'license_issued':
+      case 'ea_activated':
+        return '/app/bots';
+      case 'payment_received':
+        return '/app/orders';
+      default:
+        return null;
+    }
+  }
 
   if (id('quoteId')) return '/dashboard/quotes';
   if (n.type === 'COPY_FAILED') return '/dashboard/monitor';
@@ -103,7 +131,7 @@ export function NotificationBell() {
                 const to = destinationFor(n);
                 const inner = (
                   <div className="flex items-start gap-2.5">
-                    <span className="mt-0.5 shrink-0">{iconFor(n.type)}</span>
+                    <span className="mt-0.5 shrink-0">{iconFor(n)}</span>
                     <div className="min-w-0">
                       <div className="text-sm font-medium text-gray-900">{n.title}</div>
                       {n.body && <div className="mt-0.5 text-xs text-gray-500">{n.body}</div>}

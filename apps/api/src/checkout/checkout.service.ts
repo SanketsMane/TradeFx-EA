@@ -8,6 +8,7 @@ import { Coupon, OrderStatus, PaymentStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../common/audit/audit.service';
 import { MailService } from '../mail/mail.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { PricingService } from '../pricing/pricing.service';
 import { CouponsService } from '../coupons/coupons.service';
 import { OxapayService } from '../oxapay/oxapay.service';
@@ -50,6 +51,7 @@ export class CheckoutService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly mail: MailService,
+    private readonly notifications: NotificationsService,
     private readonly pricing: PricingService,
     private readonly coupons: CouponsService,
     private readonly oxapay: OxapayService,
@@ -319,7 +321,9 @@ export class CheckoutService {
   // Fulfilment — idempotent: issue licences, redeem coupon, raise invoice
   // ---------------------------------------------------------------------------
   private async fulfill(orderId: string): Promise<void> {
-    let emailPayload: { email: string; productName: string; codes: string[]; expiresAt: Date | null } | null = null;
+    let emailPayload:
+      | { userId: string; email: string; productName: string; codes: string[]; expiresAt: Date | null }
+      | null = null;
 
     for (let attempt = 0; attempt < 5; attempt++) {
       try {
@@ -380,6 +384,7 @@ export class CheckoutService {
           });
 
           return {
+            userId: order.userId,
             email: order.user.email,
             productName: order.productName,
             codes,
@@ -404,6 +409,15 @@ export class CheckoutService {
       entityType: 'Order',
       entityId: orderId,
       meta: { licences: emailPayload.codes.length },
+    });
+
+    // In-app notification for the customer (best-effort, never blocks fulfilment).
+    const n = emailPayload.codes.length;
+    await this.notifications.createForUsers([emailPayload.userId], {
+      type: 'INFO',
+      title: 'Payment received',
+      body: `Your ${emailPayload.productName} licence${n > 1 ? `s (${n})` : ''} ${n > 1 ? 'are' : 'is'} ready — download and activate from My EA.`,
+      meta: { kind: 'payment_received', orderId },
     });
 
     // Deliver each licence code (best-effort — email must never break fulfilment).

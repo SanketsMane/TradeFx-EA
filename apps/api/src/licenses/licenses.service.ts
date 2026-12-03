@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { BotLicense, Prisma, Role } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { AuditService } from '../common/audit/audit.service';
 import { Actor } from '../common/scope';
 import { productName } from '../common/catalog';
@@ -28,6 +29,7 @@ export class LicensesService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly mail: MailService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /** Issues a new licence code to a customer. Staff-only. */
@@ -68,6 +70,14 @@ export class LicensesService {
       entityType: 'BotLicense',
       entityId: license.id,
       meta: { userId: dto.userId, productSlug: dto.productSlug },
+    });
+
+    // In-app notification for the customer (best-effort).
+    await this.notifications.createForUsers([dto.userId], {
+      type: 'INFO',
+      title: 'New licence issued',
+      body: `Your ${license.productName} licence is ready — download and activate it from My EA.`,
+      meta: { kind: 'license_issued', licenseId: license.id },
     });
 
     return license;

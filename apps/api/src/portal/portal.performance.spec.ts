@@ -37,7 +37,13 @@ function serviceWith(opts: {
       findFirst: jest.fn().mockResolvedValue({ openTime: new Date('2026-12-03T10:00:00Z') }),
     },
   };
-  const svc = new PortalService(prisma as never, {} as never, {} as never, {} as never);
+  const svc = new PortalService(
+    prisma as never,
+    {} as never, // audit
+    {} as never, // accounts
+    {} as never, // copiers
+    {} as never, // config
+  );
   return { svc, prisma };
 }
 
