@@ -1,9 +1,11 @@
-import { Link } from 'react-router-dom';
-import { ArrowRight, Bot, CircleCheck, Link2, ShoppingBag } from 'lucide-react';
+import { useState } from 'react';
+import { useSearchParams, Link } from 'react-router-dom';
+import { ArrowRight, Bot, CircleCheck, Rocket, ShoppingBag } from 'lucide-react';
 import { PortalHeader, PreviewBanner } from '@/components/layout/PortalLayout';
 import { Card, EmptyState, ErrorState, LoadingBlock } from '@/components/ui/misc';
 import LicenseCode from '@/components/portal/LicenseCode';
-import { portalApi, type LicenseStatus } from '@/lib/api';
+import ActivateEaDialog from '@/components/portal/ActivateEaDialog';
+import { portalApi, type EaLicense, type LicenseStatus } from '@/lib/api';
 import { usePortalResource } from '@/lib/portalData';
 import { demoLicenses } from '@/lib/demoPortalData';
 import { productBySlug } from '@/lib/catalog';
@@ -12,7 +14,7 @@ import { cn } from '@/lib/utils';
 
 const STATUS: Record<LicenseStatus, { label: string; className: string }> = {
   ACTIVE: { label: 'Active', className: 'bg-emerald-50 text-emerald-700' },
-  UNASSIGNED: { label: 'Ready to connect', className: 'bg-amber-50 text-amber-700' },
+  UNASSIGNED: { label: 'Ready to activate', className: 'bg-amber-50 text-amber-700' },
   SUSPENDED: { label: 'Suspended', className: 'bg-gray-100 text-gray-600' },
   EXPIRED: { label: 'Expired', className: 'bg-gray-100 text-gray-600' },
   REVOKED: { label: 'Revoked', className: 'bg-red-50 text-red-700' },
@@ -23,10 +25,19 @@ const date = (iso: string) =>
 
 export default function MyExpertAdvisorsPage() {
   usePageTitle('My Expert Advisors');
+  const [params] = useSearchParams();
+  const [active, setActive] = useState<EaLicense | null>(null);
   const { data, loading, error, preview, reload } = usePortalResource(
     () => portalApi.licenses(),
     demoLicenses,
   );
+
+  // Arriving with ?activate=<code> opens the guide for that licence.
+  const wantCode = params.get('activate');
+  if (wantCode && data && !active) {
+    const match = data.find((l) => l.code === wantCode);
+    if (match) setActive(match);
+  }
 
   if (loading) return <LoadingBlock label="Loading your Expert Advisors…" />;
   if (error) return <ErrorState message={error} onRetry={reload} />;
@@ -97,23 +108,24 @@ export default function MyExpertAdvisorsPage() {
                     </div>
 
                     <div className="mt-3 text-sm">
-                      {lic.linkedAccount ? (
+                      {lic.eaActivation ? (
                         <span className="inline-flex items-center gap-1.5 text-gray-600">
                           <CircleCheck className="h-4 w-4 text-emerald-600" />
-                          Running on {lic.linkedAccount.label} ({lic.linkedAccount.platform}{' '}
-                          {lic.linkedAccount.login})
+                          Running on account {lic.eaActivation.accountLogin} (
+                          {lic.eaActivation.platform} ·{' '}
+                          <span className="capitalize">{lic.eaActivation.accountType.toLowerCase()}</span>)
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1.5 text-amber-700">
-                          <Link2 className="h-4 w-4" />
-                          Not connected to a trading account yet
+                          <Rocket className="h-4 w-4" />
+                          Not activated yet — install the EA and enter your code
                         </span>
                       )}
                     </div>
                   </div>
 
                   <div className="shrink-0 sm:self-center">
-                    {lic.linkedAccount ? (
+                    {lic.eaActivation ? (
                       <Link
                         to={`/app/bots/${lic.id}`}
                         className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
@@ -121,12 +133,13 @@ export default function MyExpertAdvisorsPage() {
                         Trade statement <ArrowRight className="h-4 w-4" />
                       </Link>
                     ) : (
-                      <Link
-                        to={`/app/accounts?license=${lic.code}`}
+                      <button
+                        type="button"
+                        onClick={() => setActive(lic)}
                         className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
                       >
-                        <Link2 className="h-4 w-4" /> Connect account
-                      </Link>
+                        <Rocket className="h-4 w-4" /> Activate
+                      </button>
                     )}
                   </div>
                 </div>
@@ -135,6 +148,13 @@ export default function MyExpertAdvisorsPage() {
           })}
         </div>
       )}
+
+      <ActivateEaDialog
+        open={active !== null}
+        onClose={() => setActive(null)}
+        license={active}
+        onConnected={reload}
+      />
     </>
   );
 }

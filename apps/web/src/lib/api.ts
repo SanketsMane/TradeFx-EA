@@ -774,6 +774,27 @@ export type LicenseStatus = 'UNASSIGNED' | 'ACTIVE' | 'SUSPENDED' | 'REVOKED' | 
  * An Expert Advisor the customer owns. `code` is the 9-character licence they
  * enter when linking a MetaTrader account.
  */
+/**
+ * The account the Expert Advisor is running on, as the EA itself reported it.
+ * For self-installed EAs the customer never types any of this — the EA reads it
+ * from the terminal and binds the licence on its first check-in.
+ */
+export interface EaLicenseActivation {
+  id: string;
+  accountLogin: string;
+  accountType: 'DEMO' | 'REAL';
+  broker: string | null;
+  server: string;
+  platform: Platform;
+  status: 'ACTIVE' | 'BLOCKED';
+  eaVersion: string | null;
+  balance: string | null;
+  equity: string | null;
+  openPositions: number;
+  lastSeenAt: string | null;
+  firstSeenAt: string;
+}
+
 export interface EaLicense {
   id: string;
   code: string;
@@ -783,8 +804,10 @@ export interface EaLicense {
   issuedAt: string;
   activatedAt: string | null;
   expiresAt: string | null;
-  /** Set once the licence has been bound to one of the customer's accounts. */
+  /** Legacy copier binding — null for self-installed EAs (all current products). */
   linkedAccount: { id: string; label: string; login: string; platform: Platform } | null;
+  /** Present once the EA has checked in from the customer's own terminal. */
+  eaActivation: EaLicenseActivation | null;
 }
 
 /** Headline numbers for one active Expert Advisor. All money as decimal strings. */
@@ -1174,7 +1197,7 @@ export const adminQuotesApi = {
 // ---------------------------------------------------------------------------
 // Admin: licences
 // ---------------------------------------------------------------------------
-export interface AdminLicense extends Omit<EaLicense, 'linkedAccount'> {
+export interface AdminLicense extends Omit<EaLicense, 'linkedAccount' | 'eaActivation'> {
   user: { id: string; email: string; fullName: string | null };
   linkedAccount: { id: string; label: string; login: string; platform: Platform } | null;
 }

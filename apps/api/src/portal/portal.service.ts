@@ -20,6 +20,28 @@ import { Actor } from '../common/scope';
 import { isValidLicenseCode, normalizeLicenseCode } from '../common/license-code';
 import { LinkAccountDto } from './dto/link-account.dto';
 
+/**
+ * What the EA itself reports about the account it runs on. For self-installed
+ * Expert Advisors this — not a copier `Account` — is the source of truth: the
+ * customer never types their login or password, the EA reads them from the
+ * terminal and binds on first `POST /ea/verify`.
+ */
+const EA_ACTIVATION_VIEW = {
+  id: true,
+  accountLogin: true,
+  accountType: true,
+  broker: true,
+  server: true,
+  platform: true,
+  status: true,
+  eaVersion: true,
+  balance: true,
+  equity: true,
+  openPositions: true,
+  lastSeenAt: true,
+  firstSeenAt: true,
+} satisfies Prisma.EaActivationSelect;
+
 const LICENSE_VIEW = {
   id: true,
   code: true,
@@ -29,9 +51,12 @@ const LICENSE_VIEW = {
   issuedAt: true,
   activatedAt: true,
   expiresAt: true,
+  // Legacy copier binding — null for self-installed EAs (all current products).
   linkedAccount: {
     select: { id: true, label: true, login: true, platform: true },
   },
+  // How the EA actually activates and what it is running on now.
+  eaActivation: { select: EA_ACTIVATION_VIEW },
 } satisfies Prisma.BotLicenseSelect;
 
 const ACCOUNT_VIEW = {
