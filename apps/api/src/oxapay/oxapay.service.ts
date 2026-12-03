@@ -112,8 +112,27 @@ export class OxapayService {
       throw new ServiceUnavailableException('Payment gateway returned an unreadable response.');
     }
 
-    if (!res.ok || json.error) {
-      const msg = json.message || (typeof json.error === 'string' ? json.error : `HTTP ${res.status}`);
+    // Oxapay's success envelope carries `error: {}` (an EMPTY object, which is
+    // truthy) and `status: 200`. Only a non-empty error — or a non-OK HTTP /
+    // business status — is a real failure.
+    const err = json.error;
+    const hasError =
+      (typeof err === 'string' && err.trim() !== '') ||
+      (err != null && typeof err === 'object' && Object.keys(err as object).length > 0);
+    const statusOk =
+      json.status == null ||
+      json.status === 200 ||
+      json.status === '200' ||
+      String(json.status).toLowerCase() === 'success';
+
+    if (!res.ok || hasError || !statusOk) {
+      const msg =
+        (typeof err === 'string' && err) ||
+        (err && typeof err === 'object' && Object.keys(err as object).length
+          ? JSON.stringify(err)
+          : '') ||
+        json.message ||
+        `HTTP ${res.status}`;
       this.logger.warn(`Oxapay ${method} ${path} rejected: ${msg}`);
       throw new BadRequestException(`Payment gateway error: ${msg}`);
     }
