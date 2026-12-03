@@ -101,7 +101,7 @@ function HeroArt() {
         width={1080}
         height={1216}
         {...{ fetchpriority: 'high' }}
-        className="-mx-5 h-auto w-[calc(100%+2.5rem)] max-w-none sm:-mr-8 sm:ml-auto sm:w-[80%] lg:absolute lg:left-[67%] lg:top-1/2 lg:h-[min(100%,46rem,44vw)] lg:w-auto lg:max-w-none lg:-translate-x-[62.7%] lg:-translate-y-1/2"
+        className="-mx-5 h-auto w-[calc(100%+2.5rem)] max-w-none sm:-mr-8 sm:ml-auto sm:w-[80%] lg:absolute lg:left-[67%] lg:top-1/2 lg:h-[min(100%,32rem,44vw)] lg:w-auto lg:max-w-none lg:-translate-x-[62.7%] lg:-translate-y-1/2"
       />
     </picture>
   );
