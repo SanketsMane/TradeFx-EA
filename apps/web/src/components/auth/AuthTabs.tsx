@@ -28,8 +28,8 @@ export default function AuthTabs({
         >
           <span
             className={cn(
-              'text-[15px] transition-colors',
-              mode === t.id ? 'font-semibold text-[#131316]' : 'text-[#8a8a8e] hover:text-[#131316]',
+              'text-[0.9375rem] transition-colors',
+              mode === t.id ? 'font-semibold text-fg' : 'text-faint hover:text-fg',
             )}
           >
             {t.label}
@@ -37,7 +37,7 @@ export default function AuthTabs({
           <div
             className={cn(
               'mt-2 h-[2px] w-full rounded-full transition-colors',
-              mode === t.id ? 'bg-[#131316]' : 'bg-transparent',
+              mode === t.id ? 'bg-fg' : 'bg-transparent',
             )}
           />
         </button>

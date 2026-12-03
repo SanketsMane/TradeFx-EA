@@ -1,16 +1,17 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, ChevronRight } from 'lucide-react';
+import { Check, ChevronRight } from 'lucide-react';
 import SiteHeader from '@/components/marketing/SiteHeader';
 import SiteFooter from '@/components/marketing/SiteFooter';
 import { products } from '@/lib/catalog';
+import { Band, Questions, Split } from '@/components/investor/primitives';
 import { useSeo } from '@/lib/useSeo';
 import { breadcrumbSchema, faqSchema, itemListSchema } from '@/lib/seo';
 import { cn } from '@/lib/utils';
 
 const RISK_TONE: Record<string, string> = {
-  Lower: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-  Moderate: 'bg-amber-50 text-amber-700 ring-amber-200',
-  Higher: 'bg-red-50 text-red-700 ring-red-200',
+  Lower: 'bg-good/10 text-good ring-good/40',
+  Moderate: 'bg-warn/10 text-warn ring-warn/40',
+  Higher: 'bg-bad/10 text-bad ring-bad/40',
 };
 
 const ROWS: { label: string; get: (p: (typeof products)[number]) => string }[] = [
@@ -39,7 +40,7 @@ const FAQS = [
   },
   {
     q: 'Do any of them need a special broker account?',
-    a: 'Heddge does — it needs an MT5 account with hedging enabled, because a netting account cannot hold both sides at once. Scalper works best on a raw-spread or ECN account, since wide spreads erode a scalping edge. Infinity and Investor run on a standard MT4 or MT5 account.',
+    a: 'Two of them do. Heddge needs an MT5 account with hedging enabled, because a netting account cannot hold both sides at once. Scalper works best on a raw-spread or ECN account, since wide spreads erode a scalping edge. Investor needs MT5 with hedging enabled too, and Infinity runs on a standard MT4 or MT5 account.',
   },
   {
     q: 'How much do the Expert Advisors cost?',
@@ -65,39 +66,39 @@ export default function CompareProductsPage() {
   });
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="site min-h-screen">
       <SiteHeader />
 
-      <nav aria-label="Breadcrumb" className="border-b border-gray-100 bg-gray-50">
-        <ol className="mx-auto flex max-w-6xl items-center gap-1.5 px-4 py-3 text-sm">
+      <nav aria-label="Breadcrumb" className="border-b border-line bg-sunk">
+        <ol className="wrap flex items-center gap-1.5 py-3 text-sm">
           <li>
-            <Link to="/" className="text-gray-500 hover:text-gray-900">
+            <Link to="/" className="text-faint hover:text-fg">
               Home
             </Link>
           </li>
-          <ChevronRight className="h-3.5 w-3.5 text-gray-300" />
+          <ChevronRight className="h-3.5 w-3.5 text-faint" />
           <li>
-            <Link to="/products" className="text-gray-500 hover:text-gray-900">
+            <Link to="/products" className="text-faint hover:text-fg">
               Expert Advisors
             </Link>
           </li>
-          <ChevronRight className="h-3.5 w-3.5 text-gray-300" />
-          <li aria-current="page" className="font-medium text-gray-900">
+          <ChevronRight className="h-3.5 w-3.5 text-faint" />
+          <li aria-current="page" className="font-medium text-fg">
             Compare
           </li>
         </ol>
       </nav>
 
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:py-16">
-        <h1 className="max-w-3xl text-3xl font-bold tracking-tight text-gray-900 sm:text-5xl">
+      <section className="wrap py-12 sm:py-16">
+        <h1 className="max-w-3xl display text-[2.5rem] sm:text-[3.75rem]">
           Which Expert Advisor is right for you?
         </h1>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-gray-600 sm:text-lg">
-          All four run on the same managed infrastructure and all four are licensed per trading
-          account. What differs is how often they trade, how much movement you have to sit through,
+        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-soft">
+          All four are licensed per trading account. Investor runs in your own MetaTrader 5, and the
+          other three run on our infrastructure. What differs is how often they trade, how much movement you have to sit through,
           and what kind of broker account they need.
         </p>
-        <p className="mt-4 max-w-2xl rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900">
+        <p className="mt-4 max-w-2xl rounded-2xl border border-warn/40 bg-warn/10 px-4 py-3 text-sm leading-relaxed text-fg">
           Every Expert Advisor here opens each position with a stop loss and a take profit, so no
           trade is left to run unbounded. That is not the same as safety: the risk labels below are
           relative to each other rather than a promise, all of these trade on margin, and a gap or
@@ -107,15 +108,15 @@ export default function CompareProductsPage() {
       </section>
 
       {/* ---------------- Comparison table ---------------- */}
-      <section className="mx-auto max-w-6xl px-4 pb-14">
-        <div className="overflow-x-auto rounded-2xl border border-gray-200">
-          <table className="w-full min-w-[820px] text-sm">
+      <section className="wrap pb-14">
+        <div className="overflow-x-auto rounded-2xl border border-line">
+          <table className="w-full min-w-[51.25rem] text-sm">
             <caption className="sr-only">
               Comparison of TradeFx Scalper, Infinity, Investor and Heddge Expert Advisors
             </caption>
             <thead>
-              <tr className="border-b border-gray-200 bg-gray-50">
-                <th scope="col" className="w-40 px-4 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+              <tr className="border-b border-line bg-sunk">
+                <th scope="col" className="w-40 px-4 py-4 text-left text-[0.8125rem] font-semibold text-faint">
                   &nbsp;
                 </th>
                 {products.map((p) => (
@@ -130,25 +131,25 @@ export default function CompareProductsPage() {
                     />
                     <Link
                       to={`/products/${p.slug}`}
-                      className="block text-base font-bold text-gray-900 hover:text-brand-700"
+                      className="block text-base font-semibold text-fg hover:text-fg"
                     >
                       {p.name}
                     </Link>
-                    <span className="mt-1 block text-xs font-normal text-gray-500">{p.tagline}</span>
+                    <span className="mt-1 block text-[0.8125rem] font-normal text-faint">{p.tagline}</span>
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-line">
               <tr>
-                <th scope="row" className="bg-gray-50/60 px-4 py-3 text-left font-medium text-gray-600">
+                <th scope="row" className="bg-sunk px-4 py-3 text-left font-medium text-soft">
                   Relative risk
                 </th>
                 {products.map((p) => (
                   <td key={p.slug} className="px-4 py-3">
                     <span
                       className={cn(
-                        'rounded-full px-2.5 py-1 text-xs font-semibold ring-1',
+                        'rounded-full px-2.5 py-1 text-[0.8125rem] font-semibold ring-1',
                         RISK_TONE[p.compare.risk],
                       )}
                     >
@@ -159,26 +160,26 @@ export default function CompareProductsPage() {
               </tr>
               {ROWS.map((row) => (
                 <tr key={row.label}>
-                  <th scope="row" className="bg-gray-50/60 px-4 py-3 text-left font-medium text-gray-600">
+                  <th scope="row" className="bg-sunk px-4 py-3 text-left font-medium text-soft">
                     {row.label}
                   </th>
                   {products.map((p) => (
-                    <td key={p.slug} className="px-4 py-3 align-top text-gray-800">
+                    <td key={p.slug} className="px-4 py-3 align-top text-fg">
                       {row.get(p)}
                     </td>
                   ))}
                 </tr>
               ))}
               <tr>
-                <th scope="row" className="bg-gray-50/60 px-4 py-3 text-left font-medium text-gray-600">
+                <th scope="row" className="bg-sunk px-4 py-3 text-left font-medium text-soft">
                   Built in
                 </th>
                 {products.map((p) => (
                   <td key={p.slug} className="px-4 py-3 align-top">
                     <ul className="space-y-1">
                       {p.highlights.map((h) => (
-                        <li key={h} className="flex gap-1.5 text-xs text-gray-700">
-                          <Check className="mt-0.5 h-3 w-3 shrink-0 text-brand-600" strokeWidth={3} />
+                        <li key={h} className="flex gap-1.5 text-[0.8125rem] text-soft">
+                          <Check className="mt-0.5 h-3 w-3 shrink-0 text-action-text" strokeWidth={3} />
                           {h}
                         </li>
                       ))}
@@ -187,14 +188,14 @@ export default function CompareProductsPage() {
                 ))}
               </tr>
               <tr>
-                <th scope="row" className="bg-gray-50/60 px-4 py-3" />
+                <th scope="row" className="bg-sunk px-4 py-3" />
                 {products.map((p) => (
                   <td key={p.slug} className="px-4 py-4">
                     <Link
                       to={`/quote?product=${p.slug}`}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700"
+                      className="btn btn-brand btn-sm"
                     >
-                      Get a quote <ArrowRight className="h-3.5 w-3.5" />
+                      Get a quote
                     </Link>
                   </td>
                 ))}
@@ -205,62 +206,52 @@ export default function CompareProductsPage() {
       </section>
 
       {/* ---------------- Written guidance ---------------- */}
-      <section className="border-y border-gray-100 bg-gray-50">
-        <div className="mx-auto max-w-4xl px-4 py-14">
-          <h2 className="text-2xl font-bold tracking-tight text-gray-900">Choosing between them</h2>
-          <div className="mt-6 space-y-5 text-base leading-relaxed text-gray-700">
+      <Band sunk>
+        <Split title="Choosing between them">
+          <div className="space-y-5 text-lg leading-relaxed text-soft">
             <p>
-              <strong className="text-gray-900">Start with Infinity</strong> if this is your first
+              <strong className="text-fg">Start with Infinity</strong> if this is your first
               Expert Advisor. It works four currency pairs rather than one instrument, and risk is
               set as a share of your balance rather than a lot size — so it can begin deliberately
               low while you watch how an Expert Advisor behaves on your own account.
             </p>
             <p>
-              <strong className="text-gray-900">Choose Scalper</strong> if you want the account
+              <strong className="text-fg">Choose Scalper</strong> if you want the account
               working intraday and you are comfortable with a busy trade log. It trades gold and
               nothing else, and it needs a raw-spread or ECN account — on a wide-spread account the
               edge disappears into the spread.
             </p>
             <p>
-              <strong className="text-gray-900">Choose Investor</strong> if the money is capital you
-              intend to leave alone. It trades the same instrument as Scalper — gold — but holds
-              positions for weeks instead of minutes and lets them compound. If you will be checking
-              the account daily and want to see activity, this is the wrong one.
+              <strong className="text-fg">Choose Investor</strong> if you want gold traded
+              with SMC, ICT and CRT. It runs 13 strategies in your own MetaTrader 5 with AI position
+              sizing, and everything it does shows on your chart. The terminal has to stay open, so
+              plan for a VPS or a computer that stays on.
             </p>
             <p>
-              <strong className="text-gray-900">Choose Heddge</strong> if protecting capital through
+              <strong className="text-fg">Choose Heddge</strong> if protecting capital through
               volatile conditions matters more to you than catching a single big directional move.
               It holds both sides of a market and closes the pair on a combined target. It needs an
               MT5 account with hedging enabled — check this before you buy, because netting
               accounts cannot run it.
             </p>
           </div>
-        </div>
-      </section>
+        </Split>
+      </Band>
 
       {/* ---------------- FAQ ---------------- */}
-      <section className="mx-auto max-w-3xl px-4 py-14">
-        <h2 className="text-2xl font-bold tracking-tight text-gray-900">Common questions</h2>
-        <dl className="mt-6 space-y-4">
-          {FAQS.map((f) => (
-            <div key={f.q} className="rounded-2xl border border-gray-200 bg-white p-5">
-              <dt className="font-semibold text-gray-900">{f.q}</dt>
-              <dd className="mt-2 text-sm leading-relaxed text-gray-600">{f.a}</dd>
-            </div>
-          ))}
-        </dl>
+      <section className="wrap py-20 sm:py-28">
+        <Questions title="Common questions" items={FAQS} />
 
-        <div className="mt-10 rounded-2xl border border-brand-100 bg-brand-50 p-6 text-center">
-          <h2 className="text-xl font-bold text-brand-900">Still not sure?</h2>
-          <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-brand-900/80">
-            Tell us your account size, your broker and how much drawdown you are willing to sit
-            through. We will tell you which one to start with.
-          </p>
-          <Link
-            to="/quote"
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-700"
-          >
-            Ask an advisor <ArrowRight className="h-4 w-4" />
+        <div className="mt-16 flex flex-wrap items-center justify-between gap-6 rounded-3xl bg-sunk p-8 sm:p-10">
+          <div className="max-w-xl">
+            <h2 className="display text-2xl">Still not sure?</h2>
+            <p className="mt-2 leading-relaxed text-soft">
+              Tell us your account size, your broker and how much drawdown you are willing to sit
+              through. We will tell you which one to start with.
+            </p>
+          </div>
+          <Link to="/quote" className="btn btn-brand">
+            Ask an advisor
           </Link>
         </div>
       </section>

@@ -1,8 +1,9 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { AlertTriangle, ArrowRight, BookOpen, ChevronRight, Clock } from 'lucide-react';
+import { AlertTriangle, ChevronRight, Clock } from 'lucide-react';
 import SiteHeader from '@/components/marketing/SiteHeader';
 import SiteFooter from '@/components/marketing/SiteFooter';
 import { guideBySlug, guides } from '@/lib/guides';
+import { Band, Split } from '@/components/investor/primitives';
 import { useSeo } from '@/lib/useSeo';
 import { breadcrumbSchema, faqSchema } from '@/lib/seo';
 
@@ -32,41 +33,41 @@ export default function GuidePage() {
   const others = guides.filter((g) => g.slug !== guide.slug);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="site min-h-screen">
       <SiteHeader />
 
-      <nav aria-label="Breadcrumb" className="border-b border-gray-100 bg-gray-50">
-        <ol className="mx-auto flex max-w-3xl items-center gap-1.5 px-4 py-3 text-sm">
+      <nav aria-label="Breadcrumb" className="border-b border-line bg-sunk">
+        <ol className="wrap max-w-3xl flex items-center gap-1.5 py-3 text-sm">
           <li>
-            <Link to="/" className="text-gray-500 hover:text-gray-900">
+            <Link to="/" className="text-faint hover:text-fg">
               Home
             </Link>
           </li>
-          <ChevronRight className="h-3.5 w-3.5 text-gray-300" />
+          <ChevronRight className="h-3.5 w-3.5 text-faint" />
           <li>
-            <Link to="/guides" className="text-gray-500 hover:text-gray-900">
+            <Link to="/guides" className="text-faint hover:text-fg">
               Guides
             </Link>
           </li>
-          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-gray-300" />
-          <li aria-current="page" className="truncate font-medium text-gray-900">
+          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-faint" />
+          <li aria-current="page" className="truncate font-medium text-fg">
             {guide.title}
           </li>
         </ol>
       </nav>
 
-      <article className="mx-auto max-w-3xl px-4 py-12 sm:py-16">
-        <h1 className="text-3xl font-bold leading-tight tracking-tight text-gray-900 sm:text-4xl">
+      <article className="wrap max-w-3xl py-12 sm:py-16">
+        <h1 className="display text-[2.5rem] text-fg sm:text-[3.25rem]">
           {guide.title}
         </h1>
-        <p className="mt-4 inline-flex items-center gap-1.5 text-sm text-gray-500">
+        <p className="mt-4 inline-flex items-center gap-1.5 text-sm text-faint">
           <Clock className="h-4 w-4" />
           {`${guide.readingMinutes} minute read`}
         </p>
 
         <div className="mt-6 space-y-4">
           {guide.intro.map((para) => (
-            <p key={para.slice(0, 40)} className="text-lg leading-relaxed text-gray-700">
+            <p key={para.slice(0, 40)} className="text-lg leading-relaxed text-soft">
               {para}
             </p>
           ))}
@@ -74,13 +75,13 @@ export default function GuidePage() {
 
         {guide.sections.map((sec) => (
           <section key={sec.heading} className="mt-11">
-            <h2 className="text-2xl font-bold tracking-tight text-gray-900">{sec.heading}</h2>
+            <h2 className="display text-[1.75rem] sm:text-[2rem]">{sec.heading}</h2>
 
             {sec.bullets && (
               <ul className="mt-4 space-y-2.5">
                 {sec.bullets.map((b) => (
-                  <li key={b} className="flex gap-3 text-base leading-relaxed text-gray-700">
-                    <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-600" />
+                  <li key={b} className="flex gap-3 text-base leading-relaxed text-soft">
+                    <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-action" />
                     {b}
                   </li>
                 ))}
@@ -88,22 +89,22 @@ export default function GuidePage() {
             )}
 
             {sec.table && (
-              <div className="mt-5 overflow-x-auto rounded-xl border border-gray-200">
-                <table className="w-full min-w-[560px] text-sm">
-                  <thead className="border-b border-gray-200 bg-gray-50 text-left">
+              <div className="mt-5 overflow-x-auto rounded-2xl border border-line">
+                <table className="w-full min-w-[35rem] text-sm">
+                  <thead className="border-b border-line bg-sunk text-left">
                     <tr>
                       {sec.table.head.map((h) => (
                         <th
                           key={h}
                           scope="col"
-                          className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500"
+                          className="px-4 py-3 text-[0.8125rem] font-semibold text-faint"
                         >
                           {h}
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-line">
                     {sec.table.rows.map((row) => (
                       <tr key={row[0]}>
                         {row.map((cell, i) => (
@@ -111,8 +112,8 @@ export default function GuidePage() {
                             key={cell}
                             className={
                               i === 0
-                                ? 'px-4 py-3 font-medium text-gray-900'
-                                : 'px-4 py-3 text-gray-600'
+                                ? 'px-4 py-3 font-medium text-fg'
+                                : 'px-4 py-3 text-soft'
                             }
                           >
                             {cell}
@@ -128,7 +129,7 @@ export default function GuidePage() {
             {sec.body && (
               <div className="mt-4 space-y-4">
                 {sec.body.map((para) => (
-                  <p key={para.slice(0, 40)} className="text-base leading-relaxed text-gray-700">
+                  <p key={para.slice(0, 40)} className="text-base leading-relaxed text-soft">
                     {para}
                   </p>
                 ))}
@@ -138,59 +139,54 @@ export default function GuidePage() {
         ))}
 
         {/* The limitation is stated deliberately — see lib/guides.ts. */}
-        <div className="mt-11 flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-5">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+        <div className="mt-11 flex gap-3 rounded-2xl border border-warn/40 bg-warn/10 p-5">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warn" />
           <div>
-            <h2 className="font-semibold text-amber-900">{guide.caveat.title}</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-amber-900/90">{guide.caveat.body}</p>
+            <h2 className="font-semibold text-fg">{guide.caveat.title}</h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-fg">{guide.caveat.body}</p>
           </div>
         </div>
 
         <section className="mt-12">
-          <h2 className="text-2xl font-bold tracking-tight text-gray-900">Questions</h2>
-          <dl className="mt-5 space-y-4">
+          <h2 className="display text-[1.75rem] sm:text-[2rem]">Questions</h2>
+          <dl className="mt-5 divide-y divide-line border-y border-line">
             {guide.faqs.map((f) => (
-              <div key={f.q} className="rounded-2xl border border-gray-200 bg-white p-5">
-                <dt className="font-semibold text-gray-900">{f.q}</dt>
-                <dd className="mt-2 text-sm leading-relaxed text-gray-600">{f.a}</dd>
+              <div key={f.q} className="py-5">
+                <dt className="font-semibold text-fg">{f.q}</dt>
+                <dd className="mt-2 text-base leading-relaxed text-soft">{f.a}</dd>
               </div>
             ))}
           </dl>
         </section>
 
-        <nav className="mt-10 flex flex-wrap gap-3 border-t border-gray-100 pt-6">
+        <nav className="mt-10 flex flex-wrap gap-3 border-t border-line pt-6">
           {guide.related.map((r) => (
             <Link
               key={r.path}
               to={r.path}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
+              className="btn btn-line btn-sm"
             >
               <span>{r.label}</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+             
             </Link>
           ))}
         </nav>
       </article>
 
-      <section className="border-t border-gray-100 bg-gray-50">
-        <div className="mx-auto max-w-3xl px-4 py-12">
-          <h2 className="flex items-center gap-2 text-xl font-bold tracking-tight text-gray-900">
-            <BookOpen className="h-5 w-5 text-brand-600" /> More guides
-          </h2>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+      <Band sunk>
+        <Split title="More guides">
+          <ul className="divide-y divide-line border-y border-line">
             {others.map((g) => (
-              <Link
-                key={g.slug}
-                to={`/guides/${g.slug}`}
-                className="rounded-2xl border border-gray-200 bg-white p-5 transition-all hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md"
-              >
-                <h3 className="text-sm font-semibold text-gray-900">{g.title}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-gray-600">{g.blurb}</p>
-              </Link>
+              <li key={g.slug}>
+                <Link to={`/guides/${g.slug}`} className="focus-ring group block py-5">
+                  <span className="text-lg font-semibold group-hover:text-action-text">{g.title}</span>
+                  <span className="mt-1 block leading-relaxed text-soft">{g.blurb}</span>
+                </Link>
+              </li>
             ))}
-          </div>
-        </div>
-      </section>
+          </ul>
+        </Split>
+      </Band>
 
       <SiteFooter />
     </div>

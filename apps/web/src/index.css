@@ -23,6 +23,17 @@
   size-adjust: 107.12%;
 }
 
+/* Same idea for the headline face, measured against Archivo at width 112,
+   weight 600. */
+@font-face {
+  font-family: 'Archivo Fallback';
+  src: local('Arial Bold'), local('Arial');
+  ascent-override: 80.6%;
+  descent-override: 19.2%;
+  line-gap-override: 0%;
+  size-adjust: 109.1%;
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -77,9 +88,152 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
   }
+  p,
+  li,
+  dd,
+  figcaption {
+    text-wrap: pretty;
+  }
+
+  /* Public site, light. */
+  :root {
+    --page: 255 255 255;
+    --sunk: 246 246 245;
+    --panel: 255 255 255;
+    --raise: 238 238 236;
+    --line: 226 225 222;
+    --fg: 20 19 18;
+    --soft: 82 78 74;
+    --faint: 108 103 98;
+    --action: 204 71 26;
+    --action-text: 180 62 22;
+    --price: 178 125 28;
+    --price-down: 140 134 128;
+    --good: 21 115 62;
+    --bad: 190 38 38;
+    --warn: 146 84 8;
+  }
+
+  /*
+   * Public site, dark. Scoped to pages that contain `.site`, so the theme a
+   * visitor picked here never reaches the dashboard, which is light only.
+   */
+  :root[data-theme='dark']:has(.site) {
+    --page: 13 13 13;
+    --sunk: 19 19 18;
+    --panel: 24 24 23;
+    --raise: 37 36 35;
+    --line: 45 44 42;
+    --fg: 243 241 238;
+    --soft: 180 175 169;
+    --faint: 144 139 133;
+    --action: 204 71 26;
+    --action-text: 255 138 92;
+    --price: 226 174 85;
+    --price-down: 122 117 112;
+    --good: 84 196 138;
+    --bad: 240 106 106;
+    --warn: 236 184 96;
+    color-scheme: dark;
+  }
+  :root:has(.site) body {
+    background: rgb(var(--page));
+  }
+  /* Large monitors get a larger page, not a small one with wide margins. */
+  @media (min-width: 1800px) {
+    :root:has(.site) {
+      font-size: 112.5%;
+    }
+  }
+  @media (min-width: 2300px) {
+    :root:has(.site) {
+      font-size: 125%;
+    }
+  }
+  .site {
+    background: rgb(var(--page));
+    color: rgb(var(--fg));
+  }
 }
 
 @layer components {
+  /* Headlines. Size and colour stay with the caller. */
+  .display {
+    font-family: Archivo, 'Archivo Fallback', Arial, sans-serif;
+    font-stretch: 112%;
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+  /* Large figures: same face, digits that do not jump when they change. */
+  .figure {
+    font-family: Archivo, 'Archivo Fallback', Arial, sans-serif;
+    font-stretch: 112%;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wrap {
+    @apply mx-auto w-full max-w-[80rem] px-5 sm:px-8;
+  }
+
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] px-5 text-center text-base font-semibold transition-colors duration-150;
+  }
+  .btn-sm {
+    @apply min-h-11 px-4 text-sm;
+  }
+  .btn:focus-visible,
+  .focus-ring:focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-action-text;
+  }
+  .btn-brand {
+    @apply bg-action text-white hover:bg-[#b23c14];
+  }
+  .btn-line {
+    @apply border border-fg/25 text-fg hover:border-fg/60;
+  }
+  .link {
+    @apply font-medium text-action-text underline decoration-1 underline-offset-4 hover:decoration-2;
+  }
+  .field {
+    @apply min-h-12 w-full rounded-[10px] border border-fg/25 bg-page px-3.5 text-base text-fg placeholder:text-faint focus:border-action-text focus:outline focus:outline-1 focus:outline-action-text;
+  }
+
+  /* The trade replay draws itself from left to right, once, when asked. */
+  .replay-draw {
+    animation: replay-draw 3.6s linear both;
+  }
+  .replay-mark {
+    animation: replay-mark 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--at, 0s);
+  }
+  @keyframes replay-draw {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes replay-mark {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .replay-draw,
+    .replay-mark {
+      animation: none;
+    }
+  }
+
   /*
    * Entrance animation for the marketing hero.
    *

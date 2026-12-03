@@ -8,9 +8,9 @@
 export const SITE = {
   name: 'TradeFx',
   origin: 'https://tradefx.in',
-  tagline: 'Forex Expert Advisors',
+  tagline: 'AI-powered gold Expert Advisor',
   description:
-    'TradeFx builds Expert Advisors for MetaTrader — scalping, multi-pair, long-term and hedged. Link your own broker account and let the bot trade.',
+    'TradeFx builds Expert Advisors for MetaTrader. TradeFx Investor is an AI-powered gold trading bot built on SMC, ICT and CRT.',
   logo: 'https://tradefx.in/logo.png',
   telegram: 'https://t.me/TradeFx7170',
 } as const;

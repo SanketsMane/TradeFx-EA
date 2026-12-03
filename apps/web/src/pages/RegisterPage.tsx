@@ -14,8 +14,7 @@ import { TelegramIcon } from './LoginPage';
  * portal — staff accounts are still provisioned by an admin and cannot be
  * created here.
  */
-const FIELD =
-  'h-12 w-full rounded-xl bg-[#f4f4f5] px-4 text-[15px] text-[#131316] outline-none transition-shadow placeholder:text-[#9b9ba1] focus:ring-2 focus:ring-brand-500';
+const FIELD = 'field';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -63,7 +62,7 @@ export default function RegisterPage() {
 
   return (
     <AuthShell>
-      <h1 className="text-[26px] font-bold leading-tight tracking-tight text-[#131316] sm:text-[30px]">
+      <h1 className="text-[1.625rem] font-bold leading-tight tracking-tight text-fg sm:text-[1.875rem]">
         Sign Up to TradeFx
       </h1>
 
@@ -118,7 +117,7 @@ export default function RegisterPage() {
             type="button"
             onClick={() => setShowPassword(!showPassword)}
             aria-label={showPassword ? 'Hide password' : 'Show password'}
-            className="absolute inset-y-0 right-0 flex items-center px-4 text-[#6b6b70] transition-colors hover:text-[#131316]"
+            className="absolute inset-y-0 right-0 flex items-center px-4 text-soft transition-colors hover:text-fg"
           >
             {showPassword ? <EyeOff size={18} strokeWidth={1.75} /> : <Eye size={18} strokeWidth={1.75} />}
           </button>
@@ -142,26 +141,26 @@ export default function RegisterPage() {
             type="button"
             onClick={() => setShowConfirm(!showConfirm)}
             aria-label={showConfirm ? 'Hide password' : 'Show password'}
-            className="absolute inset-y-0 right-0 flex items-center px-4 text-[#6b6b70] transition-colors hover:text-[#131316]"
+            className="absolute inset-y-0 right-0 flex items-center px-4 text-soft transition-colors hover:text-fg"
           >
             {showConfirm ? <EyeOff size={18} strokeWidth={1.75} /> : <Eye size={18} strokeWidth={1.75} />}
           </button>
         </div>
 
-        <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-[13px] leading-snug text-[#6b6b70]">
+        <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-[0.8125rem] leading-snug text-soft">
           <input
             type="checkbox"
             checked={accepted}
             onChange={(e) => setAccepted(e.target.checked)}
-            className="mt-px h-4 w-4 shrink-0 accent-brand-600"
+            className="mt-px h-4 w-4 shrink-0 accent-action"
           />
           <span>
             <span>I agree to the </span>
-            <span className="text-[#131316] underline decoration-[#bcbcc0] underline-offset-2">
+            <span className="text-fg underline decoration-fg/30 underline-offset-2">
               Terms of Service
             </span>
             <span> and </span>
-            <span className="text-[#131316] underline decoration-[#bcbcc0] underline-offset-2">
+            <span className="text-fg underline decoration-fg/30 underline-offset-2">
               Privacy Policy
             </span>
           </span>
@@ -170,7 +169,7 @@ export default function RegisterPage() {
         {error && (
           <div
             role="alert"
-            className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-600"
+            className="mt-4 rounded-xl border border-bad/40 bg-bad/10 px-4 py-3 text-[0.875rem] text-bad"
           >
             {error}
           </div>
@@ -178,7 +177,7 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={loading}
-          className="mt-5 flex h-12 w-full items-center justify-center rounded-xl bg-brand-600 text-[15px] font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn btn-brand mt-5 w-full disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? (
             <>
@@ -192,9 +191,9 @@ export default function RegisterPage() {
       )}
 
       <div className="my-4 flex items-center gap-3">
-        <span className="h-px flex-1 bg-[#eaeaec]" />
-        <span className="text-[13px] text-[#8a8a8e]">or</span>
-        <span className="h-px flex-1 bg-[#eaeaec]" />
+        <span className="h-px flex-1 bg-line" />
+        <span className="text-[0.8125rem] text-faint">or</span>
+        <span className="h-px flex-1 bg-line" />
       </div>
 
       {/* Placeholder for a future Telegram auth provider — nothing wired yet. */}
@@ -202,17 +201,17 @@ export default function RegisterPage() {
         type="button"
         aria-disabled="true"
         title="Telegram sign-up is not enabled yet"
-        className="flex h-12 w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-xl bg-[#f4f4f5] text-[15px] font-semibold text-[#131316] transition-colors hover:bg-[#ebebec]"
+        className="flex h-12 w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-xl bg-raise text-[0.9375rem] font-semibold text-fg transition-colors hover:bg-line"
       >
         <TelegramIcon className="h-5 w-5" />
         Telegram
       </button>
 
-      <p className="mt-6 text-[14px] text-[#8a8a8e]">
+      <p className="mt-6 text-[0.875rem] text-faint">
         <span>Already registered? </span>
         <Link
           to="/login"
-          className="font-semibold text-[#131316] underline decoration-[#bcbcc0] underline-offset-4"
+          className="font-semibold text-fg underline decoration-fg/30 underline-offset-4"
         >
           Log In
         </Link>

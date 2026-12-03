@@ -50,6 +50,7 @@ const ROUTES = [
   '/services/crypto-p2p',
   '/services/custom-development',
   '/how-it-works',
+  '/faq',
   '/guides',
   '/guides/connect-ea-to-mt5',
   '/guides/forex-ea-without-vps',
@@ -71,6 +72,7 @@ const MIME = {
   '.css': 'text/css',
   '.json': 'application/json',
   '.webp': 'image/webp',
+  '.jpg': 'image/jpeg',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
@@ -142,6 +144,11 @@ const problems = [];
  *     Myfxbook or FXBlue record ever exists, relax this deliberately rather
  *     than by accident.
  *
+ * One exception, agreed with the owner: the TradeFx Investor backtest. Anything
+ * inside a `data-backtest` element is skipped by the performance rules below,
+ * and in exchange each of those elements has to call itself a backtest and
+ * simulated, or the build fails. Everything outside them is checked as before.
+ *
  * Deliberately narrow: a rule that cries wolf gets commented out.
  */
 const FORBIDDEN_CLAIMS = [
@@ -166,7 +173,7 @@ for (const route of ROUTES) {
   }).catch(() => problems.push(`${route}: no canonical was set`));
   await page.waitForTimeout(250);
 
-  const { html, title, words, h1, text } = await page.evaluate(() => {
+  const { html, title, words, h1, text, unlabelled } = await page.evaluate(() => {
     /*
      * Walk the text nodes rather than reading textContent.
      *
@@ -182,24 +189,36 @@ for (const route of ROUTES) {
      * to sit at the start of an element.
      */
     const root = document.getElementById('root');
-    const walker = root
-      ? document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-          acceptNode: (n) =>
-            /^(script|style|noscript)$/i.test(n.parentElement?.tagName ?? '')
-              ? NodeFilter.FILTER_REJECT
-              : NodeFilter.FILTER_ACCEPT,
-        })
-      : null;
-    const parts = [];
-    while (walker?.nextNode()) parts.push(walker.currentNode.nodeValue);
-    const text = parts.join(' ').replace(/\s+/g, ' ').trim();
+    const read = (from) => {
+      const walker = document.createTreeWalker(from, NodeFilter.SHOW_TEXT, {
+        acceptNode: (n) =>
+          /^(script|style|noscript)$/i.test(n.parentElement?.tagName ?? '')
+            ? NodeFilter.FILTER_REJECT
+            : NodeFilter.FILTER_ACCEPT,
+      });
+      const all = [];
+      const checked = [];
+      while (walker.nextNode()) {
+        const n = walker.currentNode;
+        all.push(n.nodeValue);
+        if (!n.parentElement?.closest('[data-backtest]')) checked.push(n.nodeValue);
+      }
+      const tidy = (parts) => parts.join(' ').replace(/\s+/g, ' ').trim();
+      return { text: tidy(all), checked: tidy(checked) };
+    };
+    const { text, checked } = root ? read(root) : { text: '', checked: '' };
+    const unlabelled = [...document.querySelectorAll('[data-backtest]')].filter((el) => {
+      const own = read(el).text;
+      return !/backtest/i.test(own) || !/simulated/i.test(own);
+    }).length;
     return {
       html: document.documentElement.outerHTML,
       title: document.title,
       words: text ? text.split(' ').length : 0,
       h1: document.querySelectorAll('h1').length,
       // The head carries claims too — a meta description is copy.
-      text: `${text} ${document.querySelector('meta[name="description"]')?.content ?? ''}`,
+      text: `${checked} ${document.querySelector('meta[name="description"]')?.content ?? ''}`,
+      unlabelled,
     };
   });
 
@@ -210,6 +229,9 @@ for (const route of ROUTES) {
   }
   if (h1 !== 1) problems.push(`${route}: ${h1} <h1> elements, expected exactly 1`);
 
+  if (unlabelled) {
+    problems.push(`${route}: ${unlabelled} data-backtest region(s) not labelled as a simulated backtest`);
+  }
   for (const [pattern, why] of FORBIDDEN_CLAIMS) {
     const hit = text.match(pattern);
     if (hit) problems.push(`${route}: ${why} — "${hit[0]}"`);

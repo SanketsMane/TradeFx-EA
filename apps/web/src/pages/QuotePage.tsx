@@ -1,16 +1,16 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AlertCircle, ArrowRight, CheckCircle2, Loader2, ShieldCheck } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Loader2, Check } from 'lucide-react';
 import SiteHeader from '@/components/marketing/SiteHeader';
 import SiteFooter from '@/components/marketing/SiteFooter';
 import { products, services } from '@/lib/catalog';
 import { quotesApi } from '@/lib/api';
 import { trackLead } from '@/lib/analytics';
+import { Band, Questions, Split } from '@/components/investor/primitives';
 import { useSeo } from '@/lib/useSeo';
 import { faqSchema } from '@/lib/seo';
 
-const FIELD =
-  'h-11 w-full rounded-xl border border-gray-200 bg-white px-3.5 text-sm text-gray-900 outline-none transition-shadow placeholder:text-gray-400 focus:border-brand-400 focus:ring-2 focus:ring-brand-100';
+const FIELD = 'field';
 
 const ACCOUNT_SIZES = [
   'Under $1,000',
@@ -118,18 +118,18 @@ export default function QuotePage() {
 
   if (reference) {
     return (
-      <div className="min-h-screen bg-white">
+      <div className="site min-h-screen">
         <SiteHeader />
-        <section className="mx-auto max-w-xl px-4 py-24 text-center">
-          <div className="mx-auto grid h-14 w-14 place-content-center rounded-full bg-green-50 text-green-600">
+        <section className="wrap max-w-xl py-24 text-center">
+          <div className="mx-auto grid h-14 w-14 place-content-center rounded-full bg-good/10 text-good">
             <CheckCircle2 className="h-7 w-7" />
           </div>
-          <h1 className="mt-5 text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
+          <h1 className="mt-5 display text-[1.75rem] sm:text-[2rem]">
             Request received
           </h1>
-          <p className="mt-3 text-gray-600">
+          <p className="mt-3 text-soft">
             <span>Your reference is </span>
-            <span className="font-mono font-semibold text-gray-900">{reference}</span>
+            <span className="font-mono font-semibold text-fg">{reference}</span>
             <span>
               . An advisor will review it and send you a price by email, normally within one
               business day.
@@ -138,15 +138,15 @@ export default function QuotePage() {
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link
               to="/products"
-              className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+              className="btn btn-line"
             >
               Back to Expert Advisors
             </Link>
             <Link
               to="/register"
-              className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
+              className="btn btn-brand"
             >
-              Create an account <ArrowRight className="h-4 w-4" />
+              Create an account
             </Link>
           </div>
         </section>
@@ -156,16 +156,16 @@ export default function QuotePage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="site min-h-screen">
       <SiteHeader />
 
-      <section className="mx-auto max-w-5xl px-4 py-12 sm:py-16">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.25fr]">
+      <section className="wrap py-12 sm:py-20">
+        <div className="grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-20">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
+            <h1 className="display text-[2.25rem] sm:text-[3rem]">
               Request a quotation
             </h1>
-            <p className="mt-4 text-base leading-relaxed text-gray-600">
+            <p className="mt-4 text-base leading-relaxed text-soft">
               We price per account rather than from a list, because the right figure depends on
               which Expert Advisor you want, the size of the account and how many you are running.
             </p>
@@ -177,8 +177,8 @@ export default function QuotePage() {
                 'No payment details are taken on this form.',
               ].map((t) => (
                 <li key={t} className="flex gap-3">
-                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
-                  <span className="text-sm leading-relaxed text-gray-700">{t}</span>
+                  <Check className="mt-1 h-4 w-4 shrink-0 text-faint" strokeWidth={1.75} aria-hidden="true" />
+                  <span className="text-base leading-relaxed text-soft">{t}</span>
                 </li>
               ))}
             </ul>
@@ -186,11 +186,11 @@ export default function QuotePage() {
 
           <form
             onSubmit={handleSubmit}
-            className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8"
+            className="rounded-2xl border border-line bg-panel p-6 sm:p-8"
           >
             <fieldset disabled={submitting} className="space-y-4">
               <div>
-                <label htmlFor="q-product" className="mb-1.5 block text-sm font-medium text-gray-700">
+                <label htmlFor="q-product" className="mb-1.5 block text-sm font-medium text-soft">
                   Expert Advisor
                 </label>
                 <select
@@ -212,7 +212,7 @@ export default function QuotePage() {
               </div>
 
               <div>
-                <label htmlFor="q-service" className="mb-1.5 block text-sm font-medium text-gray-700">
+                <label htmlFor="q-service" className="mb-1.5 block text-sm font-medium text-soft">
                   …or a service
                 </label>
                 <select
@@ -235,7 +235,7 @@ export default function QuotePage() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="q-name" className="mb-1.5 block text-sm font-medium text-gray-700">
+                  <label htmlFor="q-name" className="mb-1.5 block text-sm font-medium text-soft">
                     Full name
                   </label>
                   <input
@@ -248,7 +248,7 @@ export default function QuotePage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="q-email" className="mb-1.5 block text-sm font-medium text-gray-700">
+                  <label htmlFor="q-email" className="mb-1.5 block text-sm font-medium text-soft">
                     Email
                   </label>
                   <input
@@ -265,8 +265,8 @@ export default function QuotePage() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="q-phone" className="mb-1.5 block text-sm font-medium text-gray-700">
-                    Phone <span className="text-gray-400">(optional)</span>
+                  <label htmlFor="q-phone" className="mb-1.5 block text-sm font-medium text-soft">
+                    Phone <span className="text-faint">(optional)</span>
                   </label>
                   <input
                     id="q-phone"
@@ -278,8 +278,8 @@ export default function QuotePage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="q-broker" className="mb-1.5 block text-sm font-medium text-gray-700">
-                    Your broker <span className="text-gray-400">(optional)</span>
+                  <label htmlFor="q-broker" className="mb-1.5 block text-sm font-medium text-soft">
+                    Your broker <span className="text-faint">(optional)</span>
                   </label>
                   <input
                     id="q-broker"
@@ -292,8 +292,8 @@ export default function QuotePage() {
               </div>
 
               <div>
-                <label htmlFor="q-size" className="mb-1.5 block text-sm font-medium text-gray-700">
-                  Account size <span className="text-gray-400">(optional)</span>
+                <label htmlFor="q-size" className="mb-1.5 block text-sm font-medium text-soft">
+                  Account size <span className="text-faint">(optional)</span>
                 </label>
                 <select
                   id="q-size"
@@ -311,7 +311,7 @@ export default function QuotePage() {
               </div>
 
               <div>
-                <label htmlFor="q-message" className="mb-1.5 block text-sm font-medium text-gray-700">
+                <label htmlFor="q-message" className="mb-1.5 block text-sm font-medium text-soft">
                   Anything else we should know?
                 </label>
                 <textarea
@@ -321,7 +321,7 @@ export default function QuotePage() {
                   rows={4}
                   required
                   placeholder="Tell us how you trade today and what you want the Expert Advisor to do."
-                  className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 outline-none transition-shadow placeholder:text-gray-400 focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
+                  className="field py-3"
                 />
               </div>
             </fieldset>
@@ -329,7 +329,7 @@ export default function QuotePage() {
             {error && (
               <div
                 role="alert"
-                className="mt-4 flex gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                className="mt-4 flex gap-2.5 rounded-lg border border-bad/40 bg-bad/10 px-4 py-3 text-sm text-bad"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
@@ -339,7 +339,7 @@ export default function QuotePage() {
             <button
               type="submit"
               disabled={submitting}
-              className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn btn-brand mt-5 w-full disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting ? (
                 <>
@@ -350,7 +350,7 @@ export default function QuotePage() {
               )}
             </button>
 
-            <p className="mt-3 text-center text-xs text-gray-500">
+            <p className="mt-3 text-center text-[0.8125rem] text-faint">
               We use your details only to answer this enquiry.
             </p>
           </form>
@@ -359,12 +359,9 @@ export default function QuotePage() {
 
       {/* Everything below exists because "why no price?" is the objection that
           stops people submitting the form. */}
-      <section className="border-t border-gray-100 bg-gray-50">
-        <div className="mx-auto max-w-3xl px-4 py-14">
-          <h2 className="text-2xl font-bold tracking-tight text-gray-900">
-            How our pricing works
-          </h2>
-          <div className="mt-5 space-y-4 text-base leading-relaxed text-gray-700">
+      <Band sunk>
+        <Split title="How our pricing works">
+          <div className="space-y-4 text-lg leading-relaxed text-soft">
             <p>
               Expert Advisors are licensed per trading account. One licence covers one MetaTrader
               account, and the code is tied to it when you connect.
@@ -381,32 +378,23 @@ export default function QuotePage() {
               the figure does not suit you, that is the end of it.
             </p>
           </div>
+        </Split>
+        <div className="mt-20">
+          <Questions title="Before you ask" items={FAQS} />
 
-          <h2 className="mt-12 text-2xl font-bold tracking-tight text-gray-900">
-            Before you ask
-          </h2>
-          <dl className="mt-6 space-y-4">
-            {FAQS.map((f) => (
-              <div key={f.q} className="rounded-2xl border border-gray-200 bg-white p-5">
-                <dt className="font-semibold text-gray-900">{f.q}</dt>
-                <dd className="mt-2 text-sm leading-relaxed text-gray-600">{f.a}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <p className="mt-8 text-sm text-gray-600">
+          <p className="mt-8 text-sm text-soft">
             <span>Not sure which one fits? </span>
-            <Link to="/products/compare" className="font-semibold text-brand-700 hover:underline">
+            <Link to="/products/compare" className="link">
               Compare the four Expert Advisors
             </Link>
             <span> or check </span>
-            <Link to="/supported-brokers" className="font-semibold text-brand-700 hover:underline">
+            <Link to="/supported-brokers" className="link">
               whether your broker is supported
             </Link>
             <span>.</span>
           </p>
         </div>
-      </section>
+      </Band>
 
       <SiteFooter />
     </div>

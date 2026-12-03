@@ -1,102 +1,108 @@
 import { Link } from 'react-router-dom';
+import { Send } from 'lucide-react';
 import { products, services } from '@/lib/catalog';
+import { TELEGRAM_URL } from '@/lib/contact';
 import FloatingTelegram from './FloatingTelegram';
+import Logo from './Logo';
+
+const columns = [
+  {
+    title: 'Expert Advisors',
+    links: [
+      ...products.map((p) => ({ to: `/products/${p.slug}`, label: p.name })),
+      { to: '/products/compare', label: 'Compare all four' },
+    ],
+  },
+  { title: 'Services', links: services.map((s) => ({ to: `/services/${s.slug}`, label: s.name })) },
+  {
+    title: 'Help',
+    links: [
+      { to: '/how-it-works', label: 'How it works' },
+      { to: '/supported-brokers', label: 'Brokers' },
+      { to: '/guides', label: 'Guides' },
+      { to: '/faq', label: 'FAQ' },
+    ],
+  },
+  {
+    title: 'TradeFx',
+    links: [
+      { to: '/contact', label: 'Contact us' },
+      { to: '/quote', label: 'Request a quotation' },
+      { to: '/login', label: 'Member login' },
+      { to: '/register', label: 'Create an account' },
+    ],
+  },
+];
 
 /**
- * Public footer. The risk disclosure is not decoration — we market leveraged
- * FX products, so it belongs on every public page.
+ * Public footer. The risk disclosure is not decoration: we market leveraged
+ * products and publish simulated results, so it belongs on every public page.
  */
 export default function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-gray-200 bg-gray-50">
-      <div className="mx-auto max-w-6xl px-4 py-12">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <img src="/logo-dark.webp" alt="TradeFx" className="h-6 w-auto object-contain" />
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-gray-600">
-              Expert Advisors and trading infrastructure for traders who would rather their
-              strategy ran itself.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-              Expert Advisors
-            </h3>
-            <ul className="mt-3 space-y-2">
-              {products.map((p) => (
-                <li key={p.slug}>
-                  <Link
-                    to={`/products/${p.slug}`}
-                    className="text-sm text-gray-600 transition-colors hover:text-brand-700"
-                  >
-                    {p.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-              Services
-            </h3>
-            <ul className="mt-3 space-y-2">
-              {services.map((s) => (
-                <li key={s.slug}>
-                  <Link
-                    to={`/services/${s.slug}`}
-                    className="text-sm text-gray-600 transition-colors hover:text-brand-700"
-                  >
-                    {s.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-              Company
-            </h3>
-            <ul className="mt-3 space-y-2">
-              {[
-                { to: '/products/compare', label: 'Compare Expert Advisors' },
-                { to: '/supported-brokers', label: 'Supported brokers' },
-                { to: '/how-it-works', label: 'How it works' },
-                { to: '/guides', label: 'Guides' },
-                { to: '/contact', label: 'Contact' },
-                { to: '/quote', label: 'Request a quote' },
-                { to: '/login', label: 'Sign in' },
-                { to: '/register', label: 'Create an account' },
-              ].map((l) => (
-                <li key={l.to}>
-                  <Link
-                    to={l.to}
-                    className="text-sm text-gray-600 transition-colors hover:text-brand-700"
-                  >
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+    <footer className="border-t border-line bg-sunk text-fg">
+      <div className="wrap grid gap-10 py-14 lg:grid-cols-[1fr_3fr]">
+        <div>
+          <Logo />
+          <a
+            href={TELEGRAM_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="focus-ring mt-5 inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-medium text-soft transition-colors hover:text-fg"
+          >
+            <Send className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            <span>TradeFx on Telegram</span>
+          </a>
         </div>
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4">
+          {columns.map((c) => (
+            <div key={c.title}>
+              <p className="text-sm font-semibold">{c.title}</p>
+              <ul className="mt-2">
+                {c.links.map((l) => (
+                  <li key={l.to}>
+                    <Link
+                      to={l.to}
+                      className="focus-ring inline-block rounded-md py-1.5 text-sm leading-snug text-soft transition-colors hover:text-fg"
+                    >
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </div>
 
-        <div className="mt-10 border-t border-gray-200 pt-6">
-          <p className="text-xs leading-relaxed text-gray-500">
-            <span className="font-semibold text-gray-600">Risk warning.</span> Trading foreign
-            exchange and CFDs on margin carries a high level of risk and can result in the loss of
-            more than your deposit. Automated strategies do not remove that risk. Past performance
-            is not a reliable indicator of future results. Only trade with capital you can afford
-            to lose, and seek independent advice if you are unsure. TradeFx supplies trading
-            software and infrastructure; we do not provide investment advice or manage client
-            funds.
-          </p>
-          <p className="mt-4 text-xs text-gray-500">{`© ${year} TradeFx. All rights reserved.`}</p>
-        </div>
+      <div className="wrap space-y-4 border-t border-line py-8 text-[0.8125rem] leading-relaxed text-faint">
+        <p className="text-sm text-soft">{`© ${year} TradeFx. All rights reserved.`}</p>
+        <p>
+          <strong className="font-semibold text-soft">Risk warning. </strong>
+          <span>
+            Trading gold, foreign exchange and CFDs on margin carries a high level of risk and may
+            not suit every investor. Leverage works against you as well as for you, and you can lose
+            some or all of your deposit, or more than it. An automated strategy does not remove that
+            risk. Only trade with money you can afford to lose, and take independent financial
+            advice if you are unsure.
+          </span>
+        </p>
+        <p>
+          <strong className="font-semibold text-soft">Simulated results. </strong>
+          <span>
+            Backtests are simulations and have limits. No real money was traded, they are prepared
+            with hindsight, and they may not fully reflect liquidity, slippage or how you would react
+            to a losing run. Live results will differ. Nothing here says an account will, or is
+            likely to, make profits or losses similar to those shown.
+          </span>
+        </p>
+        <p>
+          TradeFx supplies trading software and infrastructure. We do not give investment advice,
+          manage money or hold client funds. MetaTrader is a trademark of MetaQuotes Ltd, which has
+          no connection with TradeFx.
+        </p>
       </div>
 
       <FloatingTelegram />

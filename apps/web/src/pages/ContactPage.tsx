@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Clock, Mail, MessageCircle, Send } from 'lucide-react';
+import { Mail, MessageCircle, Send } from 'lucide-react';
 import SiteHeader from '@/components/marketing/SiteHeader';
 import SiteFooter from '@/components/marketing/SiteFooter';
+import { Questions } from '@/components/investor/primitives';
 import { useSeo } from '@/lib/useSeo';
 import { breadcrumbSchema, faqSchema } from '@/lib/seo';
 import { TELEGRAM_URL } from '@/lib/contact';
@@ -52,7 +53,7 @@ const FAQS = [
   },
   {
     q: 'Can you tell me whether my broker will work before I buy?',
-    a: 'Yes, and we would rather you asked. Send us the broker and the account type. Most MT4 and MT5 accounts work; the exception is TradeFx Heddge, which needs hedging enabled.',
+    a: 'Yes, and we would rather you asked. Send us the broker and the account type. Most MT4 and MT5 accounts work; the exceptions are TradeFx Investor and Heddge, which need MT5 with hedging enabled.',
   },
   {
     q: 'Do you offer phone support?',
@@ -80,44 +81,35 @@ export default function ContactPage() {
   });
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="site min-h-screen">
       <SiteHeader />
 
-      <section className="border-b border-gray-100 bg-gradient-to-b from-gray-50 to-white">
-        <div className="mx-auto max-w-6xl px-4 py-16 text-center sm:py-20">
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-5xl">
+      <section className="border-b border-line">
+        <div className="wrap py-16 sm:py-24">
+          <h1 className="display text-[2.5rem] sm:text-[3.75rem]">
             Talk to us
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-gray-600 sm:text-lg">
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-soft">
             Questions about which Expert Advisor suits your account, whether your broker is
             supported, or a project you want built — all of it goes to the same people.
           </p>
-          <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm text-gray-600 ring-1 ring-gray-200">
-            <Clock className="h-4 w-4 text-brand-600" />
-            {CONTACT.hours}
-          </p>
+          <p className="mt-5 text-soft">{CONTACT.hours}</p>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-14">
+      <section className="wrap py-16 sm:py-20">
         <div className="grid gap-6 sm:grid-cols-3">
           {channels.map((c) => {
             const internal = c.href.startsWith('/');
             const inner = (
               <>
-                <div className="grid h-11 w-11 place-content-center rounded-xl bg-brand-50 text-brand-700">
-                  <c.icon className="h-5 w-5" />
-                </div>
-                <h2 className="mt-4 font-semibold text-gray-900">{c.title}</h2>
-                <p className="mt-1.5 flex-1 text-sm leading-relaxed text-gray-600">{c.body}</p>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700">
-                  <span>{c.action}</span>
-                  <ArrowRight className="h-4 w-4" />
-                </span>
+                <h2 className="display text-2xl">{c.title}</h2>
+                <p className="mt-1.5 flex-1 text-base leading-relaxed text-soft">{c.body}</p>
+                <span className="mt-6 font-medium text-action-text underline decoration-1 underline-offset-4">{c.action}</span>
               </>
             );
             const className =
-              'flex flex-col rounded-2xl border border-gray-200 bg-white p-6 transition-all hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md';
+              'focus-ring flex flex-col rounded-2xl border border-line bg-panel p-7 transition-colors hover:border-fg/40';
             return internal ? (
               <Link key={c.title} to={c.href} className={className}>
                 {inner}
@@ -136,12 +128,12 @@ export default function ContactPage() {
           })}
         </div>
 
-        <div className="mt-12 grid gap-8 lg:grid-cols-2">
+        <div className="mt-20 grid gap-12 lg:grid-cols-2 lg:gap-20">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-gray-900">
+            <h2 className="display text-[1.75rem] sm:text-[2rem]">
               What to include
             </h2>
-            <p className="mt-3 text-base leading-relaxed text-gray-700">
+            <p className="mt-3 text-base leading-relaxed text-soft">
               The more of this you send first time, the fewer rounds it takes to get you a real
               answer.
             </p>
@@ -152,8 +144,8 @@ export default function ContactPage() {
                 'Roughly what size account it would run on',
                 'Your licence code, if you are an existing customer',
               ].map((x) => (
-                <li key={x} className="flex gap-2.5 text-sm leading-relaxed text-gray-700">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-600" />
+                <li key={x} className="flex gap-2.5 text-base leading-relaxed text-soft">
+                  <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-action" />
                   {x}
                 </li>
               ))}
@@ -161,10 +153,10 @@ export default function ContactPage() {
           </div>
 
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-gray-900">
+            <h2 className="display text-[1.75rem] sm:text-[2rem]">
               What we cannot help with
             </h2>
-            <p className="mt-3 text-base leading-relaxed text-gray-700">
+            <p className="mt-3 text-base leading-relaxed text-soft">
               Saying this up front saves everyone a round of email.
             </p>
             <ul className="mt-4 space-y-2.5">
@@ -174,8 +166,8 @@ export default function ContactPage() {
                 'Predictions of what an Expert Advisor will return',
                 'Legal or tax questions about trading in your jurisdiction',
               ].map((x) => (
-                <li key={x} className="flex gap-2.5 text-sm leading-relaxed text-gray-700">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gray-300" />
+                <li key={x} className="flex gap-2.5 text-base leading-relaxed text-soft">
+                  <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-faint" />
                   {x}
                 </li>
               ))}
@@ -183,31 +175,20 @@ export default function ContactPage() {
           </div>
         </div>
 
-        <div className="mt-12">
-          <h2 className="text-2xl font-bold tracking-tight text-gray-900">Common questions</h2>
-          <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-            {FAQS.map((f) => (
-              <div key={f.q} className="rounded-2xl border border-gray-200 bg-white p-5">
-                <dt className="font-semibold text-gray-900">{f.q}</dt>
-                <dd className="mt-2 text-sm leading-relaxed text-gray-600">{f.a}</dd>
-              </div>
-            ))}
-          </dl>
+        <div className="mt-20">
+          <Questions title="Common questions" items={FAQS} />
         </div>
 
-        <div className="mt-12 rounded-2xl border border-brand-100 bg-brand-50 p-8 text-center">
-          <h2 className="text-xl font-bold text-brand-900">
-            After a price rather than a conversation?
-          </h2>
-          <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-brand-900/80">
-            The quote form asks the handful of questions we would otherwise ask you by email, so
-            the first reply you get already has a figure in it.
-          </p>
-          <Link
-            to="/quote"
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
-          >
-            Request a quotation <ArrowRight className="h-4 w-4" />
+        <div className="mt-20 flex flex-wrap items-center justify-between gap-6 rounded-3xl bg-sunk p-8 sm:p-10">
+          <div className="max-w-xl">
+            <h2 className="display text-2xl">After a price rather than a conversation?</h2>
+            <p className="mt-2 leading-relaxed text-soft">
+              The quote form asks the handful of questions we would otherwise ask you by email, so the
+              first reply you get already has a figure in it.
+            </p>
+          </div>
+          <Link to="/quote" className="btn btn-brand">
+            Request a quotation
           </Link>
         </div>
       </section>

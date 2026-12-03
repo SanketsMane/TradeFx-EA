@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
 import FloatingTelegram from '@/components/marketing/FloatingTelegram';
+import ThemeToggle from '@/components/marketing/ThemeToggle';
 import { Globe } from 'lucide-react';
 
 /**
@@ -30,7 +31,7 @@ const PANEL_BACKGROUND = [
 
 export default function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen w-full bg-white">
+    <div className="site flex min-h-screen w-full">
       {/* ---------- Left: promotional panel ---------- */}
       <div className="hidden p-3 lg:block lg:w-[50%]">
         <div
@@ -56,10 +57,10 @@ export default function AuthShell({ children }: { children: ReactNode }) {
 
           {/* marketing copy */}
           <div className="absolute inset-x-0 top-[26%] px-6 text-center">
-            <h2 className="text-[35px] font-bold leading-[1.1] tracking-tight text-white">
+            <h2 className="text-[2.1875rem] font-bold leading-[1.1] tracking-tight text-white">
               Trade Fast and Smart
             </h2>
-            <p className="mx-auto mt-6 max-w-[480px] text-[18px] font-bold leading-snug tracking-tight text-white">
+            <p className="mx-auto mt-6 max-w-[30rem] text-[1.125rem] font-bold leading-snug tracking-tight text-white">
               Driving Excellence with a Leading CFD Trading Platform
             </p>
           </div>
@@ -68,15 +69,18 @@ export default function AuthShell({ children }: { children: ReactNode }) {
 
       {/* ---------- Right: form column ---------- */}
       <div className="relative flex min-h-screen flex-1 flex-col items-center justify-center px-6 py-20 sm:px-10">
-        <button
-          type="button"
-          className="absolute right-8 top-12 inline-flex h-[34px] items-center gap-1.5 rounded-full bg-[#f4f4f5] px-4 text-[14px] text-[#131316] transition-colors hover:bg-[#ebebec]"
-        >
-          <Globe className="h-4 w-4" strokeWidth={1.75} />
-          English
-        </button>
+        <div className="absolute right-6 top-8 flex items-center gap-1">
+          <ThemeToggle />
+          <button
+            type="button"
+            className="inline-flex h-[2.125rem] items-center gap-1.5 rounded-full bg-raise px-4 text-[0.875rem] text-fg transition-colors hover:bg-line"
+          >
+            <Globe className="h-4 w-4" strokeWidth={1.75} />
+            English
+          </button>
+        </div>
 
-        <main className="w-full max-w-[344px]">{children}</main>
+        <main className="w-full max-w-[21.5rem]">{children}</main>
       </div>
 
       <FloatingTelegram />

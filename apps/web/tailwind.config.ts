@@ -1,7 +1,8 @@
 import type { Config } from 'tailwindcss';
 
 export default {
-  darkMode: ['class'],
+  // Set by public/theme.js. Only the public site (`.site`) reacts to it.
+  darkMode: ['selector', ':root[data-theme="dark"]'],
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   prefix: '',
   theme: {
@@ -15,6 +16,9 @@ export default {
         // 'Inter Fallback' is metric-matched to Inter (see index.css), so the
         // swap when the web font lands does not move the page.
         sans: ['Inter', 'Inter Fallback', 'system-ui', 'sans-serif'],
+        // Headline face for the public site. Use it through the `.display`
+        // class, which also sets the width axis and the weight.
+        display: ['Archivo', 'Archivo Fallback', 'Arial', 'sans-serif'],
       },
       colors: {
         // TradeFx brand orange on white. 600 is the primary fill (buttons,
@@ -31,6 +35,33 @@ export default {
           800: '#933515',
           900: '#772c12',
         },
+        /*
+         * Public site, light and dark. Values live in index.css.
+         *
+         *   page, sunk, panel, raise   surfaces, back to front
+         *   fg, soft, faint            text, strongest to quietest
+         *   action                     buttons, selection, and what the bot did
+         *   price                      the gold price
+         */
+        page: 'rgb(var(--page) / <alpha-value>)',
+        sunk: 'rgb(var(--sunk) / <alpha-value>)',
+        panel: 'rgb(var(--panel) / <alpha-value>)',
+        raise: 'rgb(var(--raise) / <alpha-value>)',
+        line: 'rgb(var(--line) / <alpha-value>)',
+        fg: 'rgb(var(--fg) / <alpha-value>)',
+        soft: 'rgb(var(--soft) / <alpha-value>)',
+        faint: 'rgb(var(--faint) / <alpha-value>)',
+        action: {
+          DEFAULT: 'rgb(var(--action) / <alpha-value>)',
+          text: 'rgb(var(--action-text) / <alpha-value>)',
+        },
+        price: {
+          DEFAULT: 'rgb(var(--price) / <alpha-value>)',
+          down: 'rgb(var(--price-down) / <alpha-value>)',
+        },
+        good: 'rgb(var(--good) / <alpha-value>)',
+        bad: 'rgb(var(--bad) / <alpha-value>)',
+        warn: 'rgb(var(--warn) / <alpha-value>)',
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',

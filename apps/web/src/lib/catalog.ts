@@ -47,7 +47,7 @@ export interface Product {
   summary: string;
   /** Long copy for the detail page, one string per paragraph. */
   description: string[];
-  /** The four icon captions along the bottom of the box. */
+  /** Four short facts for the top of the product page. */
   highlights: string[];
   /** Optional deep-dive blocks under the overview prose, for products whose
    *  mechanics need more than three paragraphs. Rendered as a card grid. */
@@ -87,6 +87,106 @@ export interface Product {
 
 export const products: Product[] = [
   {
+    slug: 'investor',
+    name: 'TradeFx Investor',
+    shortName: 'Investor',
+    icon: LineChart,
+    kicker: 'SMC | ICT | CRT | AI',
+    tagline: 'AI Powered. Gold Only.',
+    summary:
+      'An AI-powered Expert Advisor that trades gold on MetaTrader 5 with 13 strategies built on SMC, ICT and CRT.',
+    description: [
+      'TradeFx Investor trades one market, XAUUSD, with 13 strategies that share one risk limit. They are built on Smart Money Concepts (SMC), Inner Circle Trader (ICT) and Candle Range Theory (CRT), three ways of reading where large orders were filled.',
+      'It runs inside your own MetaTrader 5, on your own broker account. You see everything it does on a panel on the chart, and you can pause it, close every trade or switch off one strategy there.',
+      'In Auto lot mode an AI model rates each setup before the trade is opened and makes the lot a little larger or smaller. It never skips a trade and never raises the size to win back a loss.',
+    ],
+    highlights: ['SMC, ICT and CRT', 'AI position sizing', 'Drawdown protection', 'Gold only'],
+    features: [
+      {
+        title: '13 strategies, one risk limit',
+        body: 'Each strategy looks for a different setup. Their open risk is added up and capped together, so they cannot all pile into the same move.',
+      },
+      {
+        title: 'AI position sizing',
+        body: 'A model built into the file rates each setup and sizes the trade between 0.75 and 1.25 times normal risk. It works in Auto lot mode.',
+      },
+      {
+        title: 'Daily loss limit and drawdown stop',
+        body: 'After a set loss in one day it opens nothing until the next day. At the drawdown stop it closes everything and waits for you.',
+      },
+      {
+        title: 'A stop on every trade',
+        body: 'Each trade opens with a stop loss and a target. If the stop would risk too much of a small account, it is moved closer or the trade is skipped.',
+      },
+      {
+        title: 'News and spread filters',
+        body: 'New trades pause around high-impact US news and whenever your broker’s spread is wider than the limit you set.',
+      },
+      {
+        title: 'Five activity levels',
+        body: 'Pick one of five presets to set how many strategies run, or switch them on and off one by one.',
+      },
+    ],
+    platform: 'MetaTrader 5',
+    tag: 'AI gold trading',
+    strategy: 'SMC, ICT and CRT on gold',
+    markets: 'XAUUSD (gold)',
+    accent: { chip: 'bg-yellow-50 text-yellow-800 ring-yellow-200', glow: 'from-yellow-200/40' },
+    image: '/product-images/investor.webp',
+    cardImage: '/product-images/investor-card.webp',
+    smallImage: '/product-images/investor-sm.webp',
+    cardSize: { w: 440, h: 665 },
+    imageSize: { w: 900, h: 1360 },
+    compare: {
+      risk: 'Moderate',
+      frequency: 'Several trades a day',
+      horizon: 'Minutes to days',
+      accountType: 'MT5 with hedging enabled',
+      bestFor: 'Trading gold with SMC, ICT and CRT in your own MetaTrader 5',
+    },
+    included: [
+      'The Expert Advisor file for MetaTrader 5',
+      'One licence code for one trading account',
+      'Ready-made settings for accounts from $1,000',
+      'AI position sizing, with no subscription',
+      'On-chart panel with pause and close-all buttons',
+      'User guide that explains every setting',
+      'Help with the setup on Telegram',
+    ],
+    requirements: [
+      'An MT5 hedging account. It stops itself on a netting account',
+      'A broker that quotes XAUUSD',
+      'A computer or VPS where MetaTrader 5 can stay open',
+      'From $1,000 in the account',
+    ],
+    faqs: [
+      {
+        q: 'What do SMC, ICT and CRT mean?',
+        a: 'Smart Money Concepts, Inner Circle Trader and Candle Range Theory. All three look at where stops were run and large orders were filled, then trade the move that follows. The bot applies their rules to gold without you drawing anything on the chart.',
+      },
+      {
+        q: 'What does the AI do?',
+        a: 'It sizes trades. Before each trade in Auto lot mode, a model inside the Expert Advisor rates the setup and makes the lot up to a quarter larger or smaller. It does not predict prices and does not decide whether to trade.',
+      },
+      {
+        q: 'Does it run on your servers like the other Expert Advisors?',
+        a: 'No. Investor is a file you install in your own MetaTrader 5, so the terminal has to stay open while it trades. A VPS does that for you. Scalper, Infinity and Heddge run on our infrastructure.',
+      },
+      {
+        q: 'Can I run it on a prop-firm account?',
+        a: 'Yes, if the firm allows Expert Advisors. Set the daily loss limit and the drawdown stop inside the firm’s own limits before you start.',
+      },
+      {
+        q: 'Both Scalper and Investor trade gold. What is the difference?',
+        a: 'Scalper works short swings inside the session with two engines and runs on our infrastructure. Investor runs in your own MetaTrader 5, uses 13 strategies based on SMC, ICT and CRT, and may hold a trade for minutes or for days.',
+      },
+      {
+        q: 'Can I test it first?',
+        a: 'Yes. It runs in the MetaTrader 5 Strategy Tester without a licence, and with a licence on a demo account. Start there.',
+      },
+    ],
+  },
+  {
     slug: 'scalper',
     name: 'TradeFx Scalper',
     shortName: 'Scalper',
@@ -101,7 +201,7 @@ export const products: Product[] = [
       'Underneath both sits a floor. Every position carries a stop from the moment it opens, and a protection layer watches equity through the day: a maximum loss in your account currency, a drawdown ceiling, a minimum equity level and a cap on open lots. Touch any of them and the Expert Advisor stops trading until the next day, so a bad session ends rather than compounds.',
       'Setup is a single licence code. Once your MT5 account is linked the Expert Advisor runs on our infrastructure, tuned to your broker’s gold spread and server time — nothing to install, no VPS to keep alive, no terminal left running on your own machine.',
     ],
-    highlights: ['High accuracy', 'Automated trading', 'Risk management', 'Easy setup'],
+    highlights: ['Two gold engines', 'Automated trading', 'Daily loss floor', 'Runs on our servers'],
     features: [
       {
         title: 'Two engines, one market',
@@ -172,7 +272,7 @@ export const products: Product[] = [
     faqs: [
       {
         q: 'Does it trade anything other than gold?',
-        a: 'No. Scalper is a single-instrument Expert Advisor and XAUUSD is the instrument. If you want currency pairs, Infinity works a fixed basket of four; if you want gold held for weeks rather than minutes, that is Investor.',
+        a: 'No. Scalper is a single-instrument Expert Advisor and XAUUSD is the instrument. If you want currency pairs, Infinity works a fixed basket of four; if you want gold traded with SMC, ICT and CRT in your own MetaTrader 5, that is Investor.',
       },
       {
         q: 'How often does it trade?',
@@ -207,7 +307,7 @@ export const products: Product[] = [
       'Three protection layers sit under the strategy: one guards the account balance, one caps how far equity may fall from its high, and one secures gains on a position once it has them. Each carries a number, and we set those numbers with you rather than shipping a default and hoping.',
       'Infinity is the sensible place to start if this is your first Expert Advisor. Risk is expressed as a share of your balance rather than a lot size, so it can begin deliberately low while you watch how the thing behaves on your own account, and be raised later once you have seen it work.',
     ],
-    highlights: ['High accuracy', 'Fully automated', 'Risk management', 'Multi-pair support'],
+    highlights: ['Four currency pairs', 'Fully automated', 'Three protection layers', 'Runs on our servers'],
     features: [
       {
         title: 'Four pairs, kept narrow',
@@ -277,7 +377,7 @@ export const products: Product[] = [
       },
       {
         q: 'Why not metals or indices?',
-        a: 'Because it is a currency system, and we would rather say so than imply a reach it does not have. If you want gold, Scalper works it intraday and Investor holds it. Infinity is the currency one.',
+        a: 'Because it is a currency system, and we would rather say so than imply a reach it does not have. If you want gold, Scalper and Investor both trade it. Infinity is the currency one.',
       },
       {
         q: 'Can I restrict it to certain pairs?',
@@ -290,108 +390,6 @@ export const products: Product[] = [
       {
         q: 'Does it hold positions overnight?',
         a: 'It can. Positions are held as long as the pattern holds, so expect swap charges on longer holds — and on the crosses those can run in your favour or against you depending on the rate differential.',
-      },
-    ],
-  },
-  {
-    slug: 'investor',
-    name: 'TradeFx Investor',
-    shortName: 'Investor',
-    icon: LineChart,
-    kicker: 'Invest | Compound | Grow',
-    tagline: 'Long Term. Real Results.',
-    summary:
-      'A long-horizon Expert Advisor for gold. It buys weakness and strength alike, then holds the position and compounds rather than working it intraday.',
-    description: [
-      'TradeFx Investor trades gold, and it trades it slowly. Where Scalper works XAUUSD inside the session and is flat by the close, Investor takes a position in the same instrument and holds it. The horizon is weeks and months, and the aim is to compound quietly rather than to post a busy trade log.',
-      'It has three ways into the market and chooses between them by condition: buying into a pullback, buying into a strong impulse that is still running, and riding a trend once one is clearly established. All three are the same instrument seen at different moments, which is why a single Expert Advisor can hold them together without contradicting itself.',
-      'The exit logic is the half that matters on a long hold. It combines taking profit with protecting it — securing gains as a position matures, and reducing exposure when conditions turn rather than leaving an open trade to drift while the account waits for a target that is no longer coming.',
-      'Underneath sits a drawdown layer strict enough for funded and prop-firm accounts: a ceiling on how far equity may fall from its high and a floor it may not cross, with sizing set either as a fixed lot or as a share of the balance. Setup is a single licence code — once your MT4 or MT5 account is linked the Expert Advisor runs on our infrastructure, with nothing to install and no VPS to keep alive.',
-    ],
-    highlights: ['Low-risk strategies', 'Automated investing', 'Portfolio management', 'Long-term growth'],
-    features: [
-      {
-        title: 'Three ways into one market',
-        body: 'It buys into a pullback, buys into a strong impulse still running, and rides an established trend. Same instrument, different conditions — it picks between them instead of forcing one approach on every session.',
-      },
-      {
-        title: 'Exits that protect, not just target',
-        body: 'Gains are secured as a position matures and exposure is cut when conditions turn. On a hold measured in weeks, getting out well matters more than getting in perfectly.',
-      },
-      {
-        title: 'Drawdown limits a prop firm would recognise',
-        body: 'A ceiling on how far equity may fall from its high, and a floor it may not cross. These are the controls funded-account rules are written around, and the Expert Advisor enforces them rather than leaving you to watch.',
-      },
-      {
-        title: 'Fixed lots, or a share of the balance',
-        body: 'Either a lot size that stays where you put it, or sizing that scales with the account so risk per position stays proportionate instead of drifting upward after a good run.',
-      },
-      {
-        title: 'Stands aside for the calendar',
-        body: 'A news filter pauses new entries around high-impact releases. A position already held can sit through a number; opening a fresh one into it is a different decision.',
-      },
-      {
-        title: 'Your broker, measured rather than assumed',
-        body: 'Spread, slippage and how fills actually behave on your own account are measured, so if the broker is what is costing you, it shows up as data rather than a hunch.',
-      },
-      {
-        title: 'No two accounts place the identical order',
-        body: 'Entries can be varied slightly between accounts, so running it on more than one does not fire the same order into the market at the same instant. It matters if you trade several accounts, or a funded one.',
-      },
-    ],
-    platform: 'MetaTrader 4 · MetaTrader 5',
-    tag: 'Long term',
-    strategy: 'Long-horizon gold accumulation',
-    markets: 'XAUUSD (gold)',
-    accent: { chip: 'bg-yellow-50 text-yellow-800 ring-yellow-200', glow: 'from-yellow-200/40' },
-    image: '/product-images/investor.webp',
-    cardImage: '/product-images/investor-card.webp',
-    smallImage: '/product-images/investor-sm.webp',
-    cardSize: { w: 440, h: 665 },
-    imageSize: { w: 900, h: 1360 },
-    compare: {
-      risk: 'Lower',
-      frequency: 'Selective; quiet stretches are normal',
-      horizon: 'Weeks to quarters',
-      accountType: 'Standard MT4 or MT5',
-      bestFor: 'Gold you intend to hold and compound, funded accounts included',
-    },
-    included: [
-      'One 9-character licence code',
-      'Managed execution on our infrastructure',
-      'A stop loss and a take profit on every trade',
-      'Guided setup for your MT4 or MT5 account',
-      'Drawdown ceilings set to your account, or to your prop firm’s rules',
-      'Live dashboard with daily return and full trade statement',
-      'CSV export of every trade',
-      'Support over email and Telegram',
-    ],
-    requirements: [
-      'An MT4 or MT5 account whose broker quotes XAUUSD',
-      'A horizon measured in months rather than sessions',
-      'Capital you can leave in place while it compounds',
-      'Margin headroom, since positions are held rather than closed out each session',
-    ],
-    faqs: [
-      {
-        q: 'Both Scalper and Investor trade gold — what is the difference?',
-        a: 'Horizon, and everything that follows from it. Scalper is in and out inside the session, several times on an active day, and needs a raw-spread account for the arithmetic to work. Investor takes a position in the same instrument and holds it for weeks. Same market, opposite temperament.',
-      },
-      {
-        q: 'Does it trade anything other than gold?',
-        a: 'No. XAUUSD is the instrument. If you want currency pairs, Infinity works a fixed basket of four.',
-      },
-      {
-        q: 'Can I run it on a funded or prop-firm account?',
-        a: 'The drawdown controls were built for it, and can be set to whatever ceiling the firm imposes. Check the firm permits automated trading first — most do, some do not, and that rule is theirs rather than ours.',
-      },
-      {
-        q: 'Does position size grow with the account?',
-        a: 'If you want it to. Sizing can scale with balance so risk per position stays proportionate instead of drifting upward after a good run, or stay at a fixed lot if you would rather it did not move at all.',
-      },
-      {
-        q: 'Can I withdraw while it is running?',
-        a: 'Whenever you like — it is your broker account. Sizing adjusts to the new balance, though do leave enough margin behind for the positions already open.',
       },
     ],
   },
@@ -409,7 +407,7 @@ export const products: Product[] = [
       'The Expert Advisor rebalances the two sides as price moves and closes the pair once the combined position reaches its target. Total exposure per hedge is capped, and the bot will sit out entirely when spreads widen beyond a safe threshold.',
       'Heddge suits accounts where protecting capital through volatile conditions matters more than maximising a single directional call. It requires a hedging-enabled broker account — netting accounts cannot hold both sides at once.',
     ],
-    highlights: ['Hedge strategies', 'Risk management', 'Automated trading', 'Consistent growth'],
+    highlights: ['Two-sided hedging', 'Automated trading', 'Capped exposure', 'Runs on our servers'],
     platform: 'MetaTrader 5 (hedging accounts)',
     tag: 'Hedging',
     strategy: 'Two-sided hedging',
@@ -431,7 +429,7 @@ export const products: Product[] = [
       'One 9-character licence code',
       'Managed execution on our infrastructure',
       'A stop loss and a take profit on every trade',
-      'Guided setup for your MT4 or MT5 account',
+      'Guided setup for your MT5 account',
       'Live dashboard with daily return and full trade statement',
       'CSV export of every trade',
       'Support over email and Telegram',
@@ -609,7 +607,7 @@ export const services: Service[] = [
     faqs: [
       {
         q: "Do I need a VPS to run a TradeFx Expert Advisor?",
-        a: "No. Our Expert Advisors run on our own infrastructure — there is nothing for you to host and no VPS to rent. This service is for traders running their own terminals, their own EAs, or software from another vendor.",
+        a: "For TradeFx Investor it is the easiest option, because Investor runs in your own MetaTrader 5 and the terminal has to stay open. Scalper, Infinity and Heddge run on our infrastructure and do not need one.",
       },
       {
         q: "How much latency should I expect?",
@@ -629,8 +627,8 @@ export const services: Service[] = [
       },
     ],
     caveat: {
-      title: "Most of our Expert Advisor customers do not need this",
-      body: "If you bought a TradeFx Expert Advisor, it already runs on our infrastructure and a VPS adds nothing. Buy one only if you are hosting your own terminals or software from elsewhere. We would rather turn down the sale than sell you something you will not use.",
+      title: "You may not need this",
+      body: "TradeFx Scalper, Infinity and Heddge already run on our infrastructure, so a VPS adds nothing to them. Buy one for TradeFx Investor, or if you host your own terminals or software from elsewhere. We would rather turn down the sale than sell you something you will not use.",
     },
   },
   {

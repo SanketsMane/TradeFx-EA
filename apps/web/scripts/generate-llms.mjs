@@ -41,10 +41,10 @@ const guides = entries(guidesSrc, 'guides', 'Guide', 'title');
 
 const out = `# TradeFx
 
-> Forex Expert Advisors for MetaTrader 4 and 5. Customers license an Expert
-> Advisor, connect their own broker account, and the strategy runs on TradeFx
-> infrastructure — there is no VPS to maintain. Pricing is quoted per trading
-> account; no prices are published.
+> TradeFx Investor is an AI-powered gold (XAUUSD) Expert Advisor for MetaTrader 5,
+> built on SMC, ICT and CRT strategies. It runs in the customer's own terminal.
+> TradeFx Scalper, Infinity and Heddge run on TradeFx infrastructure. Pricing is
+> quoted per trading account; no prices are published.
 
 TradeFx supplies trading software. It does not hold customer funds, manage
 money, or give investment advice. Trading foreign exchange on margin carries a
@@ -62,6 +62,7 @@ ${services.map((s) => `- [${s.name}](${ORIGIN}/services/${s.slug})`).join('\n')}
 
 ## About
 - [How it works](${ORIGIN}/how-it-works)
+- [FAQ](${ORIGIN}/faq)
 - [Supported brokers](${ORIGIN}/supported-brokers)
 - [Request a quotation](${ORIGIN}/quote)
 - [Contact](${ORIGIN}/contact)

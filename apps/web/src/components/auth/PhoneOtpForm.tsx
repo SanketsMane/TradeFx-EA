@@ -3,8 +3,7 @@ import { Loader2, Pencil } from 'lucide-react';
 import { otpApi } from '@/lib/api';
 import { trackLogin, trackSignUp } from '@/lib/analytics';
 
-const FIELD =
-  'h-12 w-full rounded-xl bg-[#f4f4f5] px-4 text-[15px] text-[#131316] outline-none transition-shadow placeholder:text-[#9b9ba1] focus:ring-2 focus:ring-brand-500';
+const FIELD = 'field';
 
 /** Display-only grouping: 98765 43210. */
 function pretty(digits: string): string {
@@ -135,7 +134,7 @@ export default function PhoneOtpForm({ askName }: { askName: boolean }) {
           Mobile number
         </label>
         <div className="relative">
-          <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-[15px] text-[#6b6b70]">
+          <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-[0.9375rem] text-soft">
             +91
           </span>
           <input
@@ -153,7 +152,7 @@ export default function PhoneOtpForm({ askName }: { askName: boolean }) {
         {error && (
           <div
             role="alert"
-            className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-600"
+            className="mt-4 rounded-xl border border-bad/40 bg-bad/10 px-4 py-3 text-[0.875rem] text-bad"
           >
             {error}
           </div>
@@ -162,7 +161,7 @@ export default function PhoneOtpForm({ askName }: { askName: boolean }) {
         <button
           type="submit"
           disabled={loading}
-          className="mt-5 flex h-12 w-full items-center justify-center rounded-xl bg-brand-600 text-[15px] font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn btn-brand mt-5 w-full disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? (
             <>
@@ -173,7 +172,7 @@ export default function PhoneOtpForm({ askName }: { askName: boolean }) {
           )}
         </button>
 
-        <p className="mt-3 text-[13px] leading-snug text-[#8a8a8e]">
+        <p className="mt-3 text-[0.8125rem] leading-snug text-faint">
           We will text you a 6-digit code. Standard message rates may apply.
         </p>
       </form>
@@ -182,8 +181,8 @@ export default function PhoneOtpForm({ askName }: { askName: boolean }) {
 
   return (
     <form className="mt-5" onSubmit={onSubmitCode}>
-      <div className="mb-4 flex items-center justify-between gap-3 rounded-xl bg-[#f4f4f5] px-4 py-3">
-        <span className="text-[14px] text-[#131316]">
+      <div className="mb-4 flex items-center justify-between gap-3 rounded-xl bg-raise px-4 py-3">
+        <span className="text-[0.875rem] text-fg">
           Code sent to <span className="font-semibold">+91 {pretty(phone)}</span>
         </span>
         <button
@@ -195,7 +194,7 @@ export default function PhoneOtpForm({ askName }: { askName: boolean }) {
             setError(null);
             setNotice(null);
           }}
-          className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-brand-700 hover:text-brand-800"
+          className="inline-flex shrink-0 items-center gap-1 text-[0.8125rem] font-semibold text-action-text hover:text-fg"
         >
           <Pencil className="h-3.5 w-3.5" /> Change
         </button>
@@ -228,13 +227,13 @@ export default function PhoneOtpForm({ askName }: { askName: boolean }) {
         onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
         placeholder="6-digit code"
         autoComplete="one-time-code"
-        className={`${FIELD} text-center text-[20px] font-semibold tracking-[0.5em]`}
+        className={`${FIELD} text-center text-[1.25rem] font-semibold tracking-[0.5em]`}
       />
 
       {notice && (
         <div
           role="status"
-          className="mt-4 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-[14px] text-brand-800"
+          className="mt-4 rounded-xl border border-line bg-sunk px-4 py-3 text-[0.875rem] text-fg"
         >
           {notice}
         </div>
@@ -242,7 +241,7 @@ export default function PhoneOtpForm({ askName }: { askName: boolean }) {
       {error && (
         <div
           role="alert"
-          className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-600"
+          className="mt-4 rounded-xl border border-bad/40 bg-bad/10 px-4 py-3 text-[0.875rem] text-bad"
         >
           {error}
         </div>
@@ -251,7 +250,7 @@ export default function PhoneOtpForm({ askName }: { askName: boolean }) {
       <button
         type="submit"
         disabled={loading}
-        className="mt-5 flex h-12 w-full items-center justify-center rounded-xl bg-brand-600 text-[15px] font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+        className="btn btn-brand mt-5 w-full disabled:cursor-not-allowed disabled:opacity-60"
       >
         {loading ? (
           <>
@@ -266,7 +265,7 @@ export default function PhoneOtpForm({ askName }: { askName: boolean }) {
         type="button"
         onClick={() => void sendCode(true)}
         disabled={cooldown > 0 || loading}
-        className="mt-4 text-[14px] text-[#131316] underline decoration-[#bcbcc0] underline-offset-4 disabled:cursor-not-allowed disabled:text-[#8a8a8e] disabled:no-underline"
+        className="mt-4 text-[0.875rem] text-fg underline decoration-fg/30 underline-offset-4 disabled:cursor-not-allowed disabled:text-faint disabled:no-underline"
       >
         {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
       </button>

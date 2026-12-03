@@ -1,15 +1,8 @@
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  Building2,
-  FileText,
-  KeyRound,
-  LineChart,
-  Link2,
-  UserPlus,
-} from 'lucide-react';
+import { Building2, FileText, KeyRound, LineChart, Link2, UserPlus } from 'lucide-react';
 import SiteHeader from '@/components/marketing/SiteHeader';
 import SiteFooter from '@/components/marketing/SiteFooter';
+import { Band, Questions, Split } from '@/components/investor/primitives';
 import { useSeo } from '@/lib/useSeo';
 import { breadcrumbSchema, faqSchema } from '@/lib/seo';
 
@@ -37,7 +30,7 @@ const steps = [
   {
     icon: Link2,
     title: 'Link your MT4 or MT5 account',
-    body: 'Enter your licence code along with your MetaTrader login and server. We verify the account, attach the Expert Advisor and it starts trading.',
+    body: 'For Scalper, Infinity and Heddge, enter the code with your MetaTrader login and server and we attach the Expert Advisor. For TradeFx Investor, paste the code into the settings in your own MetaTrader 5.',
   },
   {
     icon: LineChart,
@@ -49,11 +42,11 @@ const steps = [
 const faqs = [
   {
     q: 'Do I need to leave my computer on?',
-    a: 'No. The Expert Advisor runs on our infrastructure, not in a terminal on your desk. Your machine can be off and it keeps trading.',
+    a: 'For Scalper, Infinity and Heddge, no. They run on our infrastructure and keep trading with your machine off. TradeFx Investor runs in your own MetaTrader 5, so keep that open on a computer or a VPS.',
   },
   {
     q: 'Can I use my existing broker?',
-    a: 'Usually, yes — anything offering MT4 or MT5 will work. TradeFx Heddge is the one exception: it needs a hedging-enabled account, which some brokers do not offer. Send us your broker when you request a quote and we will confirm.',
+    a: 'Usually, yes — anything offering MT4 or MT5 will work. TradeFx Investor and Heddge are the exceptions: they need an MT5 account with hedging enabled, which some brokers do not offer. Send us your broker when you request a quote and we will confirm.',
   },
   {
     q: 'What exactly is a licence code?',
@@ -78,7 +71,7 @@ export default function HowItWorksPage() {
     title: 'How TradeFx Expert Advisors Work',
     path: '/how-it-works',
     description:
-      'From sign-up to your first automated trade in six steps. Keep your own broker account and funds; TradeFx supplies the Expert Advisor and runs it — no VPS to maintain.',
+      'From sign-up to your first automated trade in six steps. Keep your own broker account and funds; TradeFx supplies the Expert Advisor and helps you set it up.',
     jsonLd: [
       faqSchema(faqs),
       breadcrumbSchema([
@@ -89,82 +82,52 @@ export default function HowItWorksPage() {
   });
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="site min-h-screen">
       <SiteHeader />
 
-      <section className="border-b border-gray-100 bg-gradient-to-b from-gray-50 to-white">
-        <div className="mx-auto max-w-6xl px-4 py-16 text-center sm:py-20">
-          <span className="inline-flex items-center rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand-700 ring-1 ring-brand-100">
-            How it works
-          </span>
-          <h1 className="mx-auto mt-4 max-w-3xl text-3xl font-bold tracking-tight text-gray-900 sm:text-5xl">
+      <section className="border-b border-line">
+        <div className="wrap py-16 sm:py-24">
+          <h1 className="max-w-3xl display text-[2.5rem] sm:text-[3.75rem]">
             From sign-up to your first automated trade
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-gray-600 sm:text-lg">
-            Six steps. You keep your own broker account and your own funds throughout — we supply
-            the Expert Advisor and the infrastructure it runs on.
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-soft">
+            Six steps. You keep your own broker account and your own funds throughout.
           </p>
         </div>
       </section>
 
-      <section className="mx-auto max-w-5xl px-4 py-14">
-        <ol className="relative space-y-8 before:absolute before:left-6 before:top-4 before:h-[calc(100%-2rem)] before:w-px before:bg-gray-200 sm:before:left-7">
-          {steps.map((s, i) => (
-            <li key={s.title} className="relative flex gap-5 sm:gap-6">
-              <div className="relative z-10 grid h-12 w-12 shrink-0 place-content-center rounded-full border border-gray-200 bg-white text-brand-700 shadow-sm sm:h-14 sm:w-14">
-                <s.icon className="h-5 w-5 sm:h-6 sm:w-6" />
-              </div>
-              <div className="pt-1.5">
-                <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                  {`Step ${i + 1}`}
-                </span>
-                <h2 className="mt-1 text-lg font-bold text-gray-900">{s.title}</h2>
-                <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-gray-600">{s.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <ol className="wrap divide-y divide-line pb-8">
+        {steps.map((s, i) => (
+          <li key={s.title} className="grid gap-x-20 gap-y-3 py-10 lg:grid-cols-[5fr_7fr]">
+            <div className="flex items-baseline gap-5">
+              <span className="figure w-8 text-[1.75rem] text-faint">{i + 1}</span>
+              <h2 className="display text-2xl">{s.title}</h2>
+            </div>
+            <p className="text-lg leading-relaxed text-soft">{s.body}</p>
+          </li>
+        ))}
+      </ol>
 
-      <section className="border-y border-gray-100 bg-gray-50">
-        <div className="mx-auto max-w-3xl px-4 py-14">
-          <h2 className="text-center text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
-            Questions we get asked
-          </h2>
-          <dl className="mt-8 space-y-4">
-            {faqs.map((f) => (
-              <div key={f.q} className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
-                <dt className="font-semibold text-gray-900">{f.q}</dt>
-                <dd className="mt-2 text-sm leading-relaxed text-gray-600">{f.a}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
+      <Band sunk>
+        <Questions title="Questions we get asked" items={faqs} />
+      </Band>
 
-      <section className="mx-auto max-w-4xl px-4 py-16 text-center">
-        <h2 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
-          Ready when you are
-        </h2>
-        <p className="mx-auto mt-3 max-w-xl text-gray-600">
-          Create an account to see the dashboard, or send us a quote request and we will come back
-          with a figure and a recommendation.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link
-            to="/register"
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
-          >
-            Create an account <ArrowRight className="h-4 w-4" />
-          </Link>
-          <Link
-            to="/quote"
-            className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-6 py-3 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
-          >
-            Request a quotation
-          </Link>
-        </div>
-      </section>
+      <Band>
+        <Split title="Ready when you are">
+          <p className="text-lg leading-relaxed text-soft">
+            Create an account to see the dashboard, or send us a quote request and we will come back
+            with a figure and a recommendation.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link to="/register" className="btn btn-brand">
+              Create an account
+            </Link>
+            <Link to="/quote" className="btn btn-line">
+              Request a quotation
+            </Link>
+          </div>
+        </Split>
+      </Band>
 
       <SiteFooter />
     </div>

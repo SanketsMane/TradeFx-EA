@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import Logo from '@/components/marketing/Logo';
 import { useSeo } from '@/lib/useSeo';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, MailCheck } from 'lucide-react';
@@ -27,59 +28,59 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
+    <div className="site flex min-h-screen items-center justify-center px-5">
+      <div className="w-full max-w-md rounded-2xl border border-line bg-panel p-8">
         <div className="mb-6 flex items-center gap-2.5">
-          <img src="/logo-dark.webp" alt="TradeFx" className="h-7 w-auto object-contain" />
+          <Logo />
         </div>
 
         {sent ? (
           <div className="text-center">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-raise text-soft">
               <MailCheck className="h-6 w-6" />
             </div>
-            <h1 className="text-xl font-bold text-gray-900">Check your email</h1>
-            <p className="mt-2 text-sm text-gray-500">
-              If an account exists for <span className="font-medium text-gray-700">{email}</span>, we&rsquo;ve
+            <h1 className="display text-2xl">Check your email</h1>
+            <p className="mt-2 text-sm text-faint">
+              If an account exists for <span className="font-medium text-soft">{email}</span>, we&rsquo;ve
               sent a link to reset your password. It expires in 30 minutes.
             </p>
             <Link
               to="/login"
-              className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:text-brand-800"
+              className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-action-text hover:text-fg"
             >
               <ArrowLeft className="h-4 w-4" /> Back to sign in
             </Link>
           </div>
         ) : (
           <>
-            <h1 className="text-xl font-bold text-gray-900">Forgot your password?</h1>
-            <p className="mt-1.5 text-sm text-gray-500">
+            <h1 className="display text-2xl">Forgot your password?</h1>
+            <p className="mt-1.5 text-sm text-faint">
               Enter your account email and we&rsquo;ll send you a link to reset it.
             </p>
             <form onSubmit={submit} className="mt-6 space-y-4">
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-gray-700">Email</label>
+                <label className="mb-1.5 block text-sm font-medium text-soft">Email</label>
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="flex h-10 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                  className="field"
                 />
               </div>
-              {error && <p className="text-sm text-red-600">{error}</p>}
+              {error && <p className="text-sm text-bad">{error}</p>}
               <button
                 type="submit"
                 disabled={loading}
-                className="h-10 w-full rounded-lg bg-brand-600 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+                className="btn btn-brand w-full disabled:opacity-60"
               >
                 {loading ? 'Sending…' : 'Send reset link'}
               </button>
             </form>
             <Link
               to="/login"
-              className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-gray-700"
+              className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-faint hover:text-soft"
             >
               <ArrowLeft className="h-4 w-4" /> Back to sign in
             </Link>

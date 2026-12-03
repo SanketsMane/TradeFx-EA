@@ -2,7 +2,10 @@ import { Suspense, lazy, type ReactElement } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import LandingPage from './pages/LandingPage';
 import ProductsPage from './pages/ProductsPage';
-import ProductDetailPage from './pages/ProductDetailPage';
+import InvestorPage from './pages/products/InvestorPage';
+import ScalperPage from './pages/products/ScalperPage';
+import InfinityPage from './pages/products/InfinityPage';
+import HeddgePage from './pages/products/HeddgePage';
 import CompareProductsPage from './pages/CompareProductsPage';
 import SupportedBrokersPage from './pages/SupportedBrokersPage';
 import ServicesPage from './pages/ServicesPage';
@@ -10,6 +13,7 @@ import ServiceDetailPage from './pages/ServiceDetailPage';
 import GuidesPage from './pages/GuidesPage';
 import GuidePage from './pages/GuidePage';
 import HowItWorksPage from './pages/HowItWorksPage';
+import FaqPage from './pages/FaqPage';
 import ContactPage from './pages/ContactPage';
 import QuotePage from './pages/QuotePage';
 import LoginPage from './pages/LoginPage';
@@ -94,11 +98,17 @@ export default function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/products" element={<ProductsPage />} />
         <Route path="/products/compare" element={<CompareProductsPage />} />
-        <Route path="/products/:slug" element={<ProductDetailPage />} />
+        <Route path="/products/investor" element={<InvestorPage />} />
+        <Route path="/products/scalper" element={<ScalperPage />} />
+        <Route path="/products/infinity" element={<InfinityPage />} />
+        <Route path="/products/heddge" element={<HeddgePage />} />
+        {/* An old or mistyped product link still lands somewhere useful. */}
+        <Route path="/products/:slug" element={<Navigate to="/products" replace />} />
         <Route path="/supported-brokers" element={<SupportedBrokersPage />} />
         <Route path="/services" element={<ServicesPage />} />
         <Route path="/services/:slug" element={<ServiceDetailPage />} />
         <Route path="/how-it-works" element={<HowItWorksPage />} />
+        <Route path="/faq" element={<FaqPage />} />
         <Route path="/guides" element={<GuidesPage />} />
         <Route path="/guides/:slug" element={<GuidePage />} />
         <Route path="/contact" element={<ContactPage />} />

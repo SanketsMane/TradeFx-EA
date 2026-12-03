@@ -1,24 +1,26 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, BadgeCheck, KeyRound, LifeBuoy } from 'lucide-react';
 import SiteHeader from '@/components/marketing/SiteHeader';
 import SiteFooter from '@/components/marketing/SiteFooter';
 import ProductCard from '@/components/marketing/ProductCard';
-import { products } from '@/lib/catalog';
+import { Band, Heading, Intro } from '@/components/investor/primitives';
+import { productBySlug, products } from '@/lib/catalog';
 import { useSeo } from '@/lib/useSeo';
 import { breadcrumbSchema, itemListSchema } from '@/lib/seo';
 
+const investor = productBySlug('investor')!;
+
 const included = [
-  { icon: KeyRound, title: 'A licence code', desc: 'Nine characters, issued the moment your purchase is confirmed.' },
-  { icon: BadgeCheck, title: 'Managed execution', desc: 'The Expert Advisor runs on our infrastructure — no VPS to babysit.' },
-  { icon: LifeBuoy, title: 'Setup and support', desc: 'We walk you through linking your MT4 or MT5 account.' },
+  { title: 'A licence code', body: 'One code for one trading account, sent once your purchase is confirmed.' },
+  { title: 'Help with the setup', body: 'We stay with you on Telegram until the Expert Advisor is trading.' },
+  { title: 'Your own broker account', body: 'The money stays with your broker, in your name. We cannot withdraw it.' },
 ];
 
 export default function ProductsPage() {
   useSeo({
-    title: 'Forex Expert Advisors for MT4 and MT5',
+    title: 'Expert Advisors for MT4 and MT5',
     path: '/products',
     description:
-      'Compare the four TradeFx Expert Advisors — Scalper for gold intraday, Infinity for a four-pair currency basket, Investor for gold held long, and Heddge for two-sided hedging. Managed execution, no VPS required.',
+      'TradeFx Investor trades gold with AI, SMC, ICT and CRT. Scalper, Infinity and Heddge cover gold scalping, four currency pairs and hedging on MetaTrader.',
     jsonLd: [
       itemListSchema(products.map((p) => ({ name: p.name, path: `/products/${p.slug}` }))),
       breadcrumbSchema([
@@ -29,68 +31,78 @@ export default function ProductsPage() {
   });
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="site min-h-screen">
       <SiteHeader />
+      <main>
+        <section className="border-b border-line">
+          <div className="wrap grid items-center gap-12 py-14 lg:grid-cols-[7fr_5fr] lg:gap-20 lg:py-20">
+            <div>
+              <h1 className="display text-[2.5rem] sm:text-[3.75rem]">Expert Advisors for MetaTrader</h1>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-soft">
+                <span>Our main product is TradeFx Investor. </span>
+                <span>{investor.summary}</span>
+              </p>
+              <div className="mt-9 flex flex-wrap gap-3">
+                <Link to="/products/investor" className="btn btn-brand">
+                  See TradeFx Investor
+                </Link>
+                <Link to="/products/compare" className="btn btn-line">
+                  Compare all four
+                </Link>
+              </div>
+            </div>
+            <div className="grid place-content-center rounded-3xl bg-raise py-10">
+              <img
+                src={investor.image}
+                srcSet={`${investor.cardImage} 440w, ${investor.image} 900w`}
+                sizes="(max-width: 1023px) 220px, 280px"
+                alt="TradeFx Investor product box"
+                width={investor.imageSize.w}
+                height={investor.imageSize.h}
+                {...{ fetchpriority: 'high' }}
+                className="h-auto w-56 lg:w-[17.5rem]"
+              />
+            </div>
+          </div>
+        </section>
 
-      <section className="border-b border-gray-100 bg-gradient-to-b from-gray-50 to-white">
-        <div className="mx-auto max-w-6xl px-4 py-16 text-center sm:py-20">
-          <span className="inline-flex items-center rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand-700 ring-1 ring-brand-100">
-            Expert Advisors
-          </span>
-          <h1 className="mx-auto mt-4 max-w-3xl text-3xl font-bold tracking-tight text-gray-900 sm:text-5xl">
-            Four Expert Advisors. One licence away.
-          </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-gray-600 sm:text-lg">
-            Each one is a different answer to the same question — how much risk you want to take,
-            and how often. Pick the one that matches how you trade, and we will set it up against
-            your MetaTrader account.
-          </p>
-        </div>
-      </section>
+        <Band>
+          <Heading>Three more, each with one job</Heading>
+          <ul className="mt-12 grid gap-6 md:grid-cols-3">
+            {products
+              .filter((p) => p.slug !== 'investor')
+              .map((p) => (
+                <li key={p.slug}>
+                  <ProductCard product={p} />
+                </li>
+              ))}
+          </ul>
+        </Band>
 
-      <section className="mx-auto max-w-6xl px-4 py-14">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {products.map((p) => (
-            <ProductCard key={p.slug} product={p} />
-          ))}
-        </div>
-      </section>
-
-      <section className="border-y border-gray-100 bg-gray-50">
-        <div className="mx-auto max-w-6xl px-4 py-14">
-          <h2 className="text-center text-2xl font-bold tracking-tight text-gray-900">
-            Every licence includes
-          </h2>
-          <div className="mt-8 grid gap-6 sm:grid-cols-3">
+        <Band sunk>
+          <Heading>With every licence</Heading>
+          <dl className="mt-12 grid gap-10 md:grid-cols-3">
             {included.map((i) => (
-              <div key={i.title} className="rounded-2xl border border-gray-200 bg-white p-6">
-                <div className="grid h-10 w-10 place-content-center rounded-lg bg-brand-50 text-brand-700">
-                  <i.icon className="h-5 w-5" />
-                </div>
-                <h3 className="mt-4 font-semibold text-gray-900">{i.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-gray-600">{i.desc}</p>
+              <div key={i.title} className="border-t border-line pt-5">
+                <dt className="text-lg font-semibold">{i.title}</dt>
+                <dd className="mt-2 leading-relaxed text-soft">{i.body}</dd>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
+          </dl>
+        </Band>
 
-      <section className="mx-auto max-w-6xl px-4 py-16 text-center">
-        <h2 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
-          Not sure which one fits?
-        </h2>
-        <p className="mx-auto mt-3 max-w-xl text-gray-600">
-          Tell us your account size, your broker and how much drawdown you are willing to sit
-          through. We will tell you which Expert Advisor to start with — and quote you for it.
-        </p>
-        <Link
-          to="/quote"
-          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
-        >
-          Request a quotation <ArrowRight className="h-4 w-4" />
-        </Link>
-      </section>
-
+        <Band>
+          <Intro title="Not sure which one fits?">
+            <p>
+              Tell us your account size, your broker and how large a loss you could sit through. We
+              will suggest one and quote for it.
+            </p>
+          </Intro>
+          <Link to="/quote" className="btn btn-brand mt-8">
+            Request a quotation
+          </Link>
+        </Band>
+      </main>
       <SiteFooter />
     </div>
   );

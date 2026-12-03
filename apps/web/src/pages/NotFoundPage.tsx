@@ -22,18 +22,18 @@ export default function NotFoundPage() {
   useEffect(() => setAuthed(isAuthenticated()), []);
 
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
+    <div className="site flex min-h-screen flex-col items-center justify-center px-6 text-center">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-raise text-soft">
         <Compass className="h-7 w-7" />
       </div>
-      <h1 className="mt-5 text-5xl font-bold tracking-tight text-gray-900">404</h1>
-      <p className="mt-2 max-w-sm text-sm text-gray-500">
+      <h1 className="mt-5 figure text-[4.5rem]">404</h1>
+      <p className="mt-2 max-w-sm text-sm text-faint">
         We couldn&rsquo;t find that page. It may have been moved, or the link is incorrect.
       </p>
 
       <Link
         to={authed ? '/dashboard' : '/'}
-        className="mt-6 inline-flex items-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
+        className="mt-6 btn btn-brand"
       >
         {authed ? 'Back to dashboard' : 'Back to home'}
       </Link>
@@ -47,7 +47,7 @@ export default function NotFoundPage() {
           { to: '/services', label: 'Services' },
           { to: '/contact', label: 'Contact' },
         ].map((l) => (
-          <Link key={l.to} to={l.to} className="text-brand-700 hover:underline">
+          <Link key={l.to} to={l.to} className="text-action-text hover:underline">
             {l.label}
           </Link>
         ))}
