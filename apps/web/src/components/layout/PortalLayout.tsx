@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Bot,
   Building2,
   ChevronDown,
-  FileText,
   Info,
   KeyRound,
   LayoutDashboard,
@@ -12,15 +11,18 @@ import {
   LogOut,
   Menu,
   MonitorSmartphone,
+  PanelLeftClose,
+  PanelLeftOpen,
   Receipt,
+  Rocket,
   ShoppingBag,
-  Wallet,
   X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getUser, logout, logoutServer } from '@/lib/api';
 import { ToastProvider } from '@/components/ui/toast';
 import { Avatar } from '@/components/ui/misc';
+import { NotificationBell } from '@/components/NotificationBell';
 import FloatingTelegram from '@/components/marketing/FloatingTelegram';
 import { ChangePasswordDialog } from '@/components/ChangePasswordDialog';
 import { SessionsDialog } from '@/components/SessionsDialog';
@@ -62,15 +64,34 @@ export function PreviewBanner() {
   );
 }
 
-const nav = [
-  { to: '/app', label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: '/app/bots', label: 'My Expert Advisors', icon: Bot },
-  { to: '/app/buy', label: 'Buy a Bot', icon: ShoppingBag },
-  { to: '/app/orders', label: 'Orders & Invoices', icon: Receipt },
-  { to: '/app/accounts', label: 'Trading Accounts', icon: Wallet },
-  { to: '/app/broker', label: 'Open Broker Account', icon: Building2 },
-  { to: '/app/quotes', label: 'My Quotations', icon: FileText },
+interface NavItem {
+  to: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+  end?: boolean;
+}
+
+const groups: { label: string; items: NavItem[] }[] = [
+  {
+    label: 'Trading',
+    items: [
+      { to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true },
+      { to: '/app/bots', label: 'My EA', icon: Bot },
+      { to: '/app/accounts', label: 'Activation', icon: Rocket },
+    ],
+  },
+  {
+    label: 'Shop & Billing',
+    items: [
+      { to: '/app/buy', label: 'Store', icon: ShoppingBag },
+      { to: '/app/orders', label: 'Invoices', icon: Receipt },
+      { to: '/app/broker', label: 'Recommended Broker', icon: Building2 },
+    ],
+  },
 ];
+
+/** Secondary, in-dashboard destinations (never redirect to the marketing site). */
+const secondary: NavItem[] = [{ to: '/app/support', label: 'Support', icon: LifeBuoy }];
 
 function UserMenu() {
   const user = getUser();
@@ -151,19 +172,43 @@ function UserMenu() {
 /** Shell for everything under /app — the customer's own area. */
 export default function PortalLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(
+    () => localStorage.getItem('portal_sidebar_collapsed') === '1',
+  );
+
+  const toggleCollapsed = () =>
+    setCollapsed((v) => {
+      localStorage.setItem('portal_sidebar_collapsed', v ? '0' : '1');
+      return !v;
+    });
 
   return (
     <ToastProvider>
       <div className="min-h-screen bg-slate-50">
         <aside
           className={cn(
-            'fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-gray-200 bg-white transition-transform md:translate-x-0',
+            'fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-gray-200 bg-white transition-[transform,width] md:translate-x-0',
+            collapsed ? 'md:w-16' : 'md:w-64',
             mobileOpen ? 'translate-x-0' : '-translate-x-full',
           )}
         >
-          <div className="flex h-16 items-center justify-between border-b border-gray-100 px-5">
-            <Link to="/">
-              <img src="/logo-dark.webp" alt="TradeFx" className="h-7 w-auto object-contain" />
+          <div
+            className={cn(
+              'flex h-16 items-center border-b border-gray-100',
+              collapsed ? 'justify-between px-5 md:justify-center md:px-2' : 'justify-between px-5',
+            )}
+          >
+            <Link to="/" className="flex items-center">
+              <img
+                src="/logo.png"
+                alt="TradeFx"
+                className={cn('hidden h-8 w-8 shrink-0 object-contain', collapsed && 'md:block')}
+              />
+              <img
+                src="/logo-dark.webp"
+                alt="TradeFx"
+                className={cn('h-7 w-auto shrink-0 object-contain', collapsed && 'md:hidden')}
+              />
             </Link>
             <button
               className="text-gray-400 md:hidden"
@@ -174,51 +219,62 @@ export default function PortalLayout() {
             </button>
           </div>
 
-          <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-5">
-            {nav.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                onClick={() => setMobileOpen(false)}
-                className={({ isActive }) =>
-                  cn(
-                    'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                    isActive ? 'bg-brand-50 text-brand-700' : 'text-gray-600 hover:bg-gray-100',
-                  )
-                }
-              >
-                <item.icon className="h-[18px] w-[18px] shrink-0" />
-                {item.label}
-              </NavLink>
+          <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
+            {groups.map((group) => (
+              <div key={group.label}>
+                <div
+                  className={cn(
+                    'px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-gray-400',
+                    collapsed && 'md:hidden',
+                  )}
+                >
+                  {group.label}
+                </div>
+                <div className="space-y-1">
+                  {group.items.map((item) => (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      end={item.end}
+                      title={collapsed ? item.label : undefined}
+                      onClick={() => setMobileOpen(false)}
+                      className={({ isActive }) =>
+                        cn(
+                          'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                          collapsed && 'md:justify-center md:px-2',
+                          isActive ? 'bg-brand-50 text-brand-700' : 'text-gray-600 hover:bg-gray-100',
+                        )
+                      }
+                    >
+                      <item.icon className="h-[18px] w-[18px] shrink-0" />
+                      <span className={cn(collapsed && 'md:hidden')}>{item.label}</span>
+                    </NavLink>
+                  ))}
+                </div>
+              </div>
             ))}
 
-            <div className="!mt-6 border-t border-gray-100 pt-4">
-              <Link
-                to="/products"
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100"
-              >
-                <ShoppingBag className="h-[18px] w-[18px] shrink-0" />
-                Browse Expert Advisors
-              </Link>
-              <Link
-                to="/contact"
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100"
-              >
-                <LifeBuoy className="h-[18px] w-[18px] shrink-0" />
-                Support
-              </Link>
+            <div className="!mt-6 space-y-1 border-t border-gray-100 pt-4">
+              {secondary.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  title={collapsed ? item.label : undefined}
+                  onClick={() => setMobileOpen(false)}
+                  className={({ isActive }) =>
+                    cn(
+                      'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                      collapsed && 'md:justify-center md:px-2',
+                      isActive ? 'bg-brand-50 text-brand-700' : 'text-gray-600 hover:bg-gray-100',
+                    )
+                  }
+                >
+                  <item.icon className="h-[18px] w-[18px] shrink-0" />
+                  <span className={cn(collapsed && 'md:hidden')}>{item.label}</span>
+                </NavLink>
+              ))}
             </div>
           </nav>
-
-          <div className="border-t border-gray-100 p-3">
-            <Link
-              to="/quote"
-              className="flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
-            >
-              Request a quotation
-            </Link>
-          </div>
         </aside>
 
         {mobileOpen && (
@@ -228,7 +284,12 @@ export default function PortalLayout() {
           />
         )}
 
-        <div className="flex min-h-screen flex-col md:pl-64">
+        <div
+          className={cn(
+            'flex min-h-screen flex-col transition-[padding]',
+            collapsed ? 'md:pl-16' : 'md:pl-64',
+          )}
+        >
           <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-gray-200 bg-white/80 px-4 backdrop-blur sm:px-6">
             <button
               onClick={() => setMobileOpen(true)}
@@ -237,16 +298,35 @@ export default function PortalLayout() {
             >
               <Menu className="h-5 w-5" />
             </button>
+            <button
+              onClick={toggleCollapsed}
+              className="hidden text-gray-500 hover:text-gray-800 md:inline-flex"
+              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            >
+              {collapsed ? <PanelLeftOpen className="h-5 w-5" /> : <PanelLeftClose className="h-5 w-5" />}
+            </button>
             <div className="flex items-center gap-2 md:hidden">
               <img src="/logo-dark.webp" alt="TradeFx" className="h-6 w-auto object-contain" />
             </div>
             <div className="ml-auto flex items-center gap-1">
+              <NotificationBell />
               <UserMenu />
             </div>
           </header>
 
           <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
-            <Outlet />
+            {/* Inner boundary: a lazy page loads inside the content area only,
+                so the sidebar and header stay mounted (no full-screen flash). */}
+            <Suspense
+              fallback={
+                <div className="grid min-h-[40vh] place-content-center">
+                  <div className="h-7 w-7 animate-spin rounded-full border-2 border-gray-200 border-t-brand-600" />
+                </div>
+              }
+            >
+              <Outlet />
+            </Suspense>
           </main>
 
           <footer className="border-t border-gray-100 px-4 py-4 text-center text-xs text-gray-400 sm:px-6">

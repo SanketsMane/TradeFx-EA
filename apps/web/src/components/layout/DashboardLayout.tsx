@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Activity,
@@ -315,7 +315,17 @@ export default function DashboardLayout() {
           </header>
 
           <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
-            <Outlet />
+            {/* Inner boundary: a lazy page loads inside the content area only,
+                so the sidebar and header stay mounted (no full-screen flash). */}
+            <Suspense
+              fallback={
+                <div className="grid min-h-[40vh] place-content-center">
+                  <div className="h-7 w-7 animate-spin rounded-full border-2 border-gray-200 border-t-brand-600" />
+                </div>
+              }
+            >
+              <Outlet />
+            </Suspense>
           </main>
 
           {/* Footer — shown at the bottom of every dashboard page */}
