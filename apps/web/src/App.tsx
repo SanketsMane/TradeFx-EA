@@ -44,6 +44,7 @@ const UsersPage = lazy(() => import('./pages/dashboard/UsersPage'));
 const UserDetailPage = lazy(() => import('./pages/dashboard/UserDetailPage'));
 const QuotesPage = lazy(() => import('./pages/dashboard/QuotesPage'));
 const LicensesPage = lazy(() => import('./pages/dashboard/LicensesPage'));
+const PricingPage = lazy(() => import('./pages/dashboard/PricingPage'));
 const BrokersPage = lazy(() => import('./pages/dashboard/BrokersPage'));
 const AdminsPage = lazy(() => import('./pages/dashboard/AdminsPage'));
 const AuditPage = lazy(() => import('./pages/dashboard/AuditPage'));
@@ -164,6 +165,7 @@ export default function App() {
           <Route path="users/:id" element={<UserDetailPage />} />
           <Route path="quotes" element={<QuotesPage />} />
           <Route path="licenses" element={<LicensesPage />} />
+          <Route path="pricing" element={<PricingPage />} />
           <Route path="brokers" element={<BrokersPage />} />
           <Route
             path="admins"

@@ -813,6 +813,71 @@ export const portalApi = {
 };
 
 // ---------------------------------------------------------------------------
+// Pricing — admin-configurable product prices (public read, admin write)
+// ---------------------------------------------------------------------------
+
+export interface ProductPriceView {
+  productSlug: string;
+  productName: string;
+  /** Decimal strings, 2dp — never parse to a float for money display/maths. */
+  basePrice: string;
+  extraAccountPrice: string;
+  currency: string;
+  active: boolean;
+  updatedAt: string;
+}
+
+export interface PriceQuoteLine {
+  label: string;
+  quantity: number;
+  unitAmount: string;
+  amount: string;
+}
+
+export interface PriceQuote {
+  productSlug: string;
+  productName: string;
+  currency: string;
+  accounts: number;
+  extraAccounts: number;
+  unitBase: string;
+  unitExtra: string;
+  subtotal: string;
+  total: string;
+  lineItems: PriceQuoteLine[];
+}
+
+export const pricingApi = {
+  /** Public: active product prices for the marketing site + checkout. */
+  list: () => publicFetch<ProductPriceView[]>('/pricing'),
+  /** Public: price a purchase of N accounts. */
+  quote: (slug: string, accounts: number) =>
+    publicFetch<PriceQuote>(`/pricing/${slug}/quote?accounts=${accounts}`),
+  /** Admin: every row (including inactive) for the pricing editor. */
+  listAll: () => apiFetch<ProductPriceView[]>('/pricing/admin/all'),
+  /** Admin: set a product's price. */
+  set: (
+    slug: string,
+    input: { basePrice: string; extraAccountPrice: string; currency?: string; active?: boolean },
+  ) => apiFetch<ProductPriceView>(`/pricing/${slug}`, { method: 'PUT', body: JSON.stringify(input) }),
+};
+
+/** Format a decimal money string + ISO currency for display, e.g. "$1,600". */
+export function formatMoney(amount: string, currency = 'USD'): string {
+  const n = Number(amount);
+  if (!Number.isFinite(n)) return `${amount} ${currency}`;
+  try {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency,
+      maximumFractionDigits: n % 1 === 0 ? 0 : 2,
+    }).format(n);
+  } catch {
+    return `${amount} ${currency}`;
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Mobile sign-in (one-time code by SMS)
 // ---------------------------------------------------------------------------
 export interface OtpRequestResult {

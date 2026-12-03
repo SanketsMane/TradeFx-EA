@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, ChevronRight } from 'lucide-react';
 import SiteHeader from './SiteHeader';
@@ -9,6 +9,32 @@ import { productBySlug, products, type ProductSlug } from '@/lib/catalog';
 import { useSeo } from '@/lib/useSeo';
 import { breadcrumbSchema, faqSchema, productSchema } from '@/lib/seo';
 import { TELEGRAM_URL } from '@/lib/contact';
+import { pricingApi, formatMoney, type ProductPriceView } from '@/lib/api';
+
+/** Live price line for a product. Falls back silently to the generic label. */
+function PriceTag({ slug }: { slug: string }) {
+  const [price, setPrice] = useState<ProductPriceView | null>(null);
+  useEffect(() => {
+    let alive = true;
+    pricingApi
+      .list()
+      .then((rows) => {
+        if (alive) setPrice(rows.find((r) => r.productSlug === slug) ?? null);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [slug]);
+
+  if (!price) return <p className="mt-4 text-sm text-faint">Priced per account</p>;
+  return (
+    <p className="mt-4 text-sm text-soft">
+      <span className="font-semibold">{formatMoney(price.basePrice, price.currency)}</span> for one
+      account · +{formatMoney(price.extraAccountPrice, price.currency)} per additional account
+    </p>
+  );
+}
 
 /**
  * The frame every product page shares: order band, features, what is included,
@@ -116,7 +142,7 @@ export default function ProductShell({
                   Ask on Telegram
                 </a>
               </div>
-              <p className="mt-4 text-sm text-faint">Priced per account</p>
+              <PriceTag slug={slug} />
             </div>
           </div>
         </section>
