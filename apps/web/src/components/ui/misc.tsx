@@ -6,7 +6,10 @@ import { Button } from './button';
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn('rounded-xl border border-gray-200 bg-white', className)}
+      className={cn(
+        'rounded-xl border border-gray-200/70 bg-white shadow-card',
+        className,
+      )}
       {...props}
     />
   );
@@ -95,6 +98,11 @@ export function StatusBadge({ status }: { status: string }) {
   );
 }
 
+/**
+ * A KPI tile: a quiet label, a figure that is the hero, and one line of context.
+ * No decorative icon — the number carries the card. Figures use tabular digits
+ * so a row of tiles lines up and nothing jumps when values change.
+ */
 export function StatCard({
   label,
   value,
@@ -106,9 +114,11 @@ export function StatCard({
 }) {
   return (
     <Card className="p-5">
-      <div className="text-sm text-gray-500">{label}</div>
-      <div className="mt-2 text-3xl font-semibold tracking-tight text-gray-900">{value}</div>
-      {sub && <div className="mt-1 text-xs text-gray-400">{sub}</div>}
+      <div className="text-[13px] font-medium text-gray-500">{label}</div>
+      <div className="mt-2.5 text-[26px] font-semibold leading-none tracking-tight text-gray-900 tabular-nums">
+        {value}
+      </div>
+      {sub && <div className="mt-2 text-xs text-gray-400">{sub}</div>}
     </Card>
   );
 }

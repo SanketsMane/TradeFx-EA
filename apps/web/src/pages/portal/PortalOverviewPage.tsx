@@ -1,15 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Activity,
-  ArrowRight,
-  Bot,
-  Layers,
-  TrendingDown,
-  TrendingUp,
-  Trophy,
-  Wallet,
-} from 'lucide-react';
+import { Activity, ArrowRight, Bot, Layers, Wallet } from 'lucide-react';
 import { PortalHeader, PreviewBanner } from '@/components/layout/PortalLayout';
 import { Card, EmptyState, ErrorState, LoadingBlock } from '@/components/ui/misc';
 import { EquityCurve, PnlBars, type ChartPoint } from '@/components/ui/chart';
@@ -25,13 +16,11 @@ const roi = (v: number) => `${v > 0 ? '+' : ''}${v.toFixed(2)}%`;
 /* ------------------------------------------------------------------ KPI tile */
 
 function KpiTile({
-  icon,
   label,
   value,
   sub,
   tone,
 }: {
-  icon: React.ReactNode;
   label: string;
   value: React.ReactNode;
   sub?: React.ReactNode;
@@ -39,14 +28,16 @@ function KpiTile({
 }) {
   return (
     <Card className="p-5">
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-gray-500">{label}</span>
-        <span className="grid h-8 w-8 place-content-center rounded-lg bg-gray-50 text-gray-400">
-          {icon}
-        </span>
+      <div className="text-[13px] font-medium text-gray-500">{label}</div>
+      <div
+        className={cn(
+          'mt-2.5 text-[26px] font-semibold leading-none tracking-tight text-gray-900 tabular-nums',
+          tone,
+        )}
+      >
+        {value}
       </div>
-      <div className={cn('mt-3 text-2xl font-bold tracking-tight text-gray-900', tone)}>{value}</div>
-      {sub && <div className="mt-1 text-xs text-gray-500">{sub}</div>}
+      {sub && <div className="mt-2 text-xs text-gray-500">{sub}</div>}
     </Card>
   );
 }
@@ -184,7 +175,6 @@ export default function PortalOverviewPage() {
   const { kpis, dailySeries, bySymbol, windowDays } = dash.data;
   const preview = dash.preview || ov.preview;
   const perf = ov.data?.performance ?? [];
-  const dailyUp = num(kpis.dailyPnl) >= 0;
 
   return (
     <>
@@ -205,20 +195,17 @@ export default function PortalOverviewPage() {
       {/* Headline KPIs */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KpiTile
-          icon={<Wallet className="h-4 w-4" />}
           label="Total equity"
           value={amount(kpis.totalEquity, kpis.currency)}
           sub={`Balance ${amount(kpis.totalBalance, kpis.currency)}`}
         />
         <KpiTile
-          icon={<TrendingUp className="h-4 w-4" />}
           label="Total profit / loss"
           value={amount(kpis.totalPnl, kpis.currency, { sign: true })}
           tone={pnlColor(kpis.totalPnl)}
           sub={`${kpis.totalTrades.toLocaleString()} closed trades`}
         />
         <KpiTile
-          icon={dailyUp ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
           label="Profit / loss today"
           value={amount(kpis.dailyPnl, kpis.currency, { sign: true })}
           tone={pnlColor(kpis.dailyPnl)}
@@ -229,7 +216,6 @@ export default function PortalOverviewPage() {
           }
         />
         <KpiTile
-          icon={<Trophy className="h-4 w-4" />}
           label="Win rate"
           value={pct(kpis.winRate)}
           sub={`${kpis.activeBots} active bot${kpis.activeBots === 1 ? '' : 's'} · ${kpis.openPositions} open`}
@@ -298,7 +284,7 @@ export default function PortalOverviewPage() {
       </div>
 
       {/* Per-bot statements */}
-      <h2 className="mb-4 mt-10 text-lg font-bold text-gray-900">Your Expert Advisors</h2>
+      <h2 className="mb-4 mt-10 text-base font-semibold text-gray-900">Your Expert Advisors</h2>
 
       {perf.length === 0 ? (
         <EmptyState

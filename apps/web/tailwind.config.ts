@@ -101,6 +101,15 @@ export default {
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
       },
+      boxShadow: {
+        // Soft, neutral, small — the lift that separates a "designed" card from
+        // a flat bordered box. Two stacked low-alpha layers read as real depth
+        // without the heavy drop shadow that looks cheap.
+        card: '0 1px 2px 0 rgb(16 24 40 / 0.04), 0 1px 3px 0 rgb(16 24 40 / 0.05)',
+        'card-hover':
+          '0 6px 16px -4px rgb(16 24 40 / 0.10), 0 3px 8px -4px rgb(16 24 40 / 0.06)',
+        tile: '0 1px 2px 0 rgb(16 24 40 / 0.05)',
+      },
       keyframes: {
         'accordion-down': {
           from: { height: '0' },

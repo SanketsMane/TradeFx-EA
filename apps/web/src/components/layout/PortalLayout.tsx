@@ -41,7 +41,7 @@ export function PortalHeader({
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900">{title}</h1>
+        <h1 className="text-xl font-semibold tracking-tight text-gray-900">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-gray-500">{subtitle}</p>}
       </div>
       {actions}
@@ -318,7 +318,7 @@ export default function PortalLayout() {
             </div>
           </header>
 
-          <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+          <main className="mx-auto w-full max-w-[1760px] flex-1 px-4 py-8 sm:px-6 lg:px-8">
             {/* Site-wide notices from the admin, dismissible per visitor. */}
             <div className="mb-6 empty:mb-0">
               <AnnouncementBanner />

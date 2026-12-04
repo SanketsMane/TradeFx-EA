@@ -23,9 +23,11 @@ import { money, num, pct, pnlColor } from '@/lib/format';
 
 function MiniStat({ label, value, tone }: { label: string; value: ReactNode; tone?: string }) {
   return (
-    <div className="rounded-lg bg-gray-50 p-4">
-      <div className="text-xs text-gray-500">{label}</div>
-      <div className={`mt-1 text-2xl font-semibold ${tone ?? 'text-gray-900'}`}>{value}</div>
+    <div className="rounded-lg border border-gray-100 bg-gray-50/70 p-4">
+      <div className="text-xs font-medium text-gray-500">{label}</div>
+      <div className={`mt-1.5 text-xl font-semibold tabular-nums ${tone ?? 'text-gray-900'}`}>
+        {value}
+      </div>
     </div>
   );
 }
@@ -96,7 +98,7 @@ export default function OverviewPage() {
         </Link>
       )}
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
         <StatCard
           label="Customers"
           value={platform.data?.customers ?? '—'}
