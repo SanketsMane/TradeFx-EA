@@ -1,178 +1,108 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Activity, ArrowRight, Bot, Layers, Wallet } from 'lucide-react';
+import { Activity, ArrowRight, Bot, Wallet } from 'lucide-react';
 import { PortalHeader, PreviewBanner } from '@/components/layout/PortalLayout';
 import { Card, EmptyState, ErrorState, LoadingBlock } from '@/components/ui/misc';
-import { EquityCurve, PnlBars, type ChartPoint } from '@/components/ui/chart';
-import { portalApi, type PortalDashboard } from '@/lib/api';
+import {
+  BarChartCard,
+  BreakdownCard,
+  BREAKDOWN_COLORS,
+  FilterButton,
+  HeatmapCard,
+  SummaryCard,
+  type BarPoint,
+  type HeatCell,
+  type Segment,
+} from '@/components/dashboard/widgets';
+import { portalApi } from '@/lib/api';
 import { usePortalResource } from '@/lib/portalData';
 import { demoDashboard, demoOverview } from '@/lib/demoPortalData';
 import { amount, num, pct, pnlColor } from '@/lib/format';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { cn } from '@/lib/utils';
 
+const DAY = 86_400_000;
 const roi = (v: number) => `${v > 0 ? '+' : ''}${v.toFixed(2)}%`;
-
-/* ------------------------------------------------------------------ KPI tile */
-
-function KpiTile({
-  label,
-  value,
-  sub,
-  tone,
-}: {
-  label: string;
-  value: React.ReactNode;
-  sub?: React.ReactNode;
-  tone?: string;
-}) {
-  return (
-    <Card className="p-5">
-      <div className="text-[13px] font-medium text-gray-500">{label}</div>
-      <div
-        className={cn(
-          'mt-2.5 text-[26px] font-semibold leading-none tracking-tight text-gray-900 tabular-nums',
-          tone,
-        )}
-      >
-        {value}
-      </div>
-      {sub && <div className="mt-2 text-xs text-gray-500">{sub}</div>}
-    </Card>
-  );
-}
-
-/* ------------------------------------------------------- P/L calendar heatmap */
-
-function Heatmap({ series }: { series: PortalDashboard['dailySeries'] }) {
-  const geo = useMemo(() => {
-    if (series.length === 0) return null;
-    const byDate = new Map(series.map((d) => [d.date, num(d.pnl)]));
-    const maxAbs = Math.max(1, ...series.map((d) => Math.abs(num(d.pnl))));
-
-    const first = new Date(series[0].date + 'T00:00:00Z');
-    // Align the grid to the Monday on/before the first day.
-    const start = new Date(first);
-    const dow = (start.getUTCDay() + 6) % 7; // 0 = Monday
-    start.setUTCDate(start.getUTCDate() - dow);
-
-    const last = new Date(series[series.length - 1].date + 'T00:00:00Z');
-    const cells: { date: string; pnl: number | null; col: number; row: number }[] = [];
-    let cols = 0;
-    for (let t = start.getTime(); t <= last.getTime(); t += 86_400_000) {
-      const d = new Date(t);
-      const key = d.toISOString().slice(0, 10);
-      const diffDays = Math.round((t - start.getTime()) / 86_400_000);
-      const col = Math.floor(diffDays / 7);
-      const row = diffDays % 7;
-      cols = Math.max(cols, col + 1);
-      const pnl = byDate.has(key) ? byDate.get(key)! : null;
-      cells.push({ date: key, pnl, col, row });
-    }
-    return { cells, cols, maxAbs };
-  }, [series]);
-
-  if (!geo) return null;
-  const C = 13; // cell + gap
-  const S = 11; // cell size
-
-  const colorFor = (pnl: number | null) => {
-    if (pnl == null) return '#f1f5f9'; // slate-100 — no trades
-    if (pnl === 0) return '#e5e7eb';
-    const a = Math.min(1, 0.22 + (Math.abs(pnl) / geo.maxAbs) * 0.78);
-    return pnl > 0 ? `rgba(5,150,105,${a.toFixed(2)})` : `rgba(220,38,38,${a.toFixed(2)})`;
-  };
-
-  return (
-    <div className="w-full overflow-x-auto">
-      <svg width={geo.cols * C} height={7 * C} role="img" aria-label="Daily profit and loss">
-        {geo.cells.map((c) => (
-          <rect
-            key={c.date}
-            x={c.col * C}
-            y={c.row * C}
-            width={S}
-            height={S}
-            rx="2"
-            fill={colorFor(c.pnl)}
-          >
-            <title>{`${c.date}: ${c.pnl == null ? 'no trades' : (c.pnl >= 0 ? '+' : '') + c.pnl.toFixed(2)}`}</title>
-          </rect>
-        ))}
-      </svg>
-    </div>
-  );
-}
-
-/* -------------------------------------------------------- P/L by symbol bars */
-
-function SymbolBars({ rows, currency }: { rows: PortalDashboard['bySymbol']; currency: string }) {
-  if (rows.length === 0)
-    return <p className="py-6 text-center text-sm text-gray-400">No closed trades yet.</p>;
-  const maxAbs = Math.max(1, ...rows.map((r) => Math.abs(num(r.pnl))));
-  return (
-    <div className="space-y-2.5">
-      {rows.map((r) => {
-        const v = num(r.pnl);
-        const up = v >= 0;
-        return (
-          <div key={r.symbol} className="flex items-center gap-3">
-            <span className="w-16 shrink-0 font-mono text-xs text-gray-600">{r.symbol}</span>
-            <div className="relative h-5 flex-1 rounded bg-gray-50">
-              <div
-                className={cn('absolute inset-y-0 rounded', up ? 'bg-emerald-500/80' : 'bg-red-500/80')}
-                style={{ left: 0, width: `${(Math.abs(v) / maxAbs) * 100}%` }}
-              />
-            </div>
-            <span className={cn('w-24 shrink-0 text-right text-xs font-semibold tabular-nums', pnlColor(v))}>
-              {amount(r.pnl, currency, { sign: true })}
-            </span>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------- page */
+const dayKey = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
 export default function PortalOverviewPage() {
   usePageTitle('Dashboard');
   const dash = usePortalResource(() => portalApi.dashboard(), demoDashboard);
   const ov = usePortalResource(() => portalApi.overview(), demoOverview);
 
-  const series = dash.data?.dailySeries ?? [];
+  const d = dash.data;
 
-  // Cumulative realised P/L curve over the window.
-  const equityPoints: ChartPoint[] = useMemo(() => {
-    let acc = 0;
-    return series.map((d) => {
-      acc += num(d.pnl);
-      return { label: d.date.slice(5), value: Number(acc.toFixed(2)) };
-    });
-  }, [series]);
+  const view = useMemo(() => {
+    if (!d) return null;
+    const { kpis, dailySeries, bySymbol, byBot } = d;
+    const ccy = kpis.currency;
+    const fmt = (n: number) => amount(n.toFixed(2), ccy, { sign: true });
 
-  // Monthly realised P/L bars.
-  const monthPoints: ChartPoint[] = useMemo(() => {
-    const m = new Map<string, number>();
-    for (const d of series) {
-      const key = d.date.slice(0, 7);
-      m.set(key, (m.get(key) ?? 0) + num(d.pnl));
+    const sumSince = (days: number) => {
+      const cut = dayKey(Date.now() - (days - 1) * DAY);
+      return dailySeries.filter((x) => x.date >= cut).reduce((t, x) => t + num(x.pnl), 0);
+    };
+
+    // Last 14 days P/L bars (signed).
+    const map = new Map(dailySeries.map((x) => [x.date, x]));
+    const today = new Date();
+    const todayMid = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+    const bars: BarPoint[] = [];
+    for (let i = 13; i >= 0; i--) {
+      const key = dayKey(todayMid - i * DAY);
+      bars.push({
+        label: key.slice(5),
+        value: num(map.get(key)?.pnl ?? '0'),
+      });
     }
-    return [...m.entries()].map(([key, v]) => {
-      const dt = new Date(key + '-01T00:00:00Z');
-      return {
-        label: dt.toLocaleDateString(undefined, { month: 'short' }),
-        value: Number(v.toFixed(2)),
-      };
-    });
-  }, [series]);
+
+    // Last 30 days heatmap cells.
+    const cells: HeatCell[] = [];
+    for (let i = 29; i >= 0; i--) {
+      const key = dayKey(todayMid - i * DAY);
+      const rec = map.get(key);
+      cells.push({ date: key, amount: num(rec?.pnl ?? '0'), count: rec?.trades ?? 0 });
+    }
+
+    const seg = (
+      rows: { label: string; value: number }[],
+    ): Segment[] =>
+      rows
+        .filter((r) => r.value > 0)
+        .sort((a, b) => b.value - a.value)
+        .map((r, i) => ({ ...r, color: BREAKDOWN_COLORS[i % BREAKDOWN_COLORS.length] }));
+
+    const bySymbolSeg = seg(bySymbol.map((r) => ({ label: r.symbol, value: Math.abs(num(r.pnl)) })));
+    const byBotSeg = seg(byBot.map((r) => ({ label: r.productName, value: Math.abs(num(r.totalPnl)) })));
+
+    const wins = Math.round(kpis.winRate * kpis.totalTrades);
+    const losses = Math.max(0, kpis.totalTrades - wins);
+    const outcomes: Segment[] = [
+      { label: 'Winning trades', value: wins, color: '#15733e' },
+      { label: 'Losing trades', value: losses, color: '#be2626' },
+    ];
+
+    return {
+      ccy,
+      fmt,
+      summary: {
+        today: num(kpis.dailyPnl),
+        week: sumSince(7),
+        month: sumSince(30),
+        all: num(kpis.totalPnl),
+      },
+      bars,
+      cells,
+      bySymbolSeg,
+      byBotSeg,
+      outcomes,
+    };
+  }, [d]);
 
   if (dash.loading || ov.loading) return <LoadingBlock label="Loading your dashboard…" />;
   if (dash.error) return <ErrorState message={dash.error} onRetry={dash.reload} />;
-  if (!dash.data) return null;
+  if (!d || !view) return null;
 
-  const { kpis, dailySeries, bySymbol, windowDays } = dash.data;
   const preview = dash.preview || ov.preview;
   const perf = ov.data?.performance ?? [];
 
@@ -180,107 +110,72 @@ export default function PortalOverviewPage() {
     <>
       {preview && <PreviewBanner />}
       <PortalHeader
-        title="Dashboard"
-        subtitle="Your live trading performance across every connected Expert Advisor."
+        title="Welcome back"
+        subtitle="Your dashboard"
         actions={
           <Link
             to="/app/accounts"
-            className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+            className="inline-flex items-center gap-2 rounded-lg bg-dash-700 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-dash-700/20 transition-colors hover:bg-dash-800"
           >
             Connect an account <ArrowRight className="h-4 w-4" />
           </Link>
         }
       />
 
-      {/* Headline KPIs */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <KpiTile
-          label="Total equity"
-          value={amount(kpis.totalEquity, kpis.currency)}
-          sub={`Balance ${amount(kpis.totalBalance, kpis.currency)}`}
+      {/* Summary + P/L statistics */}
+      <div className="grid gap-5 lg:grid-cols-3">
+        <SummaryCard
+          title="Summary"
+          subtitle="Your performance summary"
+          action={<FilterButton />}
+          items={[
+            { label: 'Profit / loss today', value: view.fmt(view.summary.today), tone: pnlColor(view.summary.today) },
+            { label: 'This week', value: view.fmt(view.summary.week), tone: pnlColor(view.summary.week) },
+            { label: 'This month', value: view.fmt(view.summary.month), tone: pnlColor(view.summary.month) },
+            { label: 'All time', value: view.fmt(view.summary.all), tone: pnlColor(view.summary.all), highlight: true },
+          ]}
         />
-        <KpiTile
-          label="Total profit / loss"
-          value={amount(kpis.totalPnl, kpis.currency, { sign: true })}
-          tone={pnlColor(kpis.totalPnl)}
-          sub={`${kpis.totalTrades.toLocaleString()} closed trades`}
-        />
-        <KpiTile
-          label="Profit / loss today"
-          value={amount(kpis.dailyPnl, kpis.currency, { sign: true })}
-          tone={pnlColor(kpis.dailyPnl)}
-          sub={
-            <span className={kpis.dailyRoiPct >= 0 ? 'text-emerald-600' : 'text-red-600'}>
-              {roi(kpis.dailyRoiPct)} on opening equity
-            </span>
-          }
-        />
-        <KpiTile
-          label="Win rate"
-          value={pct(kpis.winRate)}
-          sub={`${kpis.activeBots} active bot${kpis.activeBots === 1 ? '' : 's'} · ${kpis.openPositions} open`}
+        <BarChartCard
+          className="lg:col-span-2"
+          title="Statistics"
+          subtitle={`Last 14 days profit / loss`}
+          action={<FilterButton />}
+          data={view.bars}
+          format={(n) => amount(n.toFixed(2), view.ccy)}
+          signed
         />
       </div>
 
-      {/* Equity curve + monthly bars */}
-      <div className="mt-6 grid gap-4 lg:grid-cols-3">
-        <Card className="p-5 lg:col-span-2">
-          <div className="mb-3 flex items-center justify-between">
-            <div>
-              <h2 className="text-sm font-semibold text-gray-900">Cumulative profit / loss</h2>
-              <p className="text-xs text-gray-500">Realised, last {windowDays} days</p>
-            </div>
-            <span className={cn('text-sm font-bold tabular-nums', pnlColor(kpis.totalPnl))}>
-              {equityPoints.length ? amount(String(equityPoints[equityPoints.length - 1].value), kpis.currency, { sign: true }) : '—'}
-            </span>
-          </div>
-          {equityPoints.length ? (
-            <EquityCurve points={equityPoints} height={240} />
-          ) : (
-            <p className="py-10 text-center text-sm text-gray-400">No closed trades in this period yet.</p>
-          )}
-        </Card>
-
-        <Card className="p-5">
-          <h2 className="mb-1 text-sm font-semibold text-gray-900">Monthly profit / loss</h2>
-          <p className="mb-3 text-xs text-gray-500">Realised per calendar month</p>
-          {monthPoints.length ? (
-            <>
-              <PnlBars points={monthPoints} height={190} />
-              <div className="mt-1 flex justify-between px-1 text-[11px] text-gray-400">
-                {monthPoints.map((p, i) => (
-                  <span key={i}>{p.label}</span>
-                ))}
-              </div>
-            </>
-          ) : (
-            <p className="py-10 text-center text-sm text-gray-400">No data yet.</p>
-          )}
-        </Card>
+      {/* Breakdowns */}
+      <div className="mt-5 grid gap-5 lg:grid-cols-3">
+        <BreakdownCard
+          title="Statistics"
+          subtitle="Profit / loss by symbol"
+          action={<FilterButton />}
+          segments={view.bySymbolSeg}
+        />
+        <BreakdownCard
+          title="Statistics"
+          subtitle="Profit / loss by bot"
+          action={<FilterButton />}
+          segments={view.byBotSeg}
+        />
+        <BreakdownCard
+          title="Statistics"
+          subtitle="Trade outcomes"
+          action={<FilterButton />}
+          segments={view.outcomes}
+        />
       </div>
 
-      {/* Heatmap + by symbol */}
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
-        <Card className="p-5 lg:col-span-2">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-gray-900">Daily activity</h2>
-            <span className="flex items-center gap-2 text-[11px] text-gray-400">
-              Loss
-              <span className="h-2.5 w-2.5 rounded-sm" style={{ background: 'rgba(220,38,38,0.8)' }} />
-              <span className="h-2.5 w-2.5 rounded-sm bg-slate-100" />
-              <span className="h-2.5 w-2.5 rounded-sm" style={{ background: 'rgba(5,150,105,0.8)' }} />
-              Profit
-            </span>
-          </div>
-          <Heatmap series={dailySeries} />
-        </Card>
-
-        <Card className="p-5">
-          <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold text-gray-900">
-            <Layers className="h-4 w-4 text-gray-400" /> Profit / loss by symbol
-          </h2>
-          <SymbolBars rows={bySymbol} currency={kpis.currency} />
-        </Card>
+      {/* Heatmap */}
+      <div className="mt-5">
+        <HeatmapCard
+          title="Statistics"
+          subtitle="Last 30 days activity heat map"
+          cells={view.cells}
+          format={(n) => amount(n.toFixed(2), view.ccy)}
+        />
       </div>
 
       {/* Per-bot statements */}
@@ -294,7 +189,7 @@ export default function PortalOverviewPage() {
           action={
             <Link
               to="/app/accounts"
-              className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+              className="inline-flex items-center gap-2 rounded-lg bg-dash-700 px-4 py-2 text-sm font-semibold text-white hover:bg-dash-800"
             >
               Connect an account
             </Link>
@@ -307,7 +202,7 @@ export default function PortalOverviewPage() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="grid h-8 w-8 shrink-0 place-content-center rounded-lg bg-brand-50 text-brand-700">
+                    <span className="grid h-8 w-8 shrink-0 place-content-center rounded-lg bg-dash-50 text-dash-700">
                       <Bot className="h-4 w-4" />
                     </span>
                     <h3 className="truncate font-semibold text-gray-900">{p.productName}</h3>
@@ -341,10 +236,10 @@ export default function PortalOverviewPage() {
                   { label: 'P/L today', value: amount(p.dailyPnl, p.currency, { sign: true }), tone: pnlColor(p.dailyPnl) },
                   { label: 'Total P/L', value: amount(p.totalPnl, p.currency, { sign: true }), tone: pnlColor(p.totalPnl) },
                   { label: 'Win rate', value: pct(p.winRate) },
-                ].map((s) => (
-                  <div key={s.label}>
-                    <dt className="text-xs text-gray-500">{s.label}</dt>
-                    <dd className={cn('mt-0.5 text-sm font-semibold text-gray-900', s.tone)}>{s.value}</dd>
+                ].map((st) => (
+                  <div key={st.label}>
+                    <dt className="text-xs text-gray-500">{st.label}</dt>
+                    <dd className={cn('mt-0.5 text-sm font-semibold text-gray-900', st.tone)}>{st.value}</dd>
                   </div>
                 ))}
               </dl>
@@ -355,7 +250,7 @@ export default function PortalOverviewPage() {
                 </span>
                 <Link
                   to={`/app/bots/${p.licenseId}`}
-                  className="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-800"
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-dash-700 hover:text-dash-800"
                 >
                   Trade statement <ArrowRight className="h-4 w-4" />
                 </Link>

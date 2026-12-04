@@ -15,6 +15,53 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   );
 }
 
+/**
+ * A card with a standard header band (title, optional subtitle/icon/actions) and
+ * a padded body. The one pattern every dashboard panel uses, so headers line up
+ * and nobody re-rolls a slightly different one per page.
+ */
+export function SectionCard({
+  title,
+  subtitle,
+  icon,
+  actions,
+  children,
+  className,
+  bodyClassName,
+  bare,
+}: {
+  title?: ReactNode;
+  subtitle?: ReactNode;
+  icon?: ReactNode;
+  actions?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  /** Override the default `p-5` body padding (e.g. for a flush table). */
+  bodyClassName?: string;
+  /** Render the body with no padding wrapper (caller controls layout). */
+  bare?: boolean;
+}) {
+  return (
+    <Card className={cn('flex flex-col', className)}>
+      {(title || actions) && (
+        <div className="flex items-start justify-between gap-3 border-b border-gray-100 px-5 py-4">
+          <div className="min-w-0">
+            {title && (
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+                {icon && <span className="text-dash-600">{icon}</span>}
+                {title}
+              </h2>
+            )}
+            {subtitle && <p className="mt-0.5 text-xs text-gray-500">{subtitle}</p>}
+          </div>
+          {actions && <div className="shrink-0">{actions}</div>}
+        </div>
+      )}
+      {bare ? children : <div className={cn('flex-1 p-5', bodyClassName)}>{children}</div>}
+    </Card>
+  );
+}
+
 export function Spinner({ className }: { className?: string }) {
   return <Loader2 className={cn('h-5 w-5 animate-spin text-gray-400', className)} />;
 }
@@ -132,7 +179,7 @@ export function Avatar({ name, className }: { name: string; className?: string }
   return (
     <span
       className={cn(
-        'grid shrink-0 place-content-center rounded-full bg-brand-100 font-semibold text-brand-700',
+        'grid shrink-0 place-content-center rounded-full bg-dash-100 font-semibold text-dash-700',
         className,
       )}
     >

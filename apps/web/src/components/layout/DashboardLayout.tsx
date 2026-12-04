@@ -108,7 +108,7 @@ function UserMenu() {
         <div className="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
           <div className="border-b border-gray-100 px-4 py-3">
             <div className="truncate text-sm font-medium text-gray-800">{user?.email}</div>
-            <div className="text-xs text-brand-700">{user?.role}</div>
+            <div className="text-xs text-dash-700">{user?.role}</div>
           </div>
           <button
             onClick={() => {
@@ -265,7 +265,7 @@ export default function DashboardLayout() {
                           'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                           collapsed && 'md:justify-center md:px-2',
                           isActive
-                            ? 'bg-brand-50 text-brand-700'
+                            ? 'bg-dash-50 font-semibold text-dash-700'
                             : 'text-gray-600 hover:bg-gray-100',
                         )
                       }
@@ -326,7 +326,7 @@ export default function DashboardLayout() {
             <Suspense
               fallback={
                 <div className="grid min-h-[40vh] place-content-center">
-                  <div className="h-7 w-7 animate-spin rounded-full border-2 border-gray-200 border-t-brand-600" />
+                  <div className="h-7 w-7 animate-spin rounded-full border-2 border-gray-200 border-t-dash-600" />
                 </div>
               }
             >

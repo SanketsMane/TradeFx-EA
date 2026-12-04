@@ -1,210 +1,181 @@
-import { type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
-import { Activity, ArrowRight, HeartPulse } from 'lucide-react';
+import { useMemo } from 'react';
 import { PageHeader } from '@/components/layout/DashboardLayout';
+import { ErrorState, LoadingBlock } from '@/components/ui/misc';
 import {
-  Badge,
-  Card,
-  EmptyState,
-  ErrorState,
-  LoadingBlock,
-  StatCard,
-} from '@/components/ui/misc';
+  BarChartCard,
+  BreakdownCard,
+  BREAKDOWN_COLORS,
+  FilterButton,
+  HeatmapCard,
+  SummaryCard,
+  type BarPoint,
+  type HeatCell,
+  type Segment,
+} from '@/components/dashboard/widgets';
 import { useAsync } from '@/hooks/useAsync';
-import {
-  accountsApi,
-  copierApi,
-  monitoringApi,
-  reportsApi,
-  usersApi,
-  type CopyEvent,
-} from '@/lib/api';
-import { money, num, pct, pnlColor } from '@/lib/format';
+import { adminOrdersApi, formatMoney, getUser, type AdminOrder } from '@/lib/api';
 
-function MiniStat({ label, value, tone }: { label: string; value: ReactNode; tone?: string }) {
-  return (
-    <div className="rounded-lg border border-gray-100 bg-gray-50/70 p-4">
-      <div className="text-xs font-medium text-gray-500">{label}</div>
-      <div className={`mt-1.5 text-xl font-semibold tabular-nums ${tone ?? 'text-gray-900'}`}>
-        {value}
-      </div>
-    </div>
-  );
+const DAY = 86_400_000;
+const PAID = new Set(['PAID', 'FULFILLED']);
+
+function startOfToday() {
+  const n = new Date();
+  return new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
 }
+function startOfWeek() {
+  const n = new Date();
+  const d = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  const dow = (d.getDay() + 6) % 7; // Monday = 0
+  return d.getTime() - dow * DAY;
+}
+function startOfMonth() {
+  const n = new Date();
+  return new Date(n.getFullYear(), n.getMonth(), 1).getTime();
+}
+const orderTime = (o: AdminOrder) => new Date(o.paidAt ?? o.createdAt).getTime();
+const localDay = (ms: number) => {
+  const d = new Date(ms);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+};
 
 export default function OverviewPage() {
-  const { data, loading, error, reload } = useAsync(async () => {
-    const [accounts, copiers, overview] = await Promise.all([
-      accountsApi.list(),
-      copierApi.list(),
-      reportsApi.overview().catch(() => null),
-    ]);
-    const [eventLists, snapshots] = await Promise.all([
-      Promise.all(copiers.map((c) => monitoringApi.copierEvents(c.id, 20).catch(() => []))),
-      Promise.all(accounts.map((a) => monitoringApi.snapshot(a.id).catch(() => null))),
-    ]);
-    const recent = eventLists
-      .flat()
-      .sort((a, b) => b.ts.localeCompare(a.ts))
-      .slice(0, 8);
-    return { accounts, copiers, overview, recent, snapshots };
-  }, []);
+  const { data, loading, error, reload } = useAsync(() => adminOrdersApi.list(), []);
+  const orders = useMemo(() => data ?? [], [data]);
 
-  const platform = useAsync(() => usersApi.stats(), []);
+  const view = useMemo(() => {
+    const paid = orders.filter((o) => PAID.has(o.status));
 
-  if (loading) return <LoadingBlock />;
-  if (error || !data) return <ErrorState message={error ?? 'Failed to load'} onRetry={reload} />;
+    // Primary currency = the one with the most paid orders (revenue totals must
+    // not be summed across currencies).
+    const ccyCounts = new Map<string, number>();
+    for (const o of paid) ccyCounts.set(o.currency, (ccyCounts.get(o.currency) ?? 0) + 1);
+    const currency = [...ccyCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'USD';
+    const inCcy = paid.filter((o) => o.currency === currency);
+    const money = (n: number) => formatMoney(n.toFixed(2), currency);
 
-  const { accounts, copiers, overview, recent, snapshots } = data;
-  const connected = accounts.filter((a) => a.status === 'CONNECTED').length;
-  const errored = accounts.filter((a) => a.status === 'ERROR').length;
-  const activeCopiers = copiers.filter((c) => c.enabled).length;
-  const receivers = copiers.reduce((n, c) => n + c._count.subscriptions, 0);
-  const copierName = (id: string | null) => copiers.find((c) => c.id === id)?.name ?? '—';
+    const sumSince = (since: number) =>
+      inCcy.reduce((t, o) => (orderTime(o) >= since ? t + Number(o.total) : t), 0);
+    const summary = {
+      today: sumSince(startOfToday()),
+      week: sumSince(startOfWeek()),
+      month: sumSince(startOfMonth()),
+      all: inCcy.reduce((t, o) => t + Number(o.total), 0),
+    };
 
-  const s = overview?.summary;
-  const realized = s?.realizedPnl ?? '0';
-  const totalEquity = snapshots.reduce((t, snap) => t + (snap ? num(snap.equity) : 0), 0);
-  const hasEquity = snapshots.some((snap) => snap != null);
+    // Last 14 days revenue, bucketed by day.
+    const today = localDay(Date.now());
+    const bars: BarPoint[] = [];
+    for (let i = 13; i >= 0; i--) {
+      const day = today - i * DAY;
+      const value = inCcy.reduce((t, o) => (localDay(orderTime(o)) === day ? t + Number(o.total) : t), 0);
+      bars.push({
+        label: new Date(day).toLocaleDateString(undefined, { day: '2-digit', month: 'short' }),
+        value,
+      });
+    }
 
-  // Health: red if any account errored, stable if actively copying on connected
-  // accounts, otherwise idle.
-  const health = errored > 0
-    ? { tone: 'red' as const, label: 'Attention', dot: 'bg-red-500' }
-    : activeCopiers > 0 && connected > 0
-      ? { tone: 'green' as const, label: 'Stable', dot: 'bg-emerald-500' }
-      : { tone: 'gray' as const, label: 'Idle', dot: 'bg-gray-400' };
+    // Last 30 days heatmap cells (amount + count).
+    const start30 = today - 29 * DAY;
+    const heat = new Map<string, { amount: number; count: number }>();
+    for (let i = 0; i < 30; i++) {
+      const d = new Date(start30 + i * DAY);
+      heat.set(d.toISOString().slice(0, 10), { amount: 0, count: 0 });
+    }
+    for (const o of inCcy) {
+      const key = new Date(localDay(orderTime(o))).toISOString().slice(0, 10);
+      const rec = heat.get(key);
+      if (rec) {
+        rec.amount += Number(o.total);
+        rec.count += 1;
+      }
+    }
+    const cells: HeatCell[] = [...heat.entries()].map(([date, v]) => ({ date, ...v }));
+
+    // Breakdown: revenue by product, by currency, orders by status.
+    const byField = (rows: AdminOrder[], key: (o: AdminOrder) => string, val: (o: AdminOrder) => number) => {
+      const m = new Map<string, number>();
+      for (const o of rows) m.set(key(o), (m.get(key(o)) ?? 0) + val(o));
+      return [...m.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([label, value], i) => ({ label, value, color: BREAKDOWN_COLORS[i % BREAKDOWN_COLORS.length] }) as Segment);
+    };
+
+    const byType = byField(inCcy, (o) => o.productName, (o) => Number(o.total));
+    const byCurrency = byField(paid, (o) => o.currency, (o) => Number(o.total));
+    const byStatus = byField(
+      orders,
+      (o) => o.status.replace(/_/g, ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase()),
+      () => 1,
+    );
+
+    return { currency, money, summary, bars, cells, byType, byCurrency, byStatus };
+  }, [orders]);
+
+  if (loading) return <LoadingBlock label="Loading your dashboard…" />;
+  if (error) return <ErrorState message={error} onRetry={reload} />;
+
+  const name = (getUser()?.email ?? '').split('@')[0];
 
   return (
     <>
-      <PageHeader title="Dashboard" subtitle="Platform health, customers and execution at a glance." />
+      <PageHeader
+        title={name ? `Welcome back, ${name}` : 'Welcome back'}
+        subtitle="Your dashboard"
+      />
 
-      {/* Unanswered quotations are lost revenue, so they lead the page. */}
-      {(platform.data?.openQuotes ?? 0) > 0 && (
-        <Link
-          to="/dashboard/quotes"
-          className="mb-6 flex items-center justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 transition-colors hover:bg-amber-100"
-        >
-          <div>
-            <div className="text-sm font-semibold text-amber-900">
-              {platform.data?.openQuotes} quotation
-              {platform.data?.openQuotes === 1 ? '' : 's'} waiting for a reply
-            </div>
-            <div className="mt-0.5 text-xs text-amber-800">
-              A customer is waiting on a price before they can buy.
-            </div>
-          </div>
-          <span className="shrink-0 text-sm font-semibold text-amber-900">Open inbox &rarr;</span>
-        </Link>
-      )}
-
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
-        <StatCard
-          label="Customers"
-          value={platform.data?.customers ?? '—'}
-          sub={`${platform.data?.activeCustomers ?? 0} active`}
+      {/* Summary + revenue statistics */}
+      <div className="grid gap-5 lg:grid-cols-3">
+        <SummaryCard
+          title="Summary"
+          subtitle="Your revenue summary"
+          action={<FilterButton />}
+          items={[
+            { label: 'Today revenue', value: view.money(view.summary.today) },
+            { label: 'This week revenue', value: view.money(view.summary.week) },
+            { label: 'This month revenue', value: view.money(view.summary.month) },
+            { label: 'All time revenue', value: view.money(view.summary.all), highlight: true },
+          ]}
         />
-        <StatCard
-          label="Active licences"
-          value={platform.data?.activeLicenses ?? '—'}
-          sub={`${platform.data?.licenses ?? 0} issued in total`}
-        />
-        <StatCard label="Accounts" value={accounts.length} sub={`${connected} connected`} />
-        <StatCard label="EA Masters" value={copiers.length} sub={`${activeCopiers} active`} />
-        <StatCard label="Client accounts" value={receivers} sub="attached to a master" />
-        <StatCard
-          label="Realized P/L"
-          value={<span className={pnlColor(realized)}>{money(realized, { sign: true })}</span>}
-          sub={`${s?.closed ?? 0} closed · ${pct(s?.winRate)} win rate`}
+        <BarChartCard
+          className="lg:col-span-2"
+          title="Statistics"
+          subtitle="Last 14 days revenue statistics"
+          action={<FilterButton />}
+          data={view.bars}
+          format={(n) => view.money(n)}
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="p-6">
-          <div className="mb-4 flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sm font-semibold text-gray-800">
-              <HeartPulse className="h-4 w-4 text-brand-600" /> Performance
-            </div>
-            <Badge tone={health.tone}>
-              <span className={`h-1.5 w-1.5 rounded-full ${health.dot}`} /> {health.label}
-            </Badge>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <MiniStat label="Trades (closed)" value={s?.closed ?? 0} />
-            <MiniStat label="Win rate" value={pct(s?.winRate)} />
-            <MiniStat
-              label="Max drawdown"
-              value={money(s?.maxDrawdown)}
-              tone={num(s?.maxDrawdown) > 0 ? 'text-red-600' : undefined}
-            />
-            <MiniStat label="Avg latency" value={s?.avgLatencyMs != null ? `${s.avgLatencyMs} ms` : '—'} />
-            <MiniStat label="Volume" value={`${money(s?.volumeLots)} lots`} />
-            <MiniStat
-              label="Total equity"
-              value={hasEquity ? money(totalEquity) : '—'}
-            />
-          </div>
-          {errored > 0 && (
-            <p className="mt-3 text-xs text-red-600">
-              {errored} account{errored > 1 ? 's are' : ' is'} in an error state — check Accounts.
-            </p>
-          )}
-        </Card>
+      {/* Breakdowns */}
+      <div className="mt-5 grid gap-5 lg:grid-cols-3">
+        <BreakdownCard
+          title="Statistics"
+          subtitle="Revenue by product"
+          action={<FilterButton />}
+          segments={view.byType}
+        />
+        <BreakdownCard
+          title="Statistics"
+          subtitle="Revenue by currency"
+          action={<FilterButton />}
+          segments={view.byCurrency}
+        />
+        <BreakdownCard
+          title="Statistics"
+          subtitle="Orders by status"
+          action={<FilterButton />}
+          segments={view.byStatus}
+        />
+      </div>
 
-        <Card>
-          <div className="flex items-center justify-between border-b border-gray-100 p-4">
-            <div className="flex items-center gap-2 text-sm font-semibold text-gray-800">
-              <Activity className="h-4 w-4 text-brand-600" /> Recent Copy Activity
-            </div>
-            <Link
-              to="/dashboard/monitor"
-              className="inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-800"
-            >
-              Live monitor <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-          {recent.length === 0 ? (
-            <EmptyState
-              icon={<Activity className="h-10 w-10" />}
-              title="No activity yet"
-              description="Copy events appear here as trades are mirrored."
-            />
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-gray-100 text-left text-xs font-medium uppercase tracking-wide text-gray-400">
-                    <th className="px-4 py-2.5">Master</th>
-                    <th className="px-4 py-2.5">Symbol</th>
-                    <th className="px-4 py-2.5">Action</th>
-                    <th className="px-4 py-2.5 text-right">P/L</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recent.map((e: CopyEvent) => (
-                    <tr key={e.id} className="border-b border-gray-50">
-                      <td className="px-4 py-2.5 text-gray-700">{copierName(e.copierConfigId)}</td>
-                      <td className="px-4 py-2.5 font-medium text-gray-800">{e.symbol}</td>
-                      <td className="px-4 py-2.5">
-                        <Badge tone={e.action === 'OPEN' ? 'green' : 'gray'}>{e.action}</Badge>
-                      </td>
-                      <td className="px-4 py-2.5 text-right">
-                        {e.pnl != null ? (
-                          <span className={Number(e.pnl) >= 0 ? 'text-emerald-600' : 'text-red-600'}>
-                            {Number(e.pnl) >= 0 ? '+' : ''}
-                            {e.pnl}
-                          </span>
-                        ) : (
-                          <span className="text-gray-300">—</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </Card>
+      {/* Heatmap */}
+      <div className="mt-5">
+        <HeatmapCard
+          title="Statistics"
+          subtitle="Last 30 days revenue heat map"
+          cells={view.cells}
+          format={(n) => view.money(n)}
+        />
       </div>
     </>
   );

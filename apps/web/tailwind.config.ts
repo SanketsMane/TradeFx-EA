@@ -36,6 +36,24 @@ export default {
           900: '#772c12',
         },
         /*
+         * Dashboard accent — the blue from the reference design (OxaPay-style).
+         * Used only inside the authenticated dashboards (/dashboard, /app); the
+         * marketing site keeps brand orange.
+         *   700 = primary (#2938C9)  ·  500 = secondary (#3478F6)  ·  100 = light tint
+         */
+        dash: {
+          50: '#EEF3FF',
+          100: '#E7F0FF',
+          200: '#CBD9FB',
+          300: '#A9C2F7',
+          400: '#6E98F2',
+          500: '#3478F6',
+          600: '#2E54D4',
+          700: '#2938C9',
+          800: '#2230A0',
+          900: '#1E2A82',
+        },
+        /*
          * Public site, light and dark. Values live in index.css.
          *
          *   page, sunk, panel, raise   surfaces, back to front

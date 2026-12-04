@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
+  ArrowRight,
   Bot,
   Building2,
   ChevronDown,
@@ -245,7 +246,9 @@ export default function PortalLayout() {
                         cn(
                           'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                           collapsed && 'md:justify-center md:px-2',
-                          isActive ? 'bg-brand-50 text-brand-700' : 'text-gray-600 hover:bg-gray-100',
+                          isActive
+                            ? 'bg-dash-50 font-semibold text-dash-700'
+                            : 'text-gray-600 hover:bg-gray-100',
                         )
                       }
                     >
@@ -268,7 +271,9 @@ export default function PortalLayout() {
                     cn(
                       'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                       collapsed && 'md:justify-center md:px-2',
-                      isActive ? 'bg-brand-50 text-brand-700' : 'text-gray-600 hover:bg-gray-100',
+                      isActive
+                        ? 'bg-dash-50 font-semibold text-dash-700'
+                        : 'text-gray-600 hover:bg-gray-100',
                     )
                   }
                 >
@@ -276,6 +281,28 @@ export default function PortalLayout() {
                   <span className={cn(collapsed && 'md:hidden')}>{item.label}</span>
                 </NavLink>
               ))}
+            </div>
+
+            {/* Account-manager card: our team is the product's human face. */}
+            <div
+              className={cn(
+                '!mt-6 rounded-xl border border-dash-100 bg-dash-50/60 p-4',
+                collapsed && 'md:hidden',
+              )}
+            >
+              <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+                <LifeBuoy className="h-4 w-4 text-dash-600" /> Need a hand?
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-gray-600">
+                We usually reply within minutes on Telegram.
+              </p>
+              <Link
+                to="/app/support"
+                onClick={() => setMobileOpen(false)}
+                className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-dash-700 hover:text-dash-800"
+              >
+                Contact support <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
           </nav>
         </aside>
@@ -328,7 +355,7 @@ export default function PortalLayout() {
             <Suspense
               fallback={
                 <div className="grid min-h-[40vh] place-content-center">
-                  <div className="h-7 w-7 animate-spin rounded-full border-2 border-gray-200 border-t-brand-600" />
+                  <div className="h-7 w-7 animate-spin rounded-full border-2 border-gray-200 border-t-dash-600" />
                 </div>
               }
             >
