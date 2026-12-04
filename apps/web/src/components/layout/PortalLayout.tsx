@@ -2,7 +2,7 @@ import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
-  Bot,
+  BrainCircuit,
   Building2,
   ChevronDown,
   Info,
@@ -79,7 +79,7 @@ const groups: { label: string; items: NavItem[] }[] = [
     label: 'Trading',
     items: [
       { to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true },
-      { to: '/app/bots', label: 'My EA', icon: Bot },
+      { to: '/app/bots', label: 'My EA', icon: BrainCircuit },
       { to: '/app/accounts', label: 'Activation', icon: Rocket },
     ],
   },
