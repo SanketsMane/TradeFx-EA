@@ -879,6 +879,24 @@ export interface LicenseFiles {
   files: LicenseFile[];
 }
 
+/** The EA user agreement + whether the current customer has accepted it. */
+export interface AgreementStatus {
+  version: string;
+  title: string;
+  clauses: string[];
+  accepted: boolean;
+  acceptedAt: string | null;
+}
+
+/** One signed agreement, for the admin list. */
+export interface AgreementRecord {
+  id: string;
+  version: string;
+  acceptedAt: string;
+  ip: string | null;
+  user: { id: string; email: string; fullName: string | null };
+}
+
 /** Headline numbers for one active Expert Advisor. All money as decimal strings. */
 export interface EaPerformance {
   licenseId: string;
@@ -1024,6 +1042,13 @@ export const portalApi = {
   }) => apiFetch<AccountMini>('/portal/accounts', { method: 'POST', body: JSON.stringify(input) }),
   unlinkAccount: (id: string) => apiFetch<void>(`/portal/accounts/${id}`, { method: 'DELETE' }),
   brokers: () => apiFetch<BrokerOffer[]>('/portal/brokers'),
+
+  // --- User agreement (must be accepted before any download) ---
+  agreement: () => apiFetch<AgreementStatus>('/agreements/me'),
+  acceptAgreement: () =>
+    apiFetch<{ accepted: boolean; version: string; acceptedAt: string }>('/agreements/accept', {
+      method: 'POST',
+    }),
 
   // --- Expert Advisor activation (self-installed model) ---
   activationOverview: () => apiFetch<ActivationOverview>('/portal/activation'),
@@ -1171,6 +1196,11 @@ export interface PriceQuote {
   total: string;
   lineItems: PriceQuoteLine[];
 }
+
+/** Staff: all signed user agreements (admin Agreements page). */
+export const adminAgreementsApi = {
+  list: () => apiFetch<AgreementRecord[]>('/agreements'),
+};
 
 export const pricingApi = {
   /** Public: active product prices for the marketing site + checkout. */

@@ -28,6 +28,7 @@ import { OxapayModule } from './oxapay/oxapay.module';
 import { CheckoutModule } from './checkout/checkout.module';
 import { VpsModule } from './vps/vps.module';
 import { AnnouncementsModule } from './announcements/announcements.module';
+import { AgreementsModule } from './agreements/agreements.module';
 import { ShowcaseModule } from './showcase/showcase.module';
 import { HealthModule } from './health/health.module';
 import { EaModule } from './ea/ea.module';
@@ -68,6 +69,7 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
     CheckoutModule,
     VpsModule,
     AnnouncementsModule,
+    AgreementsModule,
     ShowcaseModule,
     HealthModule,
     EaModule,

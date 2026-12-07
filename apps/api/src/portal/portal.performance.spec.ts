@@ -44,6 +44,7 @@ function serviceWith(opts: {
     {} as never, // copiers
     {} as never, // config
     {} as never, // notifications
+    {} as never, // agreements
   );
   return { svc, prisma };
 }

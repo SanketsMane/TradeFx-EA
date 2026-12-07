@@ -37,6 +37,7 @@ function serviceWith(tx: {
     {} as never, // copiers
     {} as never, // config
     notifications as never,
+    { hasAccepted: jest.fn().mockResolvedValue(true) } as never, // agreements
   );
   return { svc, txDouble };
 }

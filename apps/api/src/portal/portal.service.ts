@@ -23,6 +23,7 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { isOnline, serializeEaTrade, startOfTodayUtc, sumProfit } from '../common/ea-metrics';
 import { AccountsService } from '../accounts/accounts.service';
 import { CopiersService } from '../copiers/copiers.service';
+import { AgreementsService } from '../agreements/agreements.service';
 import { Actor } from '../common/scope';
 import { ProductSlug, isProductSlug, productName } from '../common/catalog';
 import { RELEASES, presetLabel } from '../common/releases';
@@ -104,6 +105,7 @@ export class PortalService {
     private readonly copiers: CopiersService,
     private readonly config: ConfigService,
     private readonly notifications: NotificationsService,
+    private readonly agreements: AgreementsService,
   ) {}
 
   // -------------------------------------------------------------------------
@@ -192,6 +194,10 @@ export class PortalService {
     const license = await this.ownedLicense(id, actor);
     if (license.status === LicenseStatus.REVOKED) {
       throw new ForbiddenException('That licence has been revoked.');
+    }
+    // Every download is gated behind the signed User Agreement & Risk Disclosure.
+    if (!(await this.agreements.hasAccepted(actor.sub))) {
+      throw new ForbiddenException('Please accept the User Agreement before downloading.');
     }
     const rel = RELEASES[license.productSlug as ProductSlug];
     if (!rel) throw new NotFoundException('No downloads are available for this product yet.');

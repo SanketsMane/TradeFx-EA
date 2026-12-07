@@ -46,6 +46,7 @@ const UsersPage = lazy(() => import('./pages/dashboard/UsersPage'));
 const UserDetailPage = lazy(() => import('./pages/dashboard/UserDetailPage'));
 const QuotesPage = lazy(() => import('./pages/dashboard/QuotesPage'));
 const LicensesPage = lazy(() => import('./pages/dashboard/LicensesPage'));
+const AgreementsPage = lazy(() => import('./pages/dashboard/AgreementsPage'));
 const PricingPage = lazy(() => import('./pages/dashboard/PricingPage'));
 const CouponsPage = lazy(() => import('./pages/dashboard/CouponsPage'));
 const PaymentsPage = lazy(() => import('./pages/dashboard/PaymentsPage'));
@@ -197,6 +198,7 @@ export default function App() {
           <Route path="users/:id" element={<UserDetailPage />} />
           <Route path="quotes" element={<QuotesPage />} />
           <Route path="licenses" element={<LicensesPage />} />
+          <Route path="agreements" element={<AgreementsPage />} />
           <Route path="pricing" element={<PricingPage />} />
           <Route path="coupons" element={<CouponsPage />} />
           <Route path="brokers" element={<BrokersPage />} />

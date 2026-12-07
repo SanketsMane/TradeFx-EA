@@ -114,11 +114,31 @@ model User {
   vpsServices    VpsService[]   @relation("VpsOwner")
   announcements  Announcement[] @relation("AnnouncementAuthor")
   couponsCreated Coupon[]       @relation("CouponCreator")
+  agreementAcceptances AgreementAcceptance[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@map("users")
+}
+
+/// A customer's acceptance of the EA User Agreement & Risk Disclosure. Required
+/// (server-enforced) before any licence file can be downloaded. Append-only:
+/// one row per (user, agreement version); editing the agreement bumps the
+/// version and the customer must accept again.
+model AgreementAcceptance {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The agreement version the user accepted (see common/agreement.ts).
+  version    String
+  acceptedAt DateTime @default(now())
+  ip         String?
+  userAgent  String?
+
+  @@unique([userId, version])
+  @@index([acceptedAt])
+  @@map("agreement_acceptances")
 }
 
 /// One row per signed-in device/session (refresh-token backed).

@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Download, FileCog, FileText, Loader2, Package } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
-import { portalApi, type LicenseFile, type LicenseFiles } from '@/lib/api';
+import AgreementDialog from '@/components/portal/AgreementDialog';
+import { portalApi, type AgreementStatus, type LicenseFile, type LicenseFiles } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
 function fmtBytes(b: number): string {
@@ -20,6 +21,9 @@ export default function LicenseDownloads({ licenseId }: { licenseId: string }) {
   const [data, setData] = useState<LicenseFiles | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
+  const [agreement, setAgreement] = useState<AgreementStatus | null>(null);
+  const [showAgreement, setShowAgreement] = useState(false);
+  const pending = useRef<LicenseFile | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -34,7 +38,19 @@ export default function LicenseDownloads({ licenseId }: { licenseId: string }) {
     };
   }, [licenseId]);
 
-  const download = async (f: LicenseFile) => {
+  // Agreement must be accepted before any download (also enforced server-side).
+  useEffect(() => {
+    let alive = true;
+    portalApi
+      .agreement()
+      .then((a) => alive && setAgreement(a))
+      .catch(() => alive && setAgreement(null));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const runDownload = async (f: LicenseFile) => {
     setBusy(f.key);
     try {
       await portalApi.downloadLicenseFile(licenseId, f.filename);
@@ -43,6 +59,24 @@ export default function LicenseDownloads({ licenseId }: { licenseId: string }) {
     } finally {
       setBusy(null);
     }
+  };
+
+  const download = (f: LicenseFile) => {
+    // Gate every download behind the signed agreement.
+    if (agreement && !agreement.accepted) {
+      pending.current = f;
+      setShowAgreement(true);
+      return;
+    }
+    void runDownload(f);
+  };
+
+  const onAccepted = () => {
+    setAgreement((a) => (a ? { ...a, accepted: true } : a));
+    setShowAgreement(false);
+    const f = pending.current;
+    pending.current = null;
+    if (f) void runDownload(f);
   };
 
   if (loading) {
@@ -68,7 +102,8 @@ export default function LicenseDownloads({ licenseId }: { licenseId: string }) {
   }
 
   return (
-    <div className="space-y-3">
+    <>
+      <div className="space-y-3">
       {ea && (
         <button
           type="button"
@@ -161,6 +196,16 @@ export default function LicenseDownloads({ licenseId }: { licenseId: string }) {
           </ul>
         </div>
       )}
-    </div>
+      </div>
+
+      {agreement && (
+        <AgreementDialog
+          open={showAgreement}
+          onClose={() => setShowAgreement(false)}
+          agreement={agreement}
+          onAccepted={onAccepted}
+        />
+      )}
+    </>
   );
 }
