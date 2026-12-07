@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { ArrowRight, Bot, CircleCheck, Rocket, ShoppingBag } from 'lucide-react';
+import { ArrowRight, Bot, CircleCheck, Download, Rocket, ShoppingBag } from 'lucide-react';
 import { PortalHeader, PreviewBanner } from '@/components/layout/PortalLayout';
 import { Card, EmptyState, ErrorState, LoadingBlock } from '@/components/ui/misc';
 import LicenseCode from '@/components/portal/LicenseCode';
@@ -126,20 +126,38 @@ export default function MyExpertAdvisorsPage() {
 
                   <div className="shrink-0 sm:self-center">
                     {lic.eaActivation ? (
-                      <Link
-                        to={`/app/bots/${lic.id}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
-                      >
-                        Trade statement <ArrowRight className="h-4 w-4" />
-                      </Link>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setActive(lic)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
+                        >
+                          <Download className="h-4 w-4" /> Download files
+                        </button>
+                        <Link
+                          to={`/app/bots/${lic.id}`}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
+                        >
+                          Trade statement <ArrowRight className="h-4 w-4" />
+                        </Link>
+                      </div>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => setActive(lic)}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
-                      >
-                        <Rocket className="h-4 w-4" /> Activate
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setActive(lic)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
+                        >
+                          <Download className="h-4 w-4" /> Download files
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setActive(lic)}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+                        >
+                          <Rocket className="h-4 w-4" /> Activate
+                        </button>
+                      </div>
                     )}
                   </div>
                 </div>

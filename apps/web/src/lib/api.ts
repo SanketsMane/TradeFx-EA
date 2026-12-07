@@ -862,13 +862,15 @@ export interface EaLicense {
   eaActivation: EaLicenseActivation | null;
 }
 
-/** A downloadable file for a licence — the EA binary or a preset. */
+/** A downloadable file for a licence — the EA binary, a preset, or the member guide. */
 export interface LicenseFile {
   key: string;
   filename: string;
   label: string;
-  kind: 'ea' | 'preset';
+  kind: 'ea' | 'preset' | 'guide';
   bytes: number;
+  /** True for the preset flagged as the recommended starter. */
+  recommended?: boolean;
 }
 
 export interface LicenseFiles {

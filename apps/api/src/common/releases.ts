@@ -15,6 +15,10 @@ export interface ProductRelease {
   eaFile: string;
   /** Subfolder of `dir` holding the .set preset files. */
   presetsSubdir: string;
+  /** Optional member guide PDF filename inside `dir` (shown as a download when present). */
+  guideFile?: string;
+  /** Optional preset filename to flag as the recommended starter preset. */
+  recommendedPreset?: string;
 }
 
 export const RELEASES: Partial<Record<ProductSlug, ProductRelease>> = {
@@ -23,6 +27,8 @@ export const RELEASES: Partial<Record<ProductSlug, ProductRelease>> = {
     dir: 'investor/v1.11',
     eaFile: 'SanketsGold.ex5',
     presetsSubdir: 'presets',
+    guideFile: 'TradeFx-Member-Guide.pdf',
+    recommendedPreset: 'SanketsGold_1000_Growth_1.5pct.set',
   },
 };
 

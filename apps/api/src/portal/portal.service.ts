@@ -34,8 +34,10 @@ export interface LicenseFileMeta {
   key: string;
   filename: string;
   label: string;
-  kind: 'ea' | 'preset';
+  kind: 'ea' | 'preset' | 'guide';
   bytes: number;
+  /** True for the preset flagged as the recommended starter. */
+  recommended?: boolean;
 }
 
 /**
@@ -146,6 +148,18 @@ export class PortalService {
         bytes: statSync(eaPath).size,
       });
     }
+    if (rel.guideFile) {
+      const guidePath = join(base, rel.dir, rel.guideFile);
+      if (existsSync(guidePath)) {
+        files.push({
+          key: 'guide',
+          filename: rel.guideFile,
+          label: 'Member Guide (PDF)',
+          kind: 'guide',
+          bytes: statSync(guidePath).size,
+        });
+      }
+    }
     const presetsPath = join(base, rel.dir, rel.presetsSubdir);
     if (existsSync(presetsPath)) {
       for (const name of readdirSync(presetsPath)
@@ -157,6 +171,7 @@ export class PortalService {
           label: presetLabel(name),
           kind: 'preset',
           bytes: statSync(join(presetsPath, name)).size,
+          recommended: name === rel.recommendedPreset,
         });
       }
     }
@@ -191,6 +206,8 @@ export class PortalService {
     let absPath: string | null = null;
     if (safe === rel.eaFile) {
       absPath = join(base, rel.dir, rel.eaFile);
+    } else if (rel.guideFile && safe === rel.guideFile) {
+      absPath = join(base, rel.dir, rel.guideFile);
     } else if (safe.toLowerCase().endsWith('.set')) {
       absPath = join(base, rel.dir, rel.presetsSubdir, safe);
     }
