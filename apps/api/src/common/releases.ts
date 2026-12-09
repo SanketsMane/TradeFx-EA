@@ -23,12 +23,12 @@ export interface ProductRelease {
 
 export const RELEASES: Partial<Record<ProductSlug, ProductRelease>> = {
   investor: {
-    version: '1.11',
-    dir: 'investor/v1.11',
+    version: '1.16',
+    dir: 'investor/v1.16',
     eaFile: 'SanketsGold.ex5',
     presetsSubdir: 'presets',
     guideFile: 'TradeFx-Member-Guide.pdf',
-    recommendedPreset: 'SanketsGold_1000_Growth_1.5pct.set',
+    recommendedPreset: 'SanketsGold_1000_Standard.set',
   },
 };
 
