@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Ban, CheckCircle2, KeyRound, LogOut, Trash2 } from 'lucide-react';
+import { ArrowLeft, Ban, CheckCircle2, Eye, KeyRound, LogOut, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/components/layout/DashboardLayout';
 import { Card, ErrorState, LoadingBlock, StatusBadge } from '@/components/ui/misc';
 import { Button } from '@/components/ui/button';
@@ -9,7 +9,7 @@ import { Field, Input } from '@/components/ui/form';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useToast } from '@/components/ui/toast';
 import { useAsync } from '@/hooks/useAsync';
-import { getUser, usersApi } from '@/lib/api';
+import { getUser, impersonateUser, usersApi } from '@/lib/api';
 import { formatLicenseCode } from '@/lib/portalData';
 import { cn } from '@/lib/utils';
 
@@ -59,6 +59,8 @@ export default function UserDetailPage() {
   const isSelf = me?.id === user.id;
   const disabled = user.status === 'DISABLED';
   const canAct = isSuper && !isSelf;
+  // Only customers can be viewed; never step into another staff account.
+  const canImpersonate = isSuper && user.role === 'CUSTOMER';
 
   const run = async (fn: () => Promise<unknown>, ok: string, done?: () => void) => {
     setBusy(true);
@@ -225,6 +227,22 @@ export default function UserDetailPage() {
             )}
 
             <div className="mt-4 space-y-2.5">
+              {canImpersonate && (
+                <Button
+                  variant="secondary"
+                  className="w-full justify-start"
+                  disabled={busy}
+                  onClick={() =>
+                    run(() => impersonateUser(user.id), 'Opening the customer view…', () => {
+                      // Full reload so the whole app re-reads the new (customer) session.
+                      window.location.assign('/app');
+                    })
+                  }
+                >
+                  <Eye className="h-4 w-4" /> View as this customer
+                </Button>
+              )}
+
               <Button
                 variant={disabled ? 'primary' : 'danger'}
                 className="w-full justify-start"

@@ -25,6 +25,7 @@ import ResetPasswordPage from './pages/ResetPasswordPage';
 import NotFoundPage from './pages/NotFoundPage';
 import ScrollToTop from './components/ScrollToTop';
 import Analytics from './components/Analytics';
+import ImpersonationBanner from './components/ImpersonationBanner';
 import { getUser, isAuthenticated } from './lib/api';
 
 /*
@@ -106,6 +107,7 @@ export default function App() {
     <BrowserRouter>
       <ScrollToTop />
       <Analytics />
+      <ImpersonationBanner />
       <Routes>
         {/* ---- Public marketing site (prerendered, hydrated) ---- */}
         <Route path="/" element={<LandingPage />} />

@@ -35,6 +35,7 @@ import { EaModule } from './ea/ea.module';
 import { SeedModule } from './seed/seed.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
+import { ImpersonationReadOnlyGuard } from './common/guards/impersonation.guard';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 
 @Module({
@@ -80,6 +81,9 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
+    // Read-only lock for admin "view as user" sessions. After the auth guards
+    // so req.user (and its `imp` claim) is populated.
+    { provide: APP_GUARD, useClass: ImpersonationReadOnlyGuard },
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
   ],
 })

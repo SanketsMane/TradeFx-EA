@@ -6,6 +6,8 @@ const API = '/api/v1';
 const TOKEN_KEY = 'tcp.accessToken';
 const REFRESH_KEY = 'tcp.refreshToken';
 const USER_KEY = 'tcp.user';
+// Set only while an admin is viewing a customer account (read-only).
+const IMPERSONATOR_KEY = 'tcp.impersonator';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -188,11 +190,32 @@ export function logout(): void {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(REFRESH_KEY);
   localStorage.removeItem(USER_KEY);
+  localStorage.removeItem(IMPERSONATOR_KEY);
+}
+
+/** The admin behind the current session, when an admin is viewing a customer. */
+export interface Impersonator {
+  id: string;
+  email: string;
+}
+/** Non-null only while viewing a customer account as an admin (read-only). */
+export function getImpersonator(): Impersonator | null {
+  const raw = localStorage.getItem(IMPERSONATOR_KEY);
+  return raw ? (JSON.parse(raw) as Impersonator) : null;
+}
+export function isImpersonating(): boolean {
+  return !!localStorage.getItem(IMPERSONATOR_KEY);
 }
 function storeSession(data: { accessToken: string; refreshToken: string; user?: AuthUser }): void {
   localStorage.setItem(TOKEN_KEY, data.accessToken);
   localStorage.setItem(REFRESH_KEY, data.refreshToken);
-  if (data.user) localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+  // A fresh session always carries the user; a token refresh does not. Clear any
+  // stale impersonation flag on a fresh login (impersonateUser sets it again
+  // right after), while a refresh leaves an active impersonation untouched.
+  if (data.user) {
+    localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+    localStorage.removeItem(IMPERSONATOR_KEY);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -323,7 +346,35 @@ export async function login(email: string, password: string): Promise<AuthUser> 
   storeSession(data);
   return data.user as AuthUser;
 }
-export const fetchMe = () => apiFetch<AuthUser>('/auth/me');
+export const fetchMe = () => apiFetch<AuthUser & { impersonator?: Impersonator }>('/auth/me');
+
+/**
+ * Admin "view as user": swaps the current session for a read-only customer
+ * session. The admin identity is kept server-side in the token, so exiting
+ * needs no re-login. Returns the customer now being viewed.
+ */
+export async function impersonateUser(userId: string): Promise<AuthUser> {
+  const data = await apiFetch<{
+    accessToken: string;
+    refreshToken: string;
+    user: AuthUser;
+    impersonator: Impersonator;
+  }>(`/auth/impersonate/${userId}`, { method: 'POST' });
+  storeSession(data);
+  localStorage.setItem(IMPERSONATOR_KEY, JSON.stringify(data.impersonator));
+  return data.user;
+}
+
+/** Ends a "view as user" session and restores the admin's own session. */
+export async function stopImpersonation(): Promise<AuthUser> {
+  const data = await apiFetch<{ accessToken: string; refreshToken: string; user: AuthUser }>(
+    '/auth/stop-impersonation',
+    { method: 'POST' },
+  );
+  storeSession(data);
+  localStorage.removeItem(IMPERSONATOR_KEY);
+  return data.user;
+}
 export const logoutServer = () =>
   apiFetch<void>('/auth/logout', { method: 'POST' }).catch(() => undefined);
 export const changePassword = (currentPassword: string, newPassword: string) =>

@@ -1,7 +1,9 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
+  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { Role, User, UserStatus } from '@prisma/client';
@@ -12,6 +14,7 @@ import { AuditService } from '../common/audit/audit.service';
 import { MailService } from '../mail/mail.service';
 import { TokenService } from './token.service';
 import { normalizePhone } from '../common/phone';
+import { AuthPayload, Impersonator } from '../common/decorators/current-user.decorator';
 
 export interface AuthTokens {
   accessToken: string;
@@ -34,9 +37,15 @@ export interface LoginResult extends AuthTokens {
   user: PublicUser;
 }
 
+export interface ImpersonationResult extends LoginResult {
+  impersonator: Impersonator;
+}
+
 @Injectable()
 export class AuthService {
   private readonly RESET_TTL_MIN = 30;
+  /** Hard lifetime of an admin "view as user" session, in minutes. */
+  private readonly IMPERSONATION_TTL_MIN = 60;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -166,6 +175,9 @@ export class AuthService {
     if (!session || session.revokedAt || session.userId !== payload.sub || !session.hashedToken) {
       throw invalid;
     }
+    // An impersonation session dies at its hard expiry — it cannot be renewed
+    // indefinitely by refreshing.
+    if (session.expiresAt && session.expiresAt.getTime() < Date.now()) throw invalid;
 
     const user = await this.prisma.user.findUnique({ where: { id: payload.sub } });
     if (!user || user.status === UserStatus.DISABLED) throw invalid;
@@ -173,7 +185,18 @@ export class AuthService {
     const matches = await argon2.verify(session.hashedToken, refreshToken);
     if (!matches) throw invalid;
 
-    const tokens = await this.issueTokens(user, session.id);
+    // Preserve the impersonation claim across refresh, but only while the admin
+    // behind it is still a valid, active staff member.
+    let impersonator: Impersonator | undefined;
+    if (session.impersonatedById) {
+      const admin = await this.prisma.user.findUnique({ where: { id: session.impersonatedById } });
+      if (!admin || admin.status === UserStatus.DISABLED || admin.role === Role.CUSTOMER) {
+        throw invalid;
+      }
+      impersonator = { id: admin.id, email: admin.email };
+    }
+
+    const tokens = await this.issueTokens(user, session.id, impersonator);
     await this.prisma.session.update({
       where: { id: session.id },
       data: { lastUsedAt: new Date() },
@@ -332,10 +355,90 @@ export class AuthService {
     });
   }
 
-  async me(userId: string): Promise<PublicUser> {
+  async me(userId: string, impersonator?: Impersonator): Promise<PublicUser & { impersonator?: Impersonator }> {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new UnauthorizedException();
-    return AuthService.toPublicUser(user);
+    return { ...AuthService.toPublicUser(user), ...(impersonator ? { impersonator } : {}) };
+  }
+
+  /**
+   * Admin "view as user". Opens a bounded, read-only session for the target
+   * customer and returns tokens that carry an `imp` claim identifying the admin.
+   * Guard-rails: only a CUSTOMER can be viewed (never staff), never yourself.
+   * Authorisation (SUPER_ADMIN only) is enforced by the controller's @Roles.
+   */
+  async impersonate(
+    admin: { id: string; email: string },
+    targetUserId: string,
+    meta: SessionMeta = {},
+  ): Promise<ImpersonationResult> {
+    if (targetUserId === admin.id) {
+      throw new BadRequestException('You cannot view your own account this way.');
+    }
+    const target = await this.prisma.user.findUnique({ where: { id: targetUserId } });
+    if (!target) throw new NotFoundException('User not found.');
+    if (target.role !== Role.CUSTOMER) {
+      // Hard block on privilege escalation: never step into another admin.
+      throw new ForbiddenException('Only customer accounts can be viewed this way.');
+    }
+
+    const expiresAt = new Date(Date.now() + this.IMPERSONATION_TTL_MIN * 60_000);
+    const session = await this.prisma.session.create({
+      data: {
+        userId: target.id,
+        hashedToken: '',
+        userAgent: meta.userAgent,
+        ip: meta.ip,
+        impersonatedById: admin.id,
+        expiresAt,
+      },
+    });
+    const impersonator: Impersonator = { id: admin.id, email: admin.email };
+    const tokens = await this.issueTokens(target, session.id, impersonator);
+
+    await this.audit.log({
+      userId: admin.id,
+      action: 'IMPERSONATION_START',
+      entityType: 'User',
+      entityId: target.id,
+      meta: { targetEmail: target.email, sessionId: session.id, ip: meta.ip },
+    });
+
+    return { ...tokens, user: AuthService.toPublicUser(target), impersonator };
+  }
+
+  /**
+   * Ends an impersonation session and restores the admin's own session — no
+   * password re-entry. Reads the admin identity from the token's `imp` claim,
+   * re-verifies the admin is still active staff, revokes the impersonation
+   * session, then issues a fresh admin session.
+   */
+  async stopImpersonation(payload: AuthPayload, meta: SessionMeta = {}): Promise<LoginResult> {
+    if (!payload.imp) {
+      throw new BadRequestException('This is not an impersonation session.');
+    }
+    const admin = await this.prisma.user.findUnique({ where: { id: payload.imp.id } });
+    if (!admin || admin.status === UserStatus.DISABLED || admin.role === Role.CUSTOMER) {
+      throw new UnauthorizedException('Your admin account is no longer available. Please sign in again.');
+    }
+
+    // Revoke the read-only impersonation session before opening the admin one.
+    if (payload.sid) {
+      await this.prisma.session.updateMany({
+        where: { id: payload.sid, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+    }
+
+    const result = await this.startSession(admin, meta);
+    await this.audit.log({
+      userId: admin.id,
+      action: 'IMPERSONATION_STOP',
+      entityType: 'User',
+      entityId: payload.sub,
+      meta: { targetId: payload.sub },
+    });
+    return result;
   }
 
   /**
@@ -352,12 +455,17 @@ export class AuthService {
   }
 
   /** Issues an access + refresh pair bound to a session, and rotates the stored hash. */
-  private async issueTokens(user: User, sessionId: string): Promise<AuthTokens> {
+  private async issueTokens(
+    user: User,
+    sessionId: string,
+    impersonator?: Impersonator,
+  ): Promise<AuthTokens> {
     const accessToken = await this.tokens.signAccess({
       sub: user.id,
       email: user.email,
       role: user.role,
       sid: sessionId,
+      ...(impersonator ? { imp: impersonator } : {}),
     });
     const refreshToken = await this.tokens.signRefresh({ sub: user.id, sid: sessionId });
 

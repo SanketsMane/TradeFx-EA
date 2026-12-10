@@ -8,6 +8,7 @@ import { ResendService } from './resend.service';
 import {
   eaOfflineEmail,
   eaRecoveredEmail,
+  eaStrategyDecayEmail,
   executionAlertEmail,
   newQuoteAlertEmail,
   inviteEmail,
@@ -272,6 +273,22 @@ export class MailService {
     p: { productName: string; accountLogin: string },
   ): Promise<MailResult> {
     const { subject, html, text } = eaRecoveredEmail({ ...p, url: this.appUrl() });
+    return this.send({ to: email, subject, html, text });
+  }
+
+  /** Warns a customer that one of their EA strategies is losing over a window. */
+  async sendStrategyDecay(
+    email: string,
+    p: {
+      productName: string;
+      accountLogin: string;
+      strategy: string;
+      windowDays: number;
+      tradeCount: number;
+      netProfit: string;
+    },
+  ): Promise<MailResult> {
+    const { subject, html, text } = eaStrategyDecayEmail({ ...p, url: this.appUrl() });
     return this.send({ to: email, subject, html, text });
   }
 

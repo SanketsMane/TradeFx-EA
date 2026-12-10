@@ -103,6 +103,8 @@ model User {
   createdAccounts Account[]      @relation("AccountCreator")
   createdCopiers  CopierConfig[] @relation("CopierCreator")
   sessions        Session[]
+  /// Impersonation sessions this (admin) user opened into other accounts.
+  impersonations  Session[]      @relation("SessionImpersonator")
 
   // Customer side
   ownedAccounts  Account[]      @relation("AccountOwner")
@@ -153,7 +155,16 @@ model Session {
   lastUsedAt  DateTime  @default(now())
   revokedAt   DateTime?
 
+  /// Set when an admin opened this session by impersonating the user (admin's id).
+  /// A normal login leaves it null. Tokens issued from this session carry an
+  /// `imp` claim and are read-only (see ImpersonationReadOnlyGuard).
+  impersonatedById String?
+  impersonatedBy   User?   @relation("SessionImpersonator", fields: [impersonatedById], references: [id], onDelete: SetNull)
+  /// Hard expiry for an impersonation session (refresh is refused past it).
+  expiresAt        DateTime?
+
   @@index([userId])
+  @@index([impersonatedById])
   @@map("sessions")
 }
 
@@ -366,6 +377,7 @@ enum NotificationType {
   COPY_FAILED
   ACCOUNT_OFFLINE
   ACCOUNT_ONLINE
+  STRATEGY_DECAY
   INFO
 }
 

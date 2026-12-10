@@ -19,6 +19,7 @@ import {
   AuthPayload,
   CurrentUser,
 } from '../common/decorators/current-user.decorator';
+import { AllowDuringImpersonation } from '../common/decorators/allow-during-impersonation.decorator';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
@@ -103,10 +104,44 @@ export class AuthController {
     await this.auth.resetPassword(dto.email, dto.token, dto.newPassword);
   }
 
+  @AllowDuringImpersonation()
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
   async logout(@CurrentUser() user: AuthPayload): Promise<void> {
     await this.auth.logout(user.sub, user.sid);
+  }
+
+  /**
+   * Admin "view as user". SUPER_ADMIN only (overrides the class @Roles). Returns
+   * a read-only customer session whose token carries the admin's `imp` claim.
+   * Cannot be called from within an impersonation session — the read-only guard
+   * blocks this POST because it is not allow-listed, so views cannot nest.
+   */
+  @Roles(Role.SUPER_ADMIN)
+  @Post('impersonate/:userId')
+  @HttpCode(HttpStatus.OK)
+  impersonate(
+    @Param('userId', ParseUUIDPipe) userId: string,
+    @CurrentUser() admin: AuthPayload,
+    @Ip() ip: string,
+    @Headers('user-agent') ua?: string,
+  ) {
+    return this.auth.impersonate({ id: admin.sub, email: admin.email }, userId, {
+      ip,
+      userAgent: ua,
+    });
+  }
+
+  /** Ends a "view as user" session and restores the admin's own session. */
+  @AllowDuringImpersonation()
+  @Post('stop-impersonation')
+  @HttpCode(HttpStatus.OK)
+  stopImpersonation(
+    @CurrentUser() user: AuthPayload,
+    @Ip() ip: string,
+    @Headers('user-agent') ua?: string,
+  ) {
+    return this.auth.stopImpersonation(user, { ip, userAgent: ua });
   }
 
   @Get('sessions')
@@ -140,6 +175,6 @@ export class AuthController {
 
   @Get('me')
   me(@CurrentUser() user: AuthPayload) {
-    return this.auth.me(user.sub);
+    return this.auth.me(user.sub, user.imp);
   }
 }

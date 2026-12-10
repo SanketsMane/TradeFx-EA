@@ -816,3 +816,46 @@ export function eaRecoveredEmail(p: {
     textFooter(p.url);
   return { subject: `EA back online — ${p.productName} on ${p.accountLogin}`, html, text };
 }
+
+/** Customer alert: one strategy's recent realised P&L has turned sharply negative. */
+export function eaStrategyDecayEmail(p: {
+  productName: string;
+  accountLogin: string;
+  strategy: string;
+  windowDays: number;
+  tradeCount: number;
+  netProfit: string; // pre-formatted signed amount, e.g. "-70.32"
+  url: string | null;
+}): RenderedEmail {
+  const link = p.url ? `${p.url.replace(/\/+$/, '')}/app/bots` : '#';
+  const html = shell(
+    `Strategy ${p.strategy} on account ${p.accountLogin} is losing money over the last ${p.windowDays} days.`,
+    `${header(logoOf(p.url))}
+     ${pill('Strategy alert', 'warning')}
+     ${heading('A strategy is underperforming', `On ${esc(p.productName)} (account ${esc(p.accountLogin)}), strategy ${esc(p.strategy)} has a net loss over the last ${p.windowDays} days. This can mean the current market regime no longer suits it. You may want to review or disable it.`)}
+     ${details([
+       ['Product', p.productName],
+       ['Account', p.accountLogin],
+       ['Strategy', p.strategy],
+       ['Window', `${p.windowDays} days`],
+       ['Closed trades', String(p.tradeCount)],
+       ['Net P&L', p.netProfit],
+     ])}
+     ${notice('Automated heads-up', 'This is based on recently closed trades reported by your EA. It is not trading advice — use your own judgement before changing settings.', 'info')}
+     ${button('Review my EA', link)}
+     ${linkFallback(link)}
+     ${footer(p.url)}`,
+  );
+  const text =
+    `A strategy is underperforming\n\n` +
+    `On ${p.productName} (account ${p.accountLogin}), strategy ${p.strategy} has a net loss of ${p.netProfit} over ${p.tradeCount} closed trades in the last ${p.windowDays} days.\n` +
+    `This can mean the current market regime no longer suits it. You may want to review or disable it.\n\n` +
+    `This is an automated heads-up based on recently closed trades, not trading advice.\n\n` +
+    `Review my EA: ${link}` +
+    textFooter(p.url);
+  return {
+    subject: `Strategy alert — ${p.strategy} losing on ${p.accountLogin} (${p.netProfit})`,
+    html,
+    text,
+  };
+}
