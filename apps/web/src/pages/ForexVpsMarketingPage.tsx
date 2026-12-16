@@ -84,7 +84,7 @@ export default function ForexVpsMarketingPage() {
     title: 'Forex VPS for MT4 and MT5',
     path: '/forex-vps',
     description:
-      'Low-latency Forex VPS hosting for MetaTrader 4 and MT5 Expert Advisors. Run your EA 24/5 next to the broker. NVMe plans from $25/month, pay in crypto, set up within an hour.',
+      'Low-latency Forex VPS for MetaTrader 4 and MT5 Expert Advisors. Run your EA 24/5 next to the broker. NVMe plans from $25/month, set up within the hour.',
     jsonLd: [
       breadcrumbSchema([
         { name: 'Home', path: '/' },

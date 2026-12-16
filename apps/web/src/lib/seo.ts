@@ -13,6 +13,7 @@ export const SITE = {
     'TradeFx builds Expert Advisors for MetaTrader. TradeFx Investor is an AI-powered gold trading bot built on SMC, ICT and CRT.',
   logo: 'https://tradefx.in/logo.png',
   telegram: 'https://t.me/TradeFx7170',
+  instagram: 'https://www.instagram.com/tradefx.in_official/',
 } as const;
 
 export const absolute = (path: string): string =>
@@ -30,7 +31,7 @@ export function organizationSchema(): Json {
     url: SITE.origin,
     logo: { '@type': 'ImageObject', url: SITE.logo, contentUrl: SITE.logo },
     description: SITE.description,
-    sameAs: [SITE.telegram],
+    sameAs: [SITE.telegram, SITE.instagram],
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'sales',

@@ -53,7 +53,7 @@ export default function QuotePage() {
     title: 'Request a Quotation',
     path: '/quote',
     description:
-      'Tell us which Expert Advisor you want and a little about your account. We price per trading account, so an advisor replies with a figure — usually within one business day.',
+      'Tell us which Expert Advisor you want and a little about your account. We price per trading account and reply with a figure, usually within one business day.',
     jsonLd: faqSchema(FAQS),
   });
   const [params] = useSearchParams();

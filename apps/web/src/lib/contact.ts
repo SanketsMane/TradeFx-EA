@@ -5,6 +5,10 @@
 export const TELEGRAM_HANDLE = 'TradeFx7170';
 export const TELEGRAM_URL = `https://t.me/${TELEGRAM_HANDLE}`;
 
+/** Public Instagram account. */
+export const INSTAGRAM_HANDLE = 'tradefx.in_official';
+export const INSTAGRAM_URL = `https://www.instagram.com/${INSTAGRAM_HANDLE}/`;
+
 /** Support inbox shown in the dashboard Support page. */
 export const SUPPORT_EMAIL = 'support@tradefx.in';
 /** When the team is reachable, shown alongside the contact options. */

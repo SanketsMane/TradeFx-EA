@@ -1,4 +1,4 @@
-# TradeFx — https://tradefx.in
+# TradeFx - https://tradefx.in
 User-agent: *
 Allow: /
 

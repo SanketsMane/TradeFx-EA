@@ -50,10 +50,10 @@ const FAQS = [
 
 export default function CompareProductsPage() {
   useSeo({
-    title: 'Compare TradeFx Expert Advisors — Scalper vs Infinity vs Investor vs Heddge',
+    title: 'Scalper, Infinity, Investor & Heddge Compared',
     path: '/products/compare',
     description:
-      'Side-by-side comparison of the four TradeFx Expert Advisors: strategy, markets, trade frequency, risk profile and the broker account each one needs. Pick the right EA for how you trade.',
+      'Compare the four TradeFx Expert Advisors side by side: strategy, markets, trade frequency, risk profile and the broker account each one needs.',
     jsonLd: [
       itemListSchema(products.map((p) => ({ name: p.name, path: `/products/${p.slug}` }))),
       faqSchema(FAQS),

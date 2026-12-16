@@ -81,7 +81,7 @@ export default function SupportedBrokersPage() {
     title: 'Supported Brokers — MT4 and MT5 Compatibility',
     path: '/supported-brokers',
     description:
-      'TradeFx Expert Advisors work with any live MetaTrader 4 or MT5 account where automated trading is permitted. Check hedging, spread type and account requirements before you buy.',
+      'TradeFx Expert Advisors work with any live MetaTrader 4 or MT5 account that allows automated trading. Check hedging, spread type and account rules first.',
     jsonLd: [
       faqSchema(FAQS),
       breadcrumbSchema([

@@ -150,7 +150,14 @@ export default function ProductShell({
                 </a>
               </div>
               <PriceTag slug={slug} />
-              {product.mql5Url && <Mql5Badge href={product.mql5Url} className="mt-6" />}
+              {product.mql5Url && (
+                <>
+                  <Mql5Badge href={product.mql5Url} className="mt-6" />
+                  <p className="mt-3 text-sm text-soft">
+                    {`${product.name} is listed on the MQL5 Market as TradeFx Gold.`}
+                  </p>
+                </>
+              )}
             </div>
           </div>
         </section>

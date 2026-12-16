@@ -44,7 +44,7 @@ export const posts: BlogPost[] = [
     title: 'How to choose a gold EA for MT5 without getting burned',
     pageTitle: 'How to Choose a Gold EA for MT5 (Buyer’s Checklist)',
     metaDescription:
-      'A practical checklist for buying a gold (XAUUSD) Expert Advisor on MetaTrader 5: the claims to distrust, the risk controls that matter, and how to test one before you pay.',
+      'A practical checklist for buying a gold (XAUUSD) EA on MetaTrader 5: the claims to distrust, the risk controls that matter, and how to test one before you pay.',
     blurb:
       'The claims to distrust, the risk controls that actually matter, and how to test a gold EA before you spend a rupee.',
     datePublished: '2026-12-15',
@@ -136,7 +136,7 @@ export const posts: BlogPost[] = [
     title: 'SMC, ICT and CRT: how a bot reads the gold chart',
     pageTitle: 'SMC, ICT and CRT Explained — How an EA Reads Gold',
     metaDescription:
-      'Smart Money Concepts, Inner Circle Trader and Candle Range Theory, explained in plain terms — and how an automated Expert Advisor applies them to XAUUSD on MetaTrader 5.',
+      'Smart Money Concepts, Inner Circle Trader and Candle Range Theory in plain terms — and how an automated EA applies them to XAUUSD on MetaTrader 5.',
     blurb:
       'Smart Money Concepts, Inner Circle Trader and Candle Range Theory in plain terms — and how a bot uses them on gold.',
     datePublished: '2026-12-15',

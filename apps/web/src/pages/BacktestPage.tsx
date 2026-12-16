@@ -46,10 +46,10 @@ export default function BacktestPage() {
   const [hover, setHover] = useState<number | null>(null);
 
   useSeo({
-    title: 'Backtest Results',
+    title: 'XAUUSD EA Backtest 2022–2026 Results',
     path: '/backtest',
     description:
-      'The full simulated backtest for the Sanket’s Gold Expert Advisor on XAUUSD — month by month and year by year, with drawdown and win rate. Simulated results, not a live account.',
+      'Full simulated backtest of the TradeFx Investor gold EA on XAUUSD — month by month, year by year, with drawdown and win rate. Simulated, not a live account.',
     jsonLd: [
       breadcrumbSchema([
         { name: 'Home', path: '/' },
