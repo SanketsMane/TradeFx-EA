@@ -65,6 +65,8 @@ const ROUTES = [
   '/blog/drawdown-not-win-rate',
   '/blog/what-a-regime-filter-does',
   '/blog/reading-an-mt5-strategy-tester-report',
+  '/blog/choosing-a-broker-for-a-gold-ea',
+  '/blog/gold-news-and-rollover-risk',
   '/supported-brokers',
   '/quote',
   '/contact',

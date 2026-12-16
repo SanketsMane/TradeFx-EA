@@ -531,6 +531,163 @@ export const posts: BlogPost[] = [
       { label: 'Compare the EAs', path: '/products/compare' },
     ],
   },
+  {
+    slug: 'choosing-a-broker-for-a-gold-ea',
+    title: 'Choosing a broker for a gold EA: spreads, execution and the fine print',
+    pageTitle: 'Choosing a Broker for a Gold EA (MT5): What Matters',
+    metaDescription:
+      'How your broker decides what a gold EA actually earns: XAUUSD spread and commission, execution model, symbol specs, and the fine print that can break a strategy.',
+    blurb:
+      'The same EA on two brokers can behave like two different strategies. Here is what to check before you point one at an account.',
+    datePublished: '2026-12-16',
+    readingMinutes: 7,
+    category: 'Buying guide',
+    intro: [
+      'A gold EA does not trade in a vacuum — it trades through your broker. The spread it pays, the speed of its fills and the exact specification of the gold symbol are all set by the broker, not the software. Run the same EA on two different accounts and it can behave like two different strategies.',
+      'None of this is visible in a backtest run on default settings. These are the things to check on a real account, before you let an EA anywhere near it.',
+    ],
+    sections: [
+      {
+        heading: 'The EA is only as good as the fill',
+        body: [
+          'Every trade pays the spread, and many accounts also pay a commission per lot. On gold that cost is not small, and it lands on every single trade — so a strategy that looks profitable at a tight spread can be break-even or worse at a wide one. The effect is harshest on short-target strategies, where the spread is a large share of the move being captured.',
+          'When you compare brokers, compare the all-in cost: the typical gold spread during the hours you actually trade, plus any commission, converted to the same unit. A headline "zero spread" account with a heavy commission is not automatically cheaper than a raw-spread one — do the arithmetic for the way your EA trades.',
+        ],
+      },
+      {
+        heading: 'Execution model: how orders actually fill',
+        body: [
+          'Two accounts can quote the same spread and still fill very differently. What matters is how the broker handles an order under pressure: whether you get the price you asked for, a worse one (slippage), or a rejection and requote. Around fast gold moves, a broker that slips or requotes can turn a planned risk into a much larger one.',
+          'Ask how the account executes, and whether partial fills and slippage are normal. Then watch it on a demo during a busy session — a broker’s behaviour when gold is moving tells you more than any marketing page about its execution.',
+        ],
+      },
+      {
+        heading: 'Read the gold symbol’s specification',
+        bullets: [
+          'The exact symbol name — gold appears as XAUUSD, GOLD, XAUUSD+, XAUUSD.m and more; an EA bound to one name will not trade another.',
+          'Contract size and minimum lot, which set how small a position you can actually open on your account size.',
+          'The broker’s stops level — the minimum distance a stop or target must sit from price, which a tight-stop strategy can run into.',
+          'Swap (overnight financing), which quietly adds up for any strategy that holds positions past the daily rollover.',
+        ],
+      },
+      {
+        heading: 'The fine print that can break a strategy',
+        body: [
+          'Some accounts restrict exactly the behaviour an EA relies on. Check that automated trading is permitted, that short-horizon trading is allowed if your EA works that way, and that there is no minimum holding time or limit on orders per minute. Confirm the leverage available on gold, and note the broker’s daily rollover time, because it moves with the server’s time zone and decides when spreads widen and swaps are charged.',
+          'These terms are rarely front and centre, and they are exactly the ones that cause an EA to under-perform its backtest for reasons that have nothing to do with the strategy.',
+        ],
+      },
+      {
+        heading: 'A broker checklist',
+        table: {
+          head: ['Check', 'Why it matters'],
+          rows: [
+            ['All-in cost on gold', 'Spread plus commission hits every trade; small targets suffer most.'],
+            ['Execution under load', 'Slippage and requotes turn planned risk into real risk in fast moves.'],
+            ['Gold symbol spec', 'Name, contract size, min lot and stops level must fit your EA and account.'],
+            ['Automation terms', 'EAs and short-horizon trading must be explicitly allowed.'],
+            ['Rollover time & swap', 'Sets when spreads widen and what holding overnight costs.'],
+          ],
+        },
+      },
+    ],
+    caveat: {
+      title: 'The honest limitation',
+      body:
+        'A good broker lowers costs and friction; it cannot make a losing strategy win. And because every broker quotes gold slightly differently, results on one account never transfer exactly to another. Whatever a broker looks like on paper, the only proof is your own EA running on a demo of that specific account.',
+    },
+    faqs: [
+      {
+        q: 'Is an ECN account always better for a gold EA?',
+        a: 'Not always. A raw-spread ECN account with commission is usually better for short-target strategies, where the spread dominates. For a strategy that holds longer, a standard account can be fine. Compare the all-in cost for the way your EA actually trades, rather than following a label.',
+      },
+      {
+        q: 'Does changing broker change how the EA performs?',
+        a: 'It can, noticeably. Different spread, execution and symbol specs all feed into the result, which is why the same EA can look better on one broker than another. Treat a broker switch as a change worth re-testing on a demo, not a neutral move.',
+      },
+      {
+        q: 'Should I demo on the exact account I plan to use?',
+        a: 'Yes. A demo on the same broker and account type is the only way to see that broker’s real spread, execution and gold symbol before committing money. A demo elsewhere, or a backtest on default settings, will not show it.',
+      },
+    ],
+    related: [
+      { label: 'Supported brokers', path: '/supported-brokers' },
+      { label: 'Gold scalping on MT5', path: '/guides/gold-scalping-ea-mt5' },
+      { label: 'See TradeFx Investor', path: '/products/investor' },
+    ],
+  },
+  {
+    slug: 'gold-news-and-rollover-risk',
+    title: 'News and rollover: the two windows that catch gold EAs out',
+    pageTitle: 'Gold EA Risk: Trading Through News and Rollover',
+    metaDescription:
+      'Why gold EAs are most exposed around high-impact US news and the daily rollover, what a sensible EA does about it, and how to protect an EA that has no news filter.',
+    blurb:
+      'Most of a gold EA’s worst trades cluster in two predictable windows. Knowing them is half of avoiding them.',
+    datePublished: '2026-12-16',
+    readingMinutes: 7,
+    category: 'Risk',
+    intro: [
+      'If you watch where a gold EA takes its ugliest trades, they tend to cluster in two predictable windows: the minutes around high-impact US news, and the daily rollover. Both are moments when the market a backtest assumed — steady spread, orderly price — simply stops being true.',
+      'Neither window is a mystery. Knowing when they are, and what an EA should do about them, is most of the way to avoiding the trades that happen in them.',
+    ],
+    sections: [
+      {
+        heading: 'Why gold reacts so hard to US news',
+        body: [
+          'Gold is priced in dollars and trades as a haven, so it moves violently on anything that shifts the outlook for US rates and the dollar — the monthly jobs report, inflation releases, and central-bank decisions above all. In the seconds around those releases, price can gap, the spread can widen to several times its normal size, and a stop can fill far from where it was set.',
+          'For an automated strategy this is the worst kind of moment: the EA reacts to a price that is already stale, enters into a spread that eats the trade, or has its stop jumped. The damage is not that the EA was wrong about direction — it is that the market was briefly untradeable.',
+        ],
+      },
+      {
+        heading: 'The rollover window',
+        body: [
+          'Once a day, at the broker’s server rollover, the trading day rolls over. Liquidity thins out, spreads on gold widen — sometimes dramatically — and swap is charged on positions held through it. An EA that places or manages trades through this window can pay a spread far wider than the one it was designed around, for no edge in return.',
+          'The exact clock time of rollover depends on the broker’s server time zone, which is why it is worth confirming per account rather than assuming. The behaviour, though, is the same everywhere: a short, thin, expensive window that rewards sitting still.',
+        ],
+      },
+      {
+        heading: 'What a sensible EA does about it',
+        bullets: [
+          'A news filter that pauses new entries around scheduled high-impact US releases.',
+          'A spread filter that refuses to open a trade when the spread is abnormally wide — the automatic defence for both windows.',
+          'An optional pause around the daily rollover, so the EA does not trade into the thin, wide-spread window.',
+          'Stops that are already in place before any of this, so a position is never left unprotected when liquidity vanishes.',
+        ],
+      },
+      {
+        heading: 'If your EA has no news filter',
+        body: [
+          'Plenty of EAs do not filter news, and you can still manage the risk by hand. Keep an economic calendar for high-impact US events, and either pause the EA or flatten open gold positions ahead of the big ones — the jobs report, inflation prints and rate decisions are the obvious candidates. At minimum, avoid starting a fresh EA or adding size right before a known release.',
+          'A spread filter is the single most useful setting here even if the EA has nothing else, because both the news and rollover windows announce themselves the same way: the spread blows out. An EA that simply declines to trade a wide spread sidesteps most of the damage without needing to know why the spread is wide.',
+        ],
+      },
+    ],
+    caveat: {
+      title: 'The honest limitation',
+      body:
+        'A news filter and a spread filter reduce exposure to these windows; they do not remove market risk. Gold also gaps on unscheduled events a calendar cannot predict — a headline over the weekend, a surprise statement — and no filter can pause for something it did not see coming. The protection is real, but it is a reduction in risk, not a guarantee against it.',
+    },
+    faqs: [
+      {
+        q: 'Should I turn the EA off during the US jobs report?',
+        a: 'Pausing new entries around the biggest scheduled releases is a reasonable, conservative habit, especially if your EA has no news filter. Keep stops on any open positions regardless, since the risk around those events is the spread and the gap, not the direction.',
+      },
+      {
+        q: 'What is rollover and why do spreads widen there?',
+        a: 'Rollover is the point each day when the broker closes one trading day and opens the next, charging swap on positions held through it. Liquidity is thin at that time, so spreads on gold widen. It is a short, predictable window worth not trading into.',
+      },
+      {
+        q: 'Does a news filter make an EA safe?',
+        a: 'Safer, not safe. It avoids the scheduled events it knows about, but it cannot see unscheduled shocks or weekend gaps, and it does not change the strategy’s ordinary market risk. Treat it as one layer of protection among several, not a shield.',
+      },
+    ],
+    related: [
+      { label: 'Run an MT5 EA safely', path: '/blog/run-an-mt5-expert-advisor-safely' },
+      { label: 'Supported brokers', path: '/supported-brokers' },
+      { label: 'See TradeFx Investor', path: '/products/investor' },
+    ],
+  },
 ];
 
 export function postBySlug(slug: string | undefined): BlogPost | undefined {
