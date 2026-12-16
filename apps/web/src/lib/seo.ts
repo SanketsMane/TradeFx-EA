@@ -53,11 +53,15 @@ export function websiteSchema(): Json {
 }
 
 /**
- * A product with no price.
+ * A product with no published price.
  *
- * Everything here is quote-on-request, so there is no `offers.price` to give.
- * Google accepts an Offer with `availability` and no price; inventing one to
- * win a rich result would be both a lie and a policy violation.
+ * Everything is quote-on-request, so there is no real price to give and we will
+ * not invent one. We deliberately emit NO `offers`: an Offer without
+ * `price`/`priceCurrency` is reported by Search Console as an invalid Merchant
+ * listing and Product snippet (confirmed on the live homepage, Dec 2026), and a
+ * price-less product is not eligible for those rich results regardless. A plain
+ * Product with name/brand/image is valid structured data; pricing lives on the
+ * /quote flow, not in markup. Do not re-add a price-less `offers` here.
  */
 export function productSchema(p: {
   name: string;
@@ -76,18 +80,6 @@ export function productSchema(p: {
     category: p.category,
     brand: { '@type': 'Brand', name: SITE.name },
     url: `${SITE.origin}/products/${p.slug}`,
-    offers: {
-      '@type': 'Offer',
-      availability: 'https://schema.org/InStock',
-      url: `${SITE.origin}/quote?product=${p.slug}`,
-      seller: { '@id': `${SITE.origin}/#organization` },
-      // Quote-on-request: no price is published anywhere in the product.
-      priceSpecification: {
-        '@type': 'PriceSpecification',
-        valueAddedTaxIncluded: false,
-        description: 'Priced per trading account. Request a quotation.',
-      },
-    },
   };
 }
 
