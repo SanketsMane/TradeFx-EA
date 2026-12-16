@@ -284,6 +284,253 @@ export const posts: BlogPost[] = [
       { label: 'See TradeFx Investor', path: '/products/investor' },
     ],
   },
+  {
+    slug: 'drawdown-not-win-rate',
+    title: 'Drawdown, not win rate: the number that decides if a gold EA survives',
+    pageTitle: 'Drawdown vs Win Rate: Judging a Gold EA on MT5',
+    metaDescription:
+      'Why win rate is the wrong way to judge a gold EA, and how drawdown, payoff ratio and the worst single loss actually decide whether an account survives.',
+    blurb:
+      'Two EAs can both tell the truth and end in opposite places. The difference is drawdown and the worst loss — not how often they win.',
+    datePublished: '2026-12-16',
+    readingMinutes: 7,
+    category: 'Risk',
+    intro: [
+      'Two gold EAs can both be telling the truth and still lead to opposite outcomes. One wins 85% of its trades and quietly empties the account; the other wins a little over half and compounds. The difference is never the win rate on its own — it is what happens on the trades that lose.',
+      'If you take one habit from this page, make it this: judge a gold Expert Advisor by its drawdown and its worst single loss, not by how often it is right.',
+    ],
+    sections: [
+      {
+        heading: 'A high win rate can hide all of the risk',
+        body: [
+          'Winning often is easy to engineer. Remove the stop loss and let losers run until they come back, or set the target a few points away, and the large majority of trades will close green. The equity curve looks like a staircase — until the one position that never recovers takes the account with it.',
+          'That is why a win rate quoted on its own tells you almost nothing. A strategy that wins 55% at a 1:2 risk-to-reward ratio can be far more durable than one that wins 90% with an open-ended loss hiding in the other 10%.',
+        ],
+      },
+      {
+        heading: 'Payoff ratio: the number the ad leaves out',
+        body: [
+          'Payoff ratio is the average win divided by the average loss. It is what turns a win rate into an outcome. Pair the two and you can see at a glance whether a strategy can work: a high win rate with a tiny payoff ratio means the rare losses are far larger than the frequent wins, and a few of them erase a long green streak.',
+          'A simple way to sanity-check any EA: multiply its win rate by its average win, and its loss rate by its average loss. If the second number is close to or bigger than the first, the strategy is not making money regardless of how often it wins.',
+        ],
+      },
+      {
+        heading: 'Maximum drawdown is the real stress test',
+        body: [
+          'Maximum drawdown is the deepest peak-to-trough fall in the account over the test period. It answers the only question that matters when a bad run arrives: how much of your money disappears before the strategy recovers, and could you stay in the trade — financially and emotionally — while it did?',
+          'A strategy with a shallow drawdown and a modest return is usually a better thing to own than one with a spectacular return and a drawdown that would have liquidated you halfway through. You cannot earn the back half of a curve you were stopped out of.',
+        ],
+      },
+      {
+        heading: 'How risk controls keep drawdown shallow',
+        bullets: [
+          'A hard stop loss on every position, decided before the trade opens.',
+          'A daily loss limit that halts new trades once the day turns bad, so one session cannot spiral.',
+          'A drawdown ceiling that closes everything and stands down, instead of averaging deeper into a loss.',
+          'No martingale or grid that increases size after a loss — the mechanism that makes a curve look smooth right up until it is gone.',
+          'A cap on how much open risk and how many correlated positions can be live at once, so several trades do not all lose together.',
+        ],
+      },
+      {
+        heading: 'What to ask a seller',
+        table: {
+          head: ['Question', 'A good answer looks like'],
+          rows: [
+            ['What is the maximum drawdown?', 'A specific percentage over a named multi-year period, including the bad months.'],
+            ['What is the worst single loss?', 'A hard figure, because every position has a stop.'],
+            ['What is the payoff ratio?', 'Average win vs average loss, quoted alongside the win rate — not instead of it.'],
+            ['What happens after a losing streak?', 'The size stays the same or shrinks — never doubles.'],
+            ['Can I verify it myself?', 'Yes: run it in the Strategy Tester on your own broker’s history.'],
+          ],
+        },
+      },
+    ],
+    caveat: {
+      title: 'The honest limitation',
+      body:
+        'Drawdown is measured on the past. The future can always be worse than the worst stretch in any backtest, because the worst stretch has not happened yet. Treat a historical drawdown as a floor for what to expect, never a ceiling, and size your account so you could sit through roughly twice it.',
+    },
+    faqs: [
+      {
+        q: 'What counts as a good maximum drawdown for a gold EA?',
+        a: 'There is no universal number, because it depends on your return target and how much you fund. The useful rule is relative: lower is better for the same return, and you should be able to survive, financially and emotionally, roughly double the worst drawdown a strategy has ever shown.',
+      },
+      {
+        q: 'Is a ninety-percent win rate a bad sign?',
+        a: 'Not by itself — but it is a reason to look harder, not to relax. Ask what the average loss is next to the average win. A very high win rate paired with large, rare losses is the classic shape of a strategy that looks safe and is not.',
+      },
+      {
+        q: 'Can an EA avoid drawdown entirely?',
+        a: 'No. Any strategy that takes real trades will have losing runs and therefore drawdown. An EA that appears never to draw down is usually hiding losses in open positions without stops, which is far more dangerous than the drawdown it seems to avoid.',
+      },
+    ],
+    related: [
+      { label: 'How to choose a gold EA', path: '/blog/how-to-choose-a-gold-ea-for-mt5' },
+      { label: 'Backtesting approach', path: '/backtest' },
+      { label: 'See TradeFx Investor', path: '/products/investor' },
+    ],
+  },
+  {
+    slug: 'what-a-regime-filter-does',
+    title: 'What a regime filter does for a gold trading strategy',
+    pageTitle: 'Regime Filters Explained: Trend vs Range for Gold EAs',
+    metaDescription:
+      'A plain explanation of what a regime filter is, how it tells a trending market from a ranging one, and why it mostly works by keeping an EA out of trades.',
+    blurb:
+      'The least glamorous part of an automated strategy, and one of the most important: deciding what kind of market it is in, and whether to trade at all.',
+    datePublished: '2026-12-16',
+    readingMinutes: 6,
+    category: 'How it works',
+    intro: [
+      'Most gold strategies are built for one kind of market. A breakout method thrives when gold trends and bleeds when it chops sideways; a mean-reversion method does the opposite. A regime filter is the part of an EA that decides which kind of market it is in right now — and, just as often, decides not to trade at all.',
+      'It is one of the least glamorous pieces of an automated strategy and one of the most decisive. Here is what it actually does and what it costs.',
+    ],
+    sections: [
+      {
+        heading: 'Trending versus ranging: two markets, one symbol',
+        body: [
+          'Over a day, gold switches between two behaviours. In a trend, price moves in one direction and pullbacks are shallow — the environment a breakout or trend-following rule is designed for. In a range, price oscillates around a level and breakouts fail — the environment that rewards fading extremes and punishes chasing them.',
+          'The same signal that is an edge in one regime is a steady loss in the other. A strategy with no regime awareness takes both and lets the market decide which half of the year it gets paid for.',
+        ],
+      },
+      {
+        heading: 'How a regime filter measures the market',
+        body: [
+          'No single indicator names the regime perfectly, so a filter usually combines a few readings of the same underlying question — is price going somewhere, or just moving?',
+        ],
+        bullets: [
+          'Trend strength, often via ADX or a directional-movement reading, to separate a directional market from a flat one.',
+          'An efficiency ratio — how much net distance price covered versus the total path it took — which is high in a clean trend and low in chop.',
+          'Volatility, usually via ATR, to tell an orderly move from a violent one and to size stops to current conditions.',
+          'An over-extension check, so the EA does not buy into a move that has already run several ATRs past its mean and is due to snap back.',
+        ],
+      },
+      {
+        heading: 'Gating: trading less, on purpose',
+        body: [
+          'Once the filter has a read on the regime, it gates the strategy: it allows entries only when conditions suit the edge, and otherwise stands aside. The counter-intuitive part is that a good regime filter spends most of its time saying no. Its value shows up not as extra winning trades but as the losing trades it never takes.',
+          'That is also why a regime filter is best judged by its effect on drawdown rather than on win rate. Keeping a trend strategy out of a choppy week does not add a win — it removes a cluster of small losses that would otherwise have stacked up.',
+        ],
+      },
+      {
+        heading: 'The cost: fewer trades, and missed moves',
+        body: [
+          'Filtering is not free. A stricter filter means fewer trades, longer quiet spells, and the occasional good move skipped because the regime reading had not caught up yet. Regimes also do not change on a clean line — there is always a grey zone around the turn where the filter is most likely to be wrong, either holding back at the start of a real trend or letting one last trade through as a trend dies.',
+          'The honest trade-off is calmer equity and shallower drawdown in exchange for giving up some of the upside of trading everything. For most people running a gold EA on real money, that is the right side of the deal — but it is a deal, not a free upgrade.',
+        ],
+      },
+    ],
+    caveat: {
+      title: 'The honest limitation',
+      body:
+        'A regime filter is a probability tool, not a switch that is always right. It will sometimes keep the EA out of a strong move and sometimes wave through a trade just as the regime turns. It reduces trading in the wrong conditions; it does not eliminate bad trades, and it cannot see a regime change before price reveals it.',
+    },
+    faqs: [
+      {
+        q: 'Does a regime filter improve the win rate?',
+        a: 'Sometimes, because avoiding hostile conditions removes some losing trades. But its main job is to make the equity curve calmer and the drawdown shallower. Judge it by drawdown, not by a bump in win rate.',
+      },
+      {
+        q: 'Which indicator detects the regime best?',
+        a: 'None on its own. ADX, an efficiency ratio and ATR each capture part of the picture, which is why filters tend to combine them. Treat any claim of a single perfect regime indicator with suspicion.',
+      },
+      {
+        q: 'Can I turn the regime filter off?',
+        a: 'On some EAs, yes. Turning it off usually means more trades and a deeper drawdown, because the strategy then trades in the conditions it was being kept out of. If you do experiment, do it on a demo and watch the drawdown, not the trade count.',
+      },
+    ],
+    related: [
+      { label: 'SMC, ICT and CRT explained', path: '/blog/smc-ict-crt-explained' },
+      { label: 'Backtesting approach', path: '/backtest' },
+      { label: 'See TradeFx Investor', path: '/products/investor' },
+    ],
+  },
+  {
+    slug: 'reading-an-mt5-strategy-tester-report',
+    title: 'Reading an MT5 Strategy Tester report without fooling yourself',
+    pageTitle: 'How to Read an MT5 Strategy Tester Report (Honestly)',
+    metaDescription:
+      'Which numbers in a MetaTrader 5 Strategy Tester report matter, which ones mislead, and why in-sample profit means little without out-of-sample proof.',
+    blurb:
+      'A good-looking backtest is the easiest thing in this business to manufacture. Knowing which figures matter — and which lie — is most of the skill.',
+    datePublished: '2026-12-16',
+    readingMinutes: 8,
+    category: 'Testing',
+    intro: [
+      'MetaTrader 5’s Strategy Tester will run almost any EA over years of history in minutes and hand you a report full of numbers. Most of those numbers can be gamed, and a flattering report is the easiest thing in this business to produce. Knowing which figures matter — and which mislead — is most of the skill.',
+      'This is how we read a Strategy Tester report, including our own, before trusting a word of it.',
+    ],
+    sections: [
+      {
+        heading: 'Start with the data, before any profit figure',
+        body: [
+          'A report is only as good as the history it ran on. Check the modelling mode first: "Every tick based on real ticks" is the one to trust for a strategy that reacts intraday, while "Open prices only" is a quick sanity check that can hide how a trade behaved inside the bar. Check that the spread used was realistic for your broker and not a flat, optimistic value.',
+          'If the modelling quality is low or the spread is unrealistic, nothing below it is worth reading. Fix the inputs and run it again.',
+        ],
+      },
+      {
+        heading: 'The figures that matter',
+        bullets: [
+          'Maximum drawdown, in percent — the deepest fall the account took, and the first thing to look at.',
+          'Profit factor — gross profit divided by gross loss; comfortably above 1 with a sensible drawdown is the shape you want.',
+          'Recovery factor — net profit relative to the maximum drawdown, i.e. how hard the account worked for the risk it took.',
+          'Number of trades — enough to be meaningful; a handful of trades over years proves nothing either way.',
+          'Longest losing streak, in trades and in money — the stretch you would actually have had to sit through.',
+        ],
+      },
+      {
+        heading: 'The figures that mislead',
+        body: [
+          'Net profit on its own is the number most likely to fool you, because it says nothing about the risk taken to earn it. A huge profit with a huge drawdown is not a good result; it is a leveraged gamble that happened to land in the test window.',
+          'Win rate misleads for the reasons covered in our drawdown piece. And a beautiful curve over a single window usually means the settings were tuned to that window — which tells you the window was chosen well, not that the strategy works.',
+        ],
+      },
+      {
+        heading: 'In-sample versus out-of-sample',
+        body: [
+          'The single most important discipline is to separate the data you tuned on from the data you tested on. Optimise the settings on one span of history (in-sample), then run those exact settings, unchanged, on a later span the optimiser never saw (out-of-sample). A strategy that holds up on data it was not fitted to is worth something; one that only shines on the data it was tuned on has been curve-fit.',
+          'Walk-forward testing formalises this: optimise, validate on the next unseen window, roll forward, repeat. It is slower and far less flattering than a single optimised run — which is exactly why it is more honest.',
+        ],
+      },
+      {
+        heading: 'A reading checklist',
+        table: {
+          head: ['Check', 'Pass condition'],
+          rows: [
+            ['Modelling', 'Every tick / real ticks, with a realistic spread'],
+            ['Sample size', 'Enough trades across varied market conditions'],
+            ['Drawdown', 'A depth you could fund and sit through'],
+            ['Out-of-sample', 'Holds up on data the settings never saw'],
+            ['Losing streak', 'Survivable in both trades and money'],
+          ],
+        },
+      },
+    ],
+    caveat: {
+      title: 'The honest limitation',
+      body:
+        'Even a clean, out-of-sample backtest is not a forward guarantee. Live spread, slippage, execution speed and your own broker’s quotes all differ from the tester, and the market has not shown you its next bad stretch yet. A good backtest is a reason to move to a demo account, never a reason to skip it.',
+    },
+    faqs: [
+      {
+        q: 'What modelling quality should I accept?',
+        a: 'For anything that trades intraday, use "Every tick based on real ticks". "Open prices only" is fine for a first sanity check but hides what happened inside each bar, so never judge a final result on it.',
+      },
+      {
+        q: 'How many trades make a backtest trustworthy?',
+        a: 'Enough that a few lucky or unlucky trades cannot swing the outcome, across different market conditions. There is no magic number, but a result built on a handful of trades proves nothing, however good it looks.',
+      },
+      {
+        q: 'Does a profitable backtest mean the EA will be profitable?',
+        a: 'No. A sound backtest is necessary but not sufficient. It rules an EA out if it fails, but passing only earns it the right to be tested on a demo account with live execution before any real money.',
+      },
+    ],
+    related: [
+      { label: 'Our backtesting approach', path: '/backtest' },
+      { label: 'How to choose a gold EA', path: '/blog/how-to-choose-a-gold-ea-for-mt5' },
+      { label: 'Compare the EAs', path: '/products/compare' },
+    ],
+  },
 ];
 
 export function postBySlug(slug: string | undefined): BlogPost | undefined {
