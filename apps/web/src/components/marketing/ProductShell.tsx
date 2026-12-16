@@ -15,10 +15,16 @@ import { pricingApi, formatMoney, type ProductPriceView } from '@/lib/api';
 /** Live price line for a product. Falls back silently to the generic label. */
 function PriceTag({ price }: { price: ProductPriceView | null }) {
   if (!price) return <p className="mt-4 text-sm text-faint">Priced per account</p>;
+  // Each dynamic value lives in its own element and the connective copy is a
+  // single template-literal text node. Mixing bare static text with {expr}
+  // siblings would render as several adjacent text nodes; the prerender
+  // snapshots client DOM (no hydration comment markers), so on re-parse those
+  // collapse into one node and hydration fails (React #425). See the price
+  // seed note below and the prerender script.
   return (
     <p className="mt-4 text-sm text-soft">
-      <span className="font-semibold">{formatMoney(price.basePrice, price.currency)}</span> for one
-      account · +{formatMoney(price.extraAccountPrice, price.currency)} per additional account
+      <span className="font-semibold">{formatMoney(price.basePrice, price.currency)}</span>
+      {` for one account · +${formatMoney(price.extraAccountPrice, price.currency)} per additional account`}
     </p>
   );
 }
@@ -45,7 +51,19 @@ export default function ProductShell({
   // Product/Offer structured data only once that price has loaded, so the
   // markup always matches the price the customer actually sees — and never a
   // bare, invalid Product (nor a hardcoded price that could drift).
-  const [price, setPrice] = useState<ProductPriceView | null>(null);
+  //
+  // Seed from the snapshot the prerender injects (window.__TFX_PRICES__) so the
+  // client's first render reproduces the static HTML exactly — otherwise the
+  // price line and its Offer markup would differ and hydration would fail. When
+  // there is no seed (ordinary dev/runtime) we start null and the effect fills
+  // it in, matching the seedless snapshot a local build produces.
+  const [price, setPrice] = useState<ProductPriceView | null>(() => {
+    const seed =
+      typeof window !== 'undefined'
+        ? (window as unknown as { __TFX_PRICES__?: ProductPriceView[] }).__TFX_PRICES__
+        : null;
+    return seed?.find((r) => r.productSlug === slug) ?? null;
+  });
   useEffect(() => {
     let alive = true;
     pricingApi

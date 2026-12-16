@@ -24,6 +24,18 @@ const DIST = resolve(here, '../dist');
 const PORT = 4179;
 
 /**
+ * Where the page's own `/api/v1/*` fetches are proxied during prerender. The
+ * app uses a RELATIVE API base, so without this the price fetch hits the static
+ * file server and fails — the product pages then prerender with no price and no
+ * Product/Offer markup. Pointing it at the live backend lets the Offer land in
+ * the static HTML too, not only in the JS-rendered DOM. Defaults to the local
+ * backend (the deploy runs prerender on the same box). If it is unreachable
+ * (e.g. a local build with no API), the fetch fails, the price stays absent and
+ * the page degrades exactly as before — no hard dependency.
+ */
+const API_UPSTREAM = process.env.PRERENDER_API_ORIGIN || 'http://127.0.0.1:3200';
+
+/**
  * Routes that are short by design — sign-in forms carry a noindex, so a
  * thin-content warning on them is noise, not a signal.
  */
@@ -102,6 +114,28 @@ function serve() {
   return new Promise((ready) => {
     const server = createServer(async (req, res) => {
       const url = decodeURIComponent((req.url || '/').split('?')[0]);
+
+      // Proxy the app's own API calls (e.g. /api/v1/pricing) to the live
+      // backend so prices resolve during prerender. On any failure, answer 502
+      // and let the page's fetch reject — publicFetch catches it and the page
+      // falls back to no price, exactly as if this proxy were not here.
+      if (url.startsWith('/api/')) {
+        try {
+          const upstream = await fetch(`${API_UPSTREAM}${req.url}`, {
+            method: req.method,
+            headers: { accept: 'application/json' },
+          });
+          const body = Buffer.from(await upstream.arrayBuffer());
+          res.writeHead(upstream.status, {
+            'Content-Type': upstream.headers.get('content-type') ?? 'application/json',
+          });
+          res.end(body);
+        } catch {
+          res.writeHead(502).end('upstream unavailable');
+        }
+        return;
+      }
+
       const direct = join(DIST, url);
       const asRoute = join(DIST, url, 'index.html');
       // /404 is written flat, matching how nginx serves it as the error page.
@@ -176,6 +210,24 @@ const FORBIDDEN_CLAIMS = [
   [/\b\d{2}(?:\.\d+)?\s*%\s*uptime\b/i, 'prints an uptime figure'],
 ];
 
+// Fetch live prices once and seed each snapshot with them. The price line and
+// its Product/Offer markup are driven by a client fetch, so without a seed the
+// client's first render (price still loading) would not match the captured HTML
+// and React would throw a hydration error. Seeding lets the client's first
+// render reproduce the snapshot exactly. If no backend is reachable (e.g. a
+// local build) the seed is empty, snapshots render without a price, and that
+// again matches the client's first render — so hydration holds either way.
+let priceSeed = '';
+try {
+  const r = await fetch(`${API_UPSTREAM}/api/v1/pricing`, { headers: { accept: 'application/json' } });
+  if (r.ok) {
+    const json = JSON.stringify(await r.json()).replace(/</g, '\\u003c');
+    priceSeed = `<script>window.__TFX_PRICES__=${json}</script>`;
+  }
+} catch {
+  // No backend reachable — leave the seed empty; see note above.
+}
+
 for (const route of ROUTES) {
   await page.goto(`http://127.0.0.1:${PORT}${route}`, { waitUntil: 'networkidle', timeout: 45000 });
   // useSeo writes the head in an effect; give React a beat to commit it.
@@ -248,13 +300,17 @@ for (const route of ROUTES) {
     if (hit) problems.push(`${route}: ${why} — "${hit[0]}"`);
   }
 
+  // Inject the price seed so the client's first render matches this snapshot
+  // (see the note by the fetch above). Empty seed -> html is unchanged.
+  const out = priceSeed ? html.replace('<head>', `<head>${priceSeed}`) : html;
+
   // nginx serves /404 as its error page, so it is written as a flat file.
   if (route === '/404') {
-    await writeFile(join(DIST, '404.html'), `<!DOCTYPE html>\n${html}\n`);
+    await writeFile(join(DIST, '404.html'), `<!DOCTYPE html>\n${out}\n`);
   } else {
     const outDir = route === '/' ? DIST : join(DIST, route);
     await mkdir(outDir, { recursive: true });
-    await writeFile(join(outDir, 'index.html'), `<!DOCTYPE html>\n${html}\n`);
+    await writeFile(join(outDir, 'index.html'), `<!DOCTYPE html>\n${out}\n`);
   }
   written++;
   console.log(`  ${route.padEnd(22)} ${String(words).padStart(4)} words  h1=${h1}  ${title.slice(0, 44)}`);
