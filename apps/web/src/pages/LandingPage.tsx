@@ -25,7 +25,7 @@ import { Band, Heading, Intro } from '@/components/investor/primitives';
 import { productBySlug, products } from '@/lib/catalog';
 import { useSeo } from '@/lib/useSeo';
 import { cn } from '@/lib/utils';
-import { itemListSchema, organizationSchema, productSchema, websiteSchema } from '@/lib/seo';
+import { itemListSchema, organizationSchema, websiteSchema } from '@/lib/seo';
 
 const investor = productBySlug('investor')!;
 
@@ -135,13 +135,9 @@ export default function LandingPage() {
     jsonLd: [
       organizationSchema(),
       websiteSchema(),
-      productSchema({
-        name: investor.name,
-        slug: investor.slug,
-        description: investor.summary,
-        image: investor.cardImage,
-        category: investor.strategy,
-      }),
+      // No Product schema here: the homepage shows no price, and a Product
+      // without offers/review/aggregateRating is an invalid Product snippet.
+      // The priced Product lives on each /products/* page. ItemList is fine.
       itemListSchema(products.map((p) => ({ name: p.name, path: `/products/${p.slug}` }))),
     ],
   });

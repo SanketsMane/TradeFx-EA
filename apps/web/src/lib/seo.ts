@@ -53,15 +53,19 @@ export function websiteSchema(): Json {
 }
 
 /**
- * A product with no published price.
+ * A Product, carrying an Offer only when a real, published price is passed in.
  *
- * Everything is quote-on-request, so there is no real price to give and we will
- * not invent one. We deliberately emit NO `offers`: an Offer without
- * `price`/`priceCurrency` is reported by Search Console as an invalid Merchant
- * listing and Product snippet (confirmed on the live homepage, Dec 2026), and a
- * price-less product is not eligible for those rich results regardless. A plain
- * Product with name/brand/image is valid structured data; pricing lives on the
- * /quote flow, not in markup. Do not re-add a price-less `offers` here.
+ * Google requires a Product to specify one of offers / review / aggregateRating
+ * — Search Console reports a bare Product as a critical error (confirmed on the
+ * live homepage, Dec 2026). We will not fake a price or a rating, and structured
+ * data must match what the page actually shows. Therefore:
+ *   - Pass `offer` ONLY when the page visibly shows that exact price — the live,
+ *     admin-set figure from the pricing API, never a hardcoded value that could
+ *     drift from what the customer sees.
+ *   - When no price is shown (quote-on-request), the caller omits this Product
+ *     entirely rather than emitting a bare, invalid one. See ProductShell (emits
+ *     it only once the price has loaded) and LandingPage (no price → no Product).
+ * `price` is the raw number as a string; `currency` is its ISO 4217 code.
  */
 export function productSchema(p: {
   name: string;
@@ -69,8 +73,9 @@ export function productSchema(p: {
   description: string;
   image: string;
   category: string;
+  offer?: { price: string; currency: string };
 }): Json {
-  return {
+  const schema: Json = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     '@id': `${SITE.origin}/products/${p.slug}/#product`,
@@ -81,6 +86,16 @@ export function productSchema(p: {
     brand: { '@type': 'Brand', name: SITE.name },
     url: `${SITE.origin}/products/${p.slug}`,
   };
+  if (p.offer) {
+    schema.offers = {
+      '@type': 'Offer',
+      price: p.offer.price,
+      priceCurrency: p.offer.currency,
+      availability: 'https://schema.org/InStock',
+      url: `${SITE.origin}/products/${p.slug}`,
+    };
+  }
+  return schema;
 }
 
 /**

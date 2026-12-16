@@ -13,21 +13,7 @@ import { TELEGRAM_URL } from '@/lib/contact';
 import { pricingApi, formatMoney, type ProductPriceView } from '@/lib/api';
 
 /** Live price line for a product. Falls back silently to the generic label. */
-function PriceTag({ slug }: { slug: string }) {
-  const [price, setPrice] = useState<ProductPriceView | null>(null);
-  useEffect(() => {
-    let alive = true;
-    pricingApi
-      .list()
-      .then((rows) => {
-        if (alive) setPrice(rows.find((r) => r.productSlug === slug) ?? null);
-      })
-      .catch(() => undefined);
-    return () => {
-      alive = false;
-    };
-  }, [slug]);
-
+function PriceTag({ price }: { price: ProductPriceView | null }) {
   if (!price) return <p className="mt-4 text-sm text-faint">Priced per account</p>;
   return (
     <p className="mt-4 text-sm text-soft">
@@ -55,19 +41,42 @@ export default function ProductShell({
   const product = productBySlug(slug)!;
   const others = products.filter((p) => p.slug !== slug);
 
+  // The displayed price is the admin-set figure from the API. We emit the
+  // Product/Offer structured data only once that price has loaded, so the
+  // markup always matches the price the customer actually sees — and never a
+  // bare, invalid Product (nor a hardcoded price that could drift).
+  const [price, setPrice] = useState<ProductPriceView | null>(null);
+  useEffect(() => {
+    let alive = true;
+    pricingApi
+      .list()
+      .then((rows) => {
+        if (alive) setPrice(rows.find((r) => r.productSlug === slug) ?? null);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [slug]);
+
   useSeo({
     title,
     path: `/products/${slug}`,
     description: product.summary,
     image: product.cardImage,
     jsonLd: [
-      productSchema({
-        name: product.name,
-        slug: product.slug,
-        description: product.summary,
-        image: product.cardImage,
-        category: product.strategy,
-      }),
+      ...(price
+        ? [
+            productSchema({
+              name: product.name,
+              slug: product.slug,
+              description: product.summary,
+              image: product.cardImage,
+              category: product.strategy,
+              offer: { price: price.basePrice, currency: price.currency },
+            }),
+          ]
+        : []),
       faqSchema(product.faqs),
       breadcrumbSchema([
         { name: 'Home', path: '/' },
@@ -149,7 +158,7 @@ export default function ProductShell({
                   Ask on Telegram
                 </a>
               </div>
-              <PriceTag slug={slug} />
+              <PriceTag price={price} />
               {product.mql5Url && (
                 <>
                   <Mql5Badge href={product.mql5Url} className="mt-6" />
