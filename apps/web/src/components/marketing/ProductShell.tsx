@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, ChevronRight } from 'lucide-react';
+import { Check, ChevronRight, ExternalLink } from 'lucide-react';
 import SiteHeader from './SiteHeader';
 import SiteFooter from './SiteFooter';
 import ProductCard from './ProductCard';
+import Mql5Badge from './Mql5Badge';
 import { Band, Heading } from '@/components/investor/primitives';
 import { productBySlug, products, type ProductSlug } from '@/lib/catalog';
 import { useSeo } from '@/lib/useSeo';
@@ -138,11 +139,18 @@ export default function ProductShell({
                 <Link to={`/quote?product=${slug}`} className="btn btn-brand">
                   Request a quotation
                 </Link>
+                {product.mql5Url && (
+                  <a href={product.mql5Url} target="_blank" rel="noreferrer" className="btn btn-line">
+                    Buy on MQL5 Market
+                    <ExternalLink className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  </a>
+                )}
                 <a href={TELEGRAM_URL} target="_blank" rel="noreferrer" className="btn btn-line">
                   Ask on Telegram
                 </a>
               </div>
               <PriceTag slug={slug} />
+              {product.mql5Url && <Mql5Badge href={product.mql5Url} className="mt-6" />}
             </div>
           </div>
         </section>

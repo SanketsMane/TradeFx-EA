@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom';
 import { Send } from 'lucide-react';
-import { products, services } from '@/lib/catalog';
+import { productBySlug, products, services } from '@/lib/catalog';
 import { TELEGRAM_URL } from '@/lib/contact';
 import FloatingTelegram from './FloatingTelegram';
+import Mql5Badge from './Mql5Badge';
 import Logo from './Logo';
+
+const mql5Url = productBySlug('investor')?.mql5Url;
 
 const columns = [
   {
@@ -21,6 +24,7 @@ const columns = [
       { to: '/forex-vps', label: 'Forex VPS' },
       { to: '/supported-brokers', label: 'Brokers' },
       { to: '/guides', label: 'Guides' },
+      { to: '/blog', label: 'Blog' },
       { to: '/faq', label: 'FAQ' },
     ],
   },
@@ -56,6 +60,7 @@ export default function SiteFooter() {
             <Send className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             <span>TradeFx on Telegram</span>
           </a>
+          {mql5Url && <Mql5Badge href={mql5Url} compact className="mt-5" />}
         </div>
         <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4">
           {columns.map((c) => (

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   BACKTEST_DEPOSIT,
   backtestEquity,
@@ -7,6 +7,7 @@ import {
   backtestYears,
 } from '@/data/investorBacktest';
 import { cn } from '@/lib/utils';
+import CountUp from '@/components/motion/CountUp';
 
 /*
  * The only place on the site allowed to print trading results. `data-backtest`
@@ -65,13 +66,13 @@ export default function Backtest() {
   const bar = (v: number) => ((top - v) / (top - bottom)) * 100;
   const active = hover === null ? null : months[hover];
 
-  const figures = [
-    ['Net result', usd(stats.net)],
-    ['Winning trades', `${stats.winRate.toFixed(1)}%`],
-    ['Profit factor', stats.profitFactor.toFixed(2)],
-    ['Largest drawdown', `${stats.maxDrawdownPct.toFixed(1)}%`],
-    ['Losing months', `${months.filter((m) => m.net < 0).length} of ${n}`],
-    ['Trades', stats.trades.toLocaleString('en-US')],
+  const figures: { k: string; node: ReactNode }[] = [
+    { k: 'Net result', node: usd(stats.net) },
+    { k: 'Winning trades', node: <CountUp value={stats.winRate} decimals={1} suffix="%" /> },
+    { k: 'Profit factor', node: <CountUp value={stats.profitFactor} decimals={2} /> },
+    { k: 'Largest drawdown', node: <CountUp value={stats.maxDrawdownPct} decimals={1} suffix="%" /> },
+    { k: 'Losing months', node: `${months.filter((m) => m.net < 0).length} of ${n}` },
+    { k: 'Trades', node: <CountUp value={stats.trades} /> },
   ];
 
   return (
@@ -104,10 +105,10 @@ export default function Backtest() {
         </div>
 
         <dl className="grid grid-cols-2 gap-x-6 gap-y-5 px-5 pb-6 pt-2 sm:grid-cols-3 sm:px-8 lg:grid-cols-6">
-          {figures.map(([k, v], i) => (
+          {figures.map(({ k, node }, i) => (
             <div key={k}>
               <dt className="text-sm text-soft">{k}</dt>
-              <dd className={cn('figure mt-1 text-[1.625rem]', i === 0 && 'text-action-text')}>{v}</dd>
+              <dd className={cn('figure mt-1 text-[1.625rem]', i === 0 && 'text-action-text')}>{node}</dd>
             </div>
           ))}
         </dl>

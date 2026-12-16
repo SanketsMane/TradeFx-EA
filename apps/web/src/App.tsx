@@ -12,6 +12,8 @@ import ServicesPage from './pages/ServicesPage';
 import ServiceDetailPage from './pages/ServiceDetailPage';
 import GuidesPage from './pages/GuidesPage';
 import GuidePage from './pages/GuidePage';
+import BlogIndexPage from './pages/BlogIndexPage';
+import BlogPostPage from './pages/BlogPostPage';
 import HowItWorksPage from './pages/HowItWorksPage';
 import BacktestPage from './pages/BacktestPage';
 import ForexVpsMarketingPage from './pages/ForexVpsMarketingPage';
@@ -130,6 +132,8 @@ export default function App() {
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/guides" element={<GuidesPage />} />
         <Route path="/guides/:slug" element={<GuidePage />} />
+        <Route path="/blog" element={<BlogIndexPage />} />
+        <Route path="/blog/:slug" element={<BlogPostPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/quote" element={<QuotePage />} />
         <Route path="/login" element={<LoginPage />} />

@@ -267,4 +267,29 @@
       animation: none;
     }
   }
+
+  /*
+   * Scroll-triggered reveal (see components/motion/Reveal.tsx).
+   *
+   * Same hydration contract as `.reveal` above: the static/prerendered markup
+   * carries NO reveal class, so it renders fully visible and server and first
+   * client render agree. Only after hydration does the hook add `.reveal-hold`
+   * (to below-the-fold elements) and later `.reveal-in`. Nothing here touches
+   * an attribute during render.
+   */
+  .reveal-hold {
+    opacity: 0;
+  }
+  .reveal-in {
+    animation: reveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--reveal-delay, 0ms);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal-hold {
+      opacity: 1;
+    }
+    .reveal-in {
+      animation: none;
+    }
+  }
 }

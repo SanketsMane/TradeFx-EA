@@ -13,6 +13,8 @@ import {
 import SiteHeader from '@/components/marketing/SiteHeader';
 import SiteFooter from '@/components/marketing/SiteFooter';
 import ProductCard from '@/components/marketing/ProductCard';
+import Mql5Badge from '@/components/marketing/Mql5Badge';
+import TrustBar from '@/components/marketing/TrustBar';
 import KillzoneSection from '@/components/investor/KillzoneSection';
 import TradeReplay from '@/components/investor/TradeReplay';
 import { BotOnChart } from '@/components/investor/BotPanel';
@@ -125,7 +127,7 @@ function Features({ items, side }: { items: Feature[]; side: 'left' | 'right' })
 
 export default function LandingPage() {
   useSeo({
-    title: 'TradeFx Investor, AI-Powered Gold Trading EA for MT5',
+    title: 'AI-Powered Gold Trading EA for MT5',
     path: '/',
     image: '/art/share.jpg',
     description:
@@ -167,10 +169,13 @@ export default function LandingPage() {
                   See the backtest
                 </a>
               </div>
+              {investor.mql5Url && <Mql5Badge href={investor.mql5Url} className="mt-7" />}
             </div>
             <HeroArt />
           </div>
         </section>
+
+        <TrustBar />
 
         <section aria-label="In short" className="border-y border-line">
           <dl className="wrap grid grid-cols-2 gap-x-6 gap-y-5 py-6 lg:grid-cols-4">

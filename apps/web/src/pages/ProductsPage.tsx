@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import SiteHeader from '@/components/marketing/SiteHeader';
 import SiteFooter from '@/components/marketing/SiteFooter';
 import ProductCard from '@/components/marketing/ProductCard';
+import Mql5Badge from '@/components/marketing/Mql5Badge';
+import { ExternalLink } from 'lucide-react';
 import { Band, Heading, Intro } from '@/components/investor/primitives';
 import { productBySlug, products } from '@/lib/catalog';
 import { useSeo } from '@/lib/useSeo';
@@ -46,10 +48,17 @@ export default function ProductsPage() {
                 <Link to="/products/investor" className="btn btn-brand">
                   See TradeFx Investor
                 </Link>
+                {investor.mql5Url && (
+                  <a href={investor.mql5Url} target="_blank" rel="noreferrer" className="btn btn-line">
+                    Buy on MQL5 Market
+                    <ExternalLink className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  </a>
+                )}
                 <Link to="/products/compare" className="btn btn-line">
                   Compare all four
                 </Link>
               </div>
+              {investor.mql5Url && <Mql5Badge href={investor.mql5Url} className="mt-7" />}
             </div>
             <div className="grid place-content-center rounded-3xl bg-raise py-10">
               <img

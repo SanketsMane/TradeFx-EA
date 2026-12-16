@@ -6,11 +6,13 @@ import { isAuthenticated } from '@/lib/api';
 import { products } from '@/lib/catalog';
 import Logo from './Logo';
 import ThemeToggle from './ThemeToggle';
+import AnnounceRibbon from './AnnounceRibbon';
 
 const links = [
   { to: '/backtest', label: 'Backtest' },
   { to: '/services', label: 'Services' },
   { to: '/guides', label: 'Guides' },
+  { to: '/blog', label: 'Blog' },
   { to: '/faq', label: 'FAQ' },
   { to: '/contact', label: 'Contact us' },
 ];
@@ -47,10 +49,11 @@ export default function SiteHeader() {
 
   return (
     <>
+      <AnnounceRibbon />
       <header className="sticky top-0 z-50 border-b border-line bg-page text-fg">
         <div className="wrap flex h-16 items-center justify-between gap-4">
           <Link to="/" className="focus-ring shrink-0 rounded-md" aria-label="TradeFx home">
-            <Logo />
+            <Logo eager />
           </Link>
 
           <nav aria-label="Main" className="hidden items-center lg:flex">

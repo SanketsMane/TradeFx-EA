@@ -28,7 +28,7 @@ export function organizationSchema(): Json {
     '@id': `${SITE.origin}/#organization`,
     name: SITE.name,
     url: SITE.origin,
-    logo: { '@type': 'ImageObject', url: SITE.logo },
+    logo: { '@type': 'ImageObject', url: SITE.logo, contentUrl: SITE.logo },
     description: SITE.description,
     sameAs: [SITE.telegram],
     contactPoint: {
@@ -87,6 +87,35 @@ export function productSchema(p: {
         description: 'Priced per trading account. Request a quotation.',
       },
     },
+  };
+}
+
+/**
+ * A blog article. Author and publisher both resolve to the TradeFx
+ * Organization — we do not invent individual author personas.
+ */
+export function articleSchema(a: {
+  title: string;
+  slug: string;
+  description: string;
+  datePublished: string;
+  dateModified?: string;
+  image?: string;
+}): Json {
+  const url = `${SITE.origin}/blog/${a.slug}`;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    '@id': `${url}/#article`,
+    headline: a.title,
+    description: a.description,
+    datePublished: a.datePublished,
+    dateModified: a.dateModified ?? a.datePublished,
+    image: a.image ? absolute(a.image) : SITE.logo,
+    author: { '@id': `${SITE.origin}/#organization` },
+    publisher: { '@id': `${SITE.origin}/#organization` },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    url,
   };
 }
 

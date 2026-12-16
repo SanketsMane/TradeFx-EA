@@ -1,0 +1,6 @@
+Official MetaQuotes brand marks, used to indicate platform/marketplace availability.
+  mql5.png        <- https://www.metatrader5.com/i/main/logo-mql5-small.png
+  metatrader5.png <- https://www.metatrader5.com/i/metatrader-5-logo.png
+  mql5-icon.png   <- https://www.mql5.com/apple-touch-icon-180x180.png
+MetaTrader 5, MQL5 and the MetaQuotes logos are trademarks of MetaQuotes Ltd.
+Shown only as "available on / runs on" attribution, linking to our MQL5 Market listing.

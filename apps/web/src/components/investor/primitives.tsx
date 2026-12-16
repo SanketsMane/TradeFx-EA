@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import { useReveal } from '@/components/motion/Reveal';
 
 /** Section headline. */
 export function Heading({ children, className, id }: { children: ReactNode; className?: string; id?: string }) {
@@ -26,15 +27,23 @@ export function Band({
   id,
   sunk,
   className,
+  noReveal,
 }: {
   children: ReactNode;
   id?: string;
   sunk?: boolean;
   className?: string;
+  /** Opt out of the scroll-in entrance (e.g. a band that is above the fold). */
+  noReveal?: boolean;
 }) {
+  // The entrance lives on the inner content so the surface never flashes; see
+  // components/motion/Reveal.tsx for the hydration contract.
+  const ref = useReveal<HTMLDivElement>();
   return (
     <section id={id} className={cn('scroll-mt-16 py-20 sm:py-28', sunk && 'bg-sunk', className)}>
-      <div className="wrap">{children}</div>
+      <div className="wrap" ref={noReveal ? undefined : ref}>
+        {children}
+      </div>
     </section>
   );
 }

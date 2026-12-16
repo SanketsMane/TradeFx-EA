@@ -83,6 +83,9 @@ export interface Product {
   requirements: string[];
   /** Product-specific questions; the generic ones live on /how-it-works. */
   faqs: { q: string; a: string }[];
+  /** Public MQL5 Market listing, when the product is published there. Drives the
+   *  "Buy on MQL5 Market" button and the MQL5 / MetaTrader 5 availability badge. */
+  mql5Url?: string;
 }
 
 export const products: Product[] = [
@@ -185,6 +188,7 @@ export const products: Product[] = [
         a: 'Yes. It runs in the MetaTrader 5 Strategy Tester without a licence, and with a licence on a demo account. Start there.',
       },
     ],
+    mql5Url: 'https://www.mql5.com/en/market/product/217311',
   },
   {
     slug: 'scalper',

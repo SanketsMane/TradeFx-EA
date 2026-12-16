@@ -30,6 +30,14 @@ export default function ProductCard({ product, className }: { product: Product; 
       </span>
       <span className="flex flex-1 flex-col p-6">
         <span className="display text-[1.375rem]">{product.name}</span>
+        {product.mql5Url && (
+          <span className="mt-2.5 inline-flex w-fit items-center gap-1.5 rounded-full border border-line bg-raise px-2.5 py-1 text-[0.6875rem] font-medium text-soft">
+            <span className="inline-flex items-center rounded-[3px] bg-white px-1 py-0.5 ring-1 ring-black/5">
+              <img src="/brand/mql5.png" alt="" className="h-2.5 w-auto" aria-hidden="true" />
+            </span>
+            On MQL5 Market
+          </span>
+        )}
         <span className="mt-2 flex-1 leading-relaxed text-soft">{product.summary}</span>
         <span className="mt-5 font-medium text-action-text underline decoration-1 underline-offset-4 group-hover:decoration-2">
           {`See ${product.shortName}`}
