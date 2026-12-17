@@ -43,7 +43,7 @@ describe('ShowcaseService.summary', () => {
         lastSeenAt: new Date(),
         balance: D('10000.00'),
         equity: D('10120.50'),
-        license: { productSlug: 'investor', productName: 'TradeFx Investor', linkedAccount: { currency: 'USD' } },
+        license: { productSlug: 'investor', productName: 'TradeFx Gold', linkedAccount: { currency: 'USD' } },
       },
       closed: [
         { profit: D('120.50'), closeTime: new Date() },
@@ -62,7 +62,7 @@ describe('ShowcaseService.summary', () => {
     expect(res.openPositions).toBe(1);
     expect(res.equity).toBe('10120.50');
     expect(res.balance).toBe('10000.00');
-    expect(res.productName).toBe('TradeFx Investor');
+    expect(res.productName).toBe('TradeFx Gold');
     // Live trades must not leak any account-identifying field.
     expect(res.openTrades[0]).not.toHaveProperty('activationId');
   });

@@ -1,5 +1,5 @@
 /**
- * TradeFx Investor backtest, 2 January 2024 to 30 November 2026.
+ * TradeFx Gold backtest, 2 January 2024 to 30 November 2026.
  *
  * Source: the trade lists the EA writes after a MetaTrader 5 Strategy Tester run
  * ("every tick based on real ticks", Vantage XAUUSD, commission and swap included).

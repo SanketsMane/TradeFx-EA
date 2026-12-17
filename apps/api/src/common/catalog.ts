@@ -9,7 +9,7 @@
 export const PRODUCTS = {
   scalper: 'TradeFx Scalper',
   infinity: 'TradeFx Infinity',
-  investor: 'TradeFx Investor',
+  investor: 'TradeFx Gold',
   heddge: 'TradeFx Heddge',
 } as const;
 

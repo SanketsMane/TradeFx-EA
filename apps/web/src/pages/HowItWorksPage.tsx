@@ -30,7 +30,7 @@ const steps = [
   {
     icon: Link2,
     title: 'Link your MT4 or MT5 account',
-    body: 'For Scalper, Infinity and Heddge, enter the code with your MetaTrader login and server and we attach the Expert Advisor. For TradeFx Investor, paste the code into the settings in your own MetaTrader 5.',
+    body: 'For Scalper, Infinity and Heddge, enter the code with your MetaTrader login and server and we attach the Expert Advisor. For TradeFx Gold, paste the code into the settings in your own MetaTrader 5.',
   },
   {
     icon: LineChart,
@@ -42,11 +42,11 @@ const steps = [
 const faqs = [
   {
     q: 'Do I need to leave my computer on?',
-    a: 'For Scalper, Infinity and Heddge, no. They run on our infrastructure and keep trading with your machine off. TradeFx Investor runs in your own MetaTrader 5, so keep that open on a computer or a VPS.',
+    a: 'For Scalper, Infinity and Heddge, no. They run on our infrastructure and keep trading with your machine off. TradeFx Gold runs in your own MetaTrader 5, so keep that open on a computer or a VPS.',
   },
   {
     q: 'Can I use my existing broker?',
-    a: 'Usually, yes — anything offering MT4 or MT5 will work. TradeFx Investor and Heddge are the exceptions: they need an MT5 account with hedging enabled, which some brokers do not offer. Send us your broker when you request a quote and we will confirm.',
+    a: 'Usually, yes — anything offering MT4 or MT5 will work. TradeFx Gold and Heddge are the exceptions: they need an MT5 account with hedging enabled, which some brokers do not offer. Send us your broker when you request a quote and we will confirm.',
   },
   {
     q: 'What exactly is a licence code?',

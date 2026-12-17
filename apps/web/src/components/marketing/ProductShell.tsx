@@ -181,7 +181,7 @@ export default function ProductShell({
                 <>
                   <Mql5Badge href={product.mql5Url} className="mt-6" />
                   <p className="mt-3 text-sm text-soft">
-                    {`${product.name} is listed on the MQL5 Market as TradeFx Gold.`}
+                    {`${product.name} is also available on the MQL5 Market.`}
                   </p>
                 </>
               )}

@@ -25,7 +25,7 @@ export default function Mql5Badge({
       href={href}
       target="_blank"
       rel="noreferrer"
-      aria-label="View TradeFx Investor on the MQL5 Market"
+      aria-label="View TradeFx Gold on the MQL5 Market"
       className={`focus-ring group inline-flex flex-wrap items-center rounded-2xl border border-line bg-raise transition-colors hover:border-fg/30 ${
         compact ? 'gap-x-3 gap-y-2 px-3.5 py-2.5' : 'gap-x-5 gap-y-3 px-5 py-4'
       } ${className}`}

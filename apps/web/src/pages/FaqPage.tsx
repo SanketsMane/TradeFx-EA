@@ -10,10 +10,10 @@ import { breadcrumbSchema, faqSchema } from '@/lib/seo';
 
 const groups = [
   {
-    title: 'TradeFx Investor',
+    title: 'TradeFx Gold',
     faqs: [
       {
-        q: 'What is TradeFx Investor?',
+        q: 'What is TradeFx Gold?',
         a: 'An Expert Advisor, which is a program that trades for you inside MetaTrader 5. It trades gold (XAUUSD) with 13 strategies built on Smart Money Concepts, Inner Circle Trader and Candle Range Theory, and uses AI to size each trade.',
       },
       {
@@ -26,7 +26,7 @@ const groups = [
       },
       {
         q: 'Does it work on MetaTrader 4?',
-        a: 'No. Investor is made for MetaTrader 5. TradeFx Infinity runs on both.',
+        a: 'No. TradeFx Gold is made for MetaTrader 5. TradeFx Infinity runs on both.',
       },
       {
         q: 'How many trades does it take?',
@@ -80,10 +80,10 @@ const groups = [
 
 export default function FaqPage() {
   useSeo({
-    title: 'Questions about TradeFx Investor and Our Expert Advisors',
+    title: 'Questions about TradeFx Gold and Our Expert Advisors',
     path: '/faq',
     description:
-      'How TradeFx Investor works, what you need to run it on MetaTrader 5, what the backtests show and what they do not, and how licences are priced.',
+      'How TradeFx Gold works, what you need to run it on MetaTrader 5, what the backtests show and what they do not, and how licences are priced.',
     jsonLd: [
       faqSchema(groups.flatMap((g) => g.faqs)),
       breadcrumbSchema([

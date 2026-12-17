@@ -33,7 +33,7 @@ export default function AnnounceRibbon() {
           <span className="inline-flex items-center rounded-full bg-action px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-white">
             New
           </span>
-          <span className="text-soft">TradeFx Investor is now live on the MQL5 Market — listed there as TradeFx Gold</span>
+          <span className="text-soft">TradeFx Gold is now live on the MQL5 Market</span>
         </span>
         <a
           href={mql5Url}

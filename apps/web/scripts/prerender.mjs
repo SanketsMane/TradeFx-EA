@@ -189,7 +189,7 @@ const problems = [];
  *     Myfxbook or FXBlue record ever exists, relax this deliberately rather
  *     than by accident.
  *
- * One exception, agreed with the owner: the TradeFx Investor backtest. Anything
+ * One exception, agreed with the owner: the TradeFx Gold backtest. Anything
  * inside a `data-backtest` element is skipped by the performance rules below,
  * and in exchange each of those elements has to call itself a backtest and
  * simulated, or the build fails. Everything outside them is checked as before.

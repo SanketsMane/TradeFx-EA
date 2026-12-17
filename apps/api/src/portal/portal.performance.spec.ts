@@ -18,11 +18,11 @@ function serviceWith(opts: {
         opts.activation
           ? {
               id: 'L1',
-              productName: 'TradeFx Investor',
+              productName: 'TradeFx Gold',
               eaActivation: opts.activation,
               linkedAccount: null,
             }
-          : { id: 'L1', productName: 'TradeFx Investor', eaActivation: null, linkedAccount: null },
+          : { id: 'L1', productName: 'TradeFx Gold', eaActivation: null, linkedAccount: null },
       ),
     },
     eaTrade: {

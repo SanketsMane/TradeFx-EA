@@ -99,7 +99,7 @@ function HeroArt() {
       />
       <img
         src="/art/hero-m.webp"
-        alt="TradeFx Investor product box in front of a gold price chart made of solid gold bars"
+        alt="TradeFx Gold product box in front of a gold price chart made of solid gold bars"
         width={1080}
         height={1216}
         {...{ fetchpriority: 'high' }}
@@ -131,7 +131,7 @@ export default function LandingPage() {
     path: '/',
     image: '/art/share.jpg',
     description:
-      'TradeFx Investor is an AI-powered Expert Advisor that trades gold on MetaTrader 5 with SMC, ICT and CRT strategies. See the backtest, losing months included.',
+      'TradeFx Gold is an AI-powered Expert Advisor that trades gold on MetaTrader 5 with SMC, ICT and CRT strategies. See the backtest, losing months included.',
     jsonLd: [
       organizationSchema(),
       websiteSchema(),
@@ -155,7 +155,7 @@ export default function LandingPage() {
                 The AI-powered Expert Advisor for gold
               </h1>
               <p className="mt-6 max-w-[40ch] text-lg leading-relaxed text-soft xl:text-xl xl:leading-relaxed">
-                TradeFx Investor trades XAUUSD in your MetaTrader 5 with SMC, ICT and CRT strategies
+                TradeFx Gold trades XAUUSD in your MetaTrader 5 with SMC, ICT and CRT strategies
               </p>
               <div className="mt-9 flex flex-wrap gap-3">
                 <Link to="/quote?product=investor" className="btn btn-brand">
@@ -209,7 +209,7 @@ export default function LandingPage() {
               src={investor.image}
               srcSet={`${investor.cardImage} 440w, ${investor.image} 900w`}
               sizes="300px"
-              alt="TradeFx Investor product box"
+              alt="TradeFx Gold product box"
               width={investor.imageSize.w}
               height={investor.imageSize.h}
               loading="lazy"

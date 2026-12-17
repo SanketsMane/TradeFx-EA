@@ -33,13 +33,13 @@ import { usePageTitle } from '@/lib/usePageTitle';
 import { cn } from '@/lib/utils';
 
 const DEMO_ACTIVATION: ActivationOverview = {
-  products: [{ slug: 'investor', name: 'TradeFx Investor', owned: 2, used: 1, available: 1 }],
+  products: [{ slug: 'investor', name: 'TradeFx Gold', owned: 2, used: 1, available: 1 }],
   accounts: [
     {
       activationId: 'demo-1',
       licenseId: 'demo-l1',
       productSlug: 'investor',
-      productName: 'TradeFx Investor',
+      productName: 'TradeFx Gold',
       accountLogin: '37196386',
       accountType: 'REAL',
       server: 'Vantage-Live',

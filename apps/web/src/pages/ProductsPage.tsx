@@ -22,7 +22,7 @@ export default function ProductsPage() {
     title: 'Expert Advisors for MT4 and MT5',
     path: '/products',
     description:
-      'TradeFx Investor trades gold with AI, SMC, ICT and CRT. Scalper, Infinity and Heddge cover gold scalping, four currency pairs and hedging on MetaTrader.',
+      'TradeFx Gold trades gold with AI, SMC, ICT and CRT. Scalper, Infinity and Heddge cover gold scalping, four currency pairs and hedging on MetaTrader.',
     jsonLd: [
       itemListSchema(products.map((p) => ({ name: p.name, path: `/products/${p.slug}` }))),
       breadcrumbSchema([
@@ -41,12 +41,12 @@ export default function ProductsPage() {
             <div>
               <h1 className="display text-[2.5rem] sm:text-[3.75rem]">Expert Advisors for MetaTrader</h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-soft">
-                <span>Our main product is TradeFx Investor. </span>
+                <span>Our main product is TradeFx Gold. </span>
                 <span>{investor.summary}</span>
               </p>
               <div className="mt-9 flex flex-wrap gap-3">
                 <Link to="/products/investor" className="btn btn-brand">
-                  See TradeFx Investor
+                  See TradeFx Gold
                 </Link>
                 {investor.mql5Url && (
                   <a href={investor.mql5Url} target="_blank" rel="noreferrer" className="btn btn-line">
@@ -65,7 +65,7 @@ export default function ProductsPage() {
                 src={investor.image}
                 srcSet={`${investor.cardImage} 440w, ${investor.image} 900w`}
                 sizes="(max-width: 1023px) 220px, 280px"
-                alt="TradeFx Investor product box"
+                alt="TradeFx Gold product box"
                 width={investor.imageSize.w}
                 height={investor.imageSize.h}
                 {...{ fetchpriority: 'high' }}

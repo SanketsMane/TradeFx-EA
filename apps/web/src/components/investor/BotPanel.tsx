@@ -24,7 +24,7 @@ export default function BotPanel({ className }: { className?: string }) {
     <div className={cn('bg-panel p-5 text-left', className)}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="display text-lg">TradeFx Investor</p>
+          <p className="display text-lg">TradeFx Gold</p>
           <p className="text-[0.8125rem] text-soft">XAUUSD, SMC, ICT and CRT</p>
         </div>
         <span className="inline-flex items-center gap-1.5 pt-1 text-[0.8125rem] font-medium text-good">

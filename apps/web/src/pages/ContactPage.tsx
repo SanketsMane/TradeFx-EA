@@ -53,7 +53,7 @@ const FAQS = [
   },
   {
     q: 'Can you tell me whether my broker will work before I buy?',
-    a: 'Yes, and we would rather you asked. Send us the broker and the account type. Most MT4 and MT5 accounts work; the exceptions are TradeFx Investor and Heddge, which need MT5 with hedging enabled.',
+    a: 'Yes, and we would rather you asked. Send us the broker and the account type. Most MT4 and MT5 accounts work; the exceptions are TradeFx Gold and Heddge, which need MT5 with hedging enabled.',
   },
   {
     q: 'Do you offer phone support?',

@@ -31,7 +31,7 @@ const REQUIREMENTS = [
     ok: true,
   },
   {
-    need: 'Hedging enabled, for TradeFx Investor and Heddge',
+    need: 'Hedging enabled, for TradeFx Gold and Heddge',
     why: 'Both can hold a buy and a sell at once. A netting account closes one against the other, so neither can run there.',
     ok: true,
   },
@@ -46,7 +46,7 @@ const WONT_WORK = [
   'Brokers with no MetaTrader access (proprietary platforms only)',
   'Demo-only accounts, if you want the bot trading real money',
   'Accounts where the broker forbids automated trading in its terms',
-  'Netting-only MT5 accounts, for TradeFx Investor and Heddge',
+  'Netting-only MT5 accounts, for TradeFx Gold and Heddge',
 ];
 
 const FAQS = [
@@ -60,11 +60,11 @@ const FAQS = [
   },
   {
     q: 'How do I know if my MT5 account is hedging or netting?',
-    a: 'Your broker states it when you open the account, and it is shown in the MetaTrader terminal under account properties. Heddge is checked when you link the account, and Investor stops and says so on the chart if the account is netting.',
+    a: 'Your broker states it when you open the account, and it is shown in the MetaTrader terminal under account properties. Heddge is checked when you link the account, and TradeFx Gold stops and says so on the chart if the account is netting.',
   },
   {
     q: 'Do I need a VPS?',
-    a: 'For TradeFx Investor, usually yes: it runs in your own MetaTrader 5, which has to stay open. Scalper, Infinity and Heddge run on our infrastructure, not in a terminal on your machine. For those three there is nothing to rent or leave switched on.',
+    a: 'For TradeFx Gold, usually yes: it runs in your own MetaTrader 5, which has to stay open. Scalper, Infinity and Heddge run on our infrastructure, not in a terminal on your machine. For those three there is nothing to rent or leave switched on.',
   },
   {
     q: 'Does TradeFx hold my money?',

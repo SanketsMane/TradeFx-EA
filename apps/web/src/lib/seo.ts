@@ -10,7 +10,7 @@ export const SITE = {
   origin: 'https://tradefx.in',
   tagline: 'AI-powered gold Expert Advisor',
   description:
-    'TradeFx builds Expert Advisors for MetaTrader. TradeFx Investor is an AI-powered gold trading bot built on SMC, ICT and CRT.',
+    'TradeFx builds Expert Advisors for MetaTrader. TradeFx Gold is an AI-powered gold trading bot built on SMC, ICT and CRT.',
   logo: 'https://tradefx.in/logo.png',
   telegram: 'https://t.me/TradeFx7170',
   instagram: 'https://www.instagram.com/tradefx.in_official/',

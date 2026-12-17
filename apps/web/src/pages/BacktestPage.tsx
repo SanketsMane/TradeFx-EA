@@ -49,7 +49,7 @@ export default function BacktestPage() {
     title: 'XAUUSD EA Backtest 2022–2026 Results',
     path: '/backtest',
     description:
-      'Full simulated backtest of the TradeFx Investor gold EA on XAUUSD — month by month, year by year, with drawdown and win rate. Simulated, not a live account.',
+      'Full simulated backtest of the TradeFx Gold gold EA on XAUUSD — month by month, year by year, with drawdown and win rate. Simulated, not a live account.',
     jsonLd: [
       breadcrumbSchema([
         { name: 'Home', path: '/' },

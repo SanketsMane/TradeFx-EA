@@ -47,7 +47,7 @@ export const guides: Guide[] = [
     readingMinutes: 5,
     intro: [
       'Connecting an Expert Advisor to a MetaTrader 5 account takes about two minutes once you have the four pieces of information it needs. Most of the time people spend on it goes into finding the server name and working out which password to use.',
-      'This describes TradeFx Scalper, Infinity and Heddge, which run on our infrastructure rather than in a terminal on your machine. TradeFx Investor is different: you install it in your own MetaTrader 5 and paste the licence code into its settings.',
+      'This describes TradeFx Scalper, Infinity and Heddge, which run on our infrastructure rather than in a terminal on your machine. TradeFx Gold is different: you install it in your own MetaTrader 5 and paste the licence code into its settings.',
     ],
     sections: [
       {
@@ -115,7 +115,7 @@ export const guides: Guide[] = [
     faqs: [
       {
         q: 'Do I need to leave MetaTrader running on my computer?',
-        a: 'Not for Scalper, Infinity or Heddge, which run on our infrastructure. TradeFx Investor runs in your own MetaTrader 5, so that one has to stay open.',
+        a: 'Not for Scalper, Infinity or Heddge, which run on our infrastructure. TradeFx Gold runs in your own MetaTrader 5, so that one has to stay open.',
       },
       {
         q: 'Can I use one licence on two accounts?',
@@ -196,7 +196,7 @@ export const guides: Guide[] = [
           'You need a specific broker-adjacent location for latency reasons',
         ],
         body: [
-          'We sell a VPS for exactly these cases. It also suits TradeFx Investor, which runs in your own MetaTrader 5. Scalper, Infinity and Heddge do not need one.',
+          'We sell a VPS for exactly these cases. It also suits TradeFx Gold, which runs in your own MetaTrader 5. Scalper, Infinity and Heddge do not need one.',
         ],
       },
     ],
@@ -207,7 +207,7 @@ export const guides: Guide[] = [
     faqs: [
       {
         q: 'Is a VPS required for TradeFx Expert Advisors?',
-        a: 'Not for Scalper, Infinity or Heddge, because they run on our infrastructure. TradeFx Investor runs in your own MetaTrader 5, and a VPS is the easiest way to keep that open.',
+        a: 'Not for Scalper, Infinity or Heddge, because they run on our infrastructure. TradeFx Gold runs in your own MetaTrader 5, and a VPS is the easiest way to keep that open.',
       },
       {
         q: 'Does managed execution mean you hold my money?',

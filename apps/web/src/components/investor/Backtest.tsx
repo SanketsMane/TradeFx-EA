@@ -80,7 +80,7 @@ export default function Backtest() {
       <div className="overflow-hidden rounded-2xl border border-line bg-panel">
         <div className="flex flex-wrap items-center justify-between gap-4 p-5 sm:px-8 sm:pt-7">
           <div>
-            <h3 className="text-lg font-semibold">TradeFx Investor backtest</h3>
+            <h3 className="text-lg font-semibold">TradeFx Gold backtest</h3>
             <p className="text-sm text-soft">Simulated on XAUUSD, $5,000 start, fixed 0.01 lot</p>
           </div>
           <div role="group" aria-label="Period" className="flex rounded-xl bg-raise p-1">

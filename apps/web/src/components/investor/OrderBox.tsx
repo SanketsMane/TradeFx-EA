@@ -7,7 +7,7 @@ import { Heading } from './primitives';
 const investor = productBySlug('investor')!;
 
 const included = [
-  { icon: Power, title: 'TradeFx Investor', body: 'The Expert Advisor file for MetaTrader 5.' },
+  { icon: Power, title: 'TradeFx Gold', body: 'The Expert Advisor file for MetaTrader 5.' },
   { icon: KeyRound, title: 'Licence code', body: 'Unlocks live and demo trading on one account.' },
   { icon: FileSliders, title: 'Ready-made settings', body: 'Files for small and large accounts. Load one and start.' },
   { icon: BrainCircuit, title: 'AI position sizing', body: 'Built into the file, with no subscription and no account to create.' },
@@ -26,7 +26,7 @@ export default function OrderBox() {
               src={investor.image}
               srcSet={`${investor.cardImage} 440w, ${investor.image} 900w`}
               sizes="(max-width: 1023px) 220px, 320px"
-              alt="TradeFx Investor product box"
+              alt="TradeFx Gold product box"
               width={investor.imageSize.w}
               height={investor.imageSize.h}
               loading="lazy"
@@ -34,7 +34,7 @@ export default function OrderBox() {
             />
           </div>
           <div className="p-6 sm:p-10 lg:p-12">
-            <Heading id="order-title">Get TradeFx Investor</Heading>
+            <Heading id="order-title">Get TradeFx Gold</Heading>
             <ul className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2">
               {included.map((l) => (
                 <li key={l.title} className="flex gap-3">

@@ -41,7 +41,7 @@ const guides = entries(guidesSrc, 'guides', 'Guide', 'title');
 
 const out = `# TradeFx
 
-> TradeFx Investor is an AI-powered gold (XAUUSD) Expert Advisor for MetaTrader 5,
+> TradeFx Gold is an AI-powered gold (XAUUSD) Expert Advisor for MetaTrader 5,
 > built on SMC, ICT and CRT strategies. It runs in the customer's own terminal.
 > TradeFx Scalper, Infinity and Heddge run on TradeFx infrastructure. Pricing is
 > quoted per trading account; no prices are published.

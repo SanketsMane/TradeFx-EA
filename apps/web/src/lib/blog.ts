@@ -99,9 +99,9 @@ export const posts: BlogPost[] = [
         },
       },
       {
-        heading: 'How TradeFx Investor lines up against this',
+        heading: 'How TradeFx Gold lines up against this',
         body: [
-          'We built TradeFx Investor for exactly this scrutiny. It trades XAUUSD on MetaTrader 5, puts a stop loss and a target on every trade, and enforces daily-loss and drawdown limits. It runs in your own MetaTrader 5 on your own broker account, and it runs in the Strategy Tester without a licence so you can judge it yourself first. Our published backtest spans 2022–2026 and leaves the losing months in.',
+          'We built TradeFx Gold for exactly this scrutiny. It trades XAUUSD on MetaTrader 5, puts a stop loss and a target on every trade, and enforces daily-loss and drawdown limits. It runs in your own MetaTrader 5 on your own broker account, and it runs in the Strategy Tester without a licence so you can judge it yourself first. Our published backtest spans 2022–2026 and leaves the losing months in.',
           'It is also now listed on the MQL5 Market, where MetaQuotes verifies the vendor and the product. That does not make it the right EA for everyone — but every claim on this page is one you can check.',
         ],
       },
@@ -126,7 +126,7 @@ export const posts: BlogPost[] = [
       },
     ],
     related: [
-      { label: 'See TradeFx Investor', path: '/products/investor' },
+      { label: 'See TradeFx Gold', path: '/products/investor' },
       { label: 'The backtest, losing months included', path: '/backtest' },
       { label: 'Gold scalping on MT5: what matters', path: '/guides/gold-scalping-ea-mt5' },
     ],
@@ -177,9 +177,9 @@ export const posts: BlogPost[] = [
         ],
       },
       {
-        heading: 'How TradeFx Investor uses all three',
+        heading: 'How TradeFx Gold uses all three',
         body: [
-          'TradeFx Investor runs 13 strategies on XAUUSD that share one risk limit, built on these three frameworks. Some look for an SMC break-of-structure after a liquidity sweep; some only act inside an ICT killzone; some trade a CRT range. An AI layer sizes each trade by how strong the setup is, and every trade carries a stop and a target.',
+          'TradeFx Gold runs 13 strategies on XAUUSD that share one risk limit, built on these three frameworks. Some look for an SMC break-of-structure after a liquidity sweep; some only act inside an ICT killzone; some trade a CRT range. An AI layer sizes each trade by how strong the setup is, and every trade carries a stop and a target.',
           'You can watch which strategy opened each trade on a panel on your own chart, and switch any of them off. The point of the frameworks is not mystique — it is a set of rules clear enough to code, test, and audit.',
         ],
       },
@@ -200,11 +200,11 @@ export const posts: BlogPost[] = [
       },
       {
         q: 'Do I need to understand them to use the bot?',
-        a: 'No. TradeFx Investor applies the rules for you and labels each trade with the strategy that opened it, so you can see what it did without drawing anything yourself.',
+        a: 'No. TradeFx Gold applies the rules for you and labels each trade with the strategy that opened it, so you can see what it did without drawing anything yourself.',
       },
     ],
     related: [
-      { label: 'See TradeFx Investor', path: '/products/investor' },
+      { label: 'See TradeFx Gold', path: '/products/investor' },
       { label: 'How to choose a gold EA', path: '/blog/how-to-choose-a-gold-ea-for-mt5' },
       { label: 'Connect an EA to your MT5', path: '/guides/connect-ea-to-mt5' },
     ],
@@ -281,7 +281,7 @@ export const posts: BlogPost[] = [
     related: [
       { label: 'Connect an EA to your MT5', path: '/guides/connect-ea-to-mt5' },
       { label: 'Do you need a VPS?', path: '/guides/forex-ea-without-vps' },
-      { label: 'See TradeFx Investor', path: '/products/investor' },
+      { label: 'See TradeFx Gold', path: '/products/investor' },
     ],
   },
   {
@@ -367,7 +367,7 @@ export const posts: BlogPost[] = [
     related: [
       { label: 'How to choose a gold EA', path: '/blog/how-to-choose-a-gold-ea-for-mt5' },
       { label: 'Backtesting approach', path: '/backtest' },
-      { label: 'See TradeFx Investor', path: '/products/investor' },
+      { label: 'See TradeFx Gold', path: '/products/investor' },
     ],
   },
   {
@@ -442,7 +442,7 @@ export const posts: BlogPost[] = [
     related: [
       { label: 'SMC, ICT and CRT explained', path: '/blog/smc-ict-crt-explained' },
       { label: 'Backtesting approach', path: '/backtest' },
-      { label: 'See TradeFx Investor', path: '/products/investor' },
+      { label: 'See TradeFx Gold', path: '/products/investor' },
     ],
   },
   {
@@ -613,7 +613,7 @@ export const posts: BlogPost[] = [
     related: [
       { label: 'Supported brokers', path: '/supported-brokers' },
       { label: 'Gold scalping on MT5', path: '/guides/gold-scalping-ea-mt5' },
-      { label: 'See TradeFx Investor', path: '/products/investor' },
+      { label: 'See TradeFx Gold', path: '/products/investor' },
     ],
   },
   {
@@ -685,7 +685,7 @@ export const posts: BlogPost[] = [
     related: [
       { label: 'Run an MT5 EA safely', path: '/blog/run-an-mt5-expert-advisor-safely' },
       { label: 'Supported brokers', path: '/supported-brokers' },
-      { label: 'See TradeFx Investor', path: '/products/investor' },
+      { label: 'See TradeFx Gold', path: '/products/investor' },
     ],
   },
 ];

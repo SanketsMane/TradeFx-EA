@@ -31,7 +31,7 @@ const settings = [
 
 export default function InvestorPage() {
   return (
-    <ProductShell slug="investor" title="TradeFx Investor: AI Gold EA for MT5 with SMC, ICT and CRT">
+    <ProductShell slug="investor" title="TradeFx Gold: AI Gold EA for MT5 with SMC, ICT and CRT">
       <Band>
         <Heading className="mb-12">It shows its work on your chart</Heading>
         <BotOnChart />

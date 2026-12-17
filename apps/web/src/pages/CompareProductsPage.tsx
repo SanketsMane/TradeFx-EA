@@ -40,7 +40,7 @@ const FAQS = [
   },
   {
     q: 'Do any of them need a special broker account?',
-    a: 'Two of them do. Heddge needs an MT5 account with hedging enabled, because a netting account cannot hold both sides at once. Scalper works best on a raw-spread or ECN account, since wide spreads erode a scalping edge. Investor needs MT5 with hedging enabled too, and Infinity runs on a standard MT4 or MT5 account.',
+    a: 'Two of them do. Heddge needs an MT5 account with hedging enabled, because a netting account cannot hold both sides at once. Scalper works best on a raw-spread or ECN account, since wide spreads erode a scalping edge. TradeFx Gold needs MT5 with hedging enabled too, and Infinity runs on a standard MT4 or MT5 account.',
   },
   {
     q: 'How much do the Expert Advisors cost?',
@@ -50,7 +50,7 @@ const FAQS = [
 
 export default function CompareProductsPage() {
   useSeo({
-    title: 'Scalper, Infinity, Investor & Heddge Compared',
+    title: 'Scalper, Infinity, Gold & Heddge Compared',
     path: '/products/compare',
     description:
       'Compare the four TradeFx Expert Advisors side by side: strategy, markets, trade frequency, risk profile and the broker account each one needs.',
@@ -94,7 +94,7 @@ export default function CompareProductsPage() {
           Which Expert Advisor is right for you?
         </h1>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-soft">
-          All four are licensed per trading account. Investor runs in your own MetaTrader 5, and the
+          All four are licensed per trading account. TradeFx Gold runs in your own MetaTrader 5, and the
           other three run on our infrastructure. What differs is how often they trade, how much movement you have to sit through,
           and what kind of broker account they need.
         </p>
@@ -112,7 +112,7 @@ export default function CompareProductsPage() {
         <div className="overflow-x-auto rounded-2xl border border-line">
           <table className="w-full min-w-[51.25rem] text-sm">
             <caption className="sr-only">
-              Comparison of TradeFx Scalper, Infinity, Investor and Heddge Expert Advisors
+              Comparison of TradeFx Scalper, Infinity, Gold and Heddge Expert Advisors
             </caption>
             <thead>
               <tr className="border-b border-line bg-sunk">
@@ -222,7 +222,7 @@ export default function CompareProductsPage() {
               edge disappears into the spread.
             </p>
             <p>
-              <strong className="text-fg">Choose Investor</strong> if you want gold traded
+              <strong className="text-fg">Choose TradeFx Gold</strong> if you want gold traded
               with SMC, ICT and CRT. It runs 13 strategies in your own MetaTrader 5 with AI position
               sizing, and everything it does shows on your chart. The terminal has to stay open, so
               plan for a VPS or a computer that stays on.

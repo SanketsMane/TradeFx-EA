@@ -91,15 +91,15 @@ export interface Product {
 export const products: Product[] = [
   {
     slug: 'investor',
-    name: 'TradeFx Investor',
-    shortName: 'Investor',
+    name: 'TradeFx Gold',
+    shortName: 'Gold',
     icon: LineChart,
     kicker: 'SMC | ICT | CRT | AI',
     tagline: 'AI Powered. Gold Only.',
     summary:
       'An AI-powered Expert Advisor that trades gold on MetaTrader 5 with 13 strategies built on SMC, ICT and CRT.',
     description: [
-      'TradeFx Investor trades one market, XAUUSD, with 13 strategies that share one risk limit. They are built on Smart Money Concepts (SMC), Inner Circle Trader (ICT) and Candle Range Theory (CRT), three ways of reading where large orders were filled.',
+      'TradeFx Gold trades one market, XAUUSD, with 13 strategies that share one risk limit. They are built on Smart Money Concepts (SMC), Inner Circle Trader (ICT) and Candle Range Theory (CRT), three ways of reading where large orders were filled.',
       'It runs inside your own MetaTrader 5, on your own broker account. You see everything it does on a panel on the chart, and you can pause it, close every trade or switch off one strategy there.',
       'In Auto lot mode an AI model rates each setup before the trade is opened and makes the lot a little larger or smaller. It never skips a trade and never raises the size to win back a loss.',
     ],
@@ -173,15 +173,15 @@ export const products: Product[] = [
       },
       {
         q: 'Does it run on your servers like the other Expert Advisors?',
-        a: 'No. Investor is a file you install in your own MetaTrader 5, so the terminal has to stay open while it trades. A VPS does that for you. Scalper, Infinity and Heddge run on our infrastructure.',
+        a: 'No. TradeFx Gold is a file you install in your own MetaTrader 5, so the terminal has to stay open while it trades. A VPS does that for you. Scalper, Infinity and Heddge run on our infrastructure.',
       },
       {
         q: 'Can I run it on a prop-firm account?',
         a: 'Yes, if the firm allows Expert Advisors. Set the daily loss limit and the drawdown stop inside the firm’s own limits before you start.',
       },
       {
-        q: 'Both Scalper and Investor trade gold. What is the difference?',
-        a: 'Scalper works short swings inside the session with two engines and runs on our infrastructure. Investor runs in your own MetaTrader 5, uses 13 strategies based on SMC, ICT and CRT, and may hold a trade for minutes or for days.',
+        q: 'Both Scalper and TradeFx Gold trade XAUUSD. What is the difference?',
+        a: 'Scalper works short swings inside the session with two engines and runs on our infrastructure. TradeFx Gold runs in your own MetaTrader 5, uses 13 strategies based on SMC, ICT and CRT, and may hold a trade for minutes or for days.',
       },
       {
         q: 'Can I test it first?',
@@ -276,7 +276,7 @@ export const products: Product[] = [
     faqs: [
       {
         q: 'Does it trade anything other than gold?',
-        a: 'No. Scalper is a single-instrument Expert Advisor and XAUUSD is the instrument. If you want currency pairs, Infinity works a fixed basket of four; if you want gold traded with SMC, ICT and CRT in your own MetaTrader 5, that is Investor.',
+        a: 'No. Scalper is a single-instrument Expert Advisor and XAUUSD is the instrument. If you want currency pairs, Infinity works a fixed basket of four; if you want gold traded with SMC, ICT and CRT in your own MetaTrader 5, that is TradeFx Gold.',
       },
       {
         q: 'How often does it trade?',
@@ -381,7 +381,7 @@ export const products: Product[] = [
       },
       {
         q: 'Why not metals or indices?',
-        a: 'Because it is a currency system, and we would rather say so than imply a reach it does not have. If you want gold, Scalper and Investor both trade it. Infinity is the currency one.',
+        a: 'Because it is a currency system, and we would rather say so than imply a reach it does not have. If you want gold, Scalper and TradeFx Gold both trade it. Infinity is the currency one.',
       },
       {
         q: 'Can I restrict it to certain pairs?',
@@ -611,7 +611,7 @@ export const services: Service[] = [
     faqs: [
       {
         q: "Do I need a VPS to run a TradeFx Expert Advisor?",
-        a: "For TradeFx Investor it is the easiest option, because Investor runs in your own MetaTrader 5 and the terminal has to stay open. Scalper, Infinity and Heddge run on our infrastructure and do not need one.",
+        a: "For TradeFx Gold it is the easiest option, because TradeFx Gold runs in your own MetaTrader 5 and the terminal has to stay open. Scalper, Infinity and Heddge run on our infrastructure and do not need one.",
       },
       {
         q: "How much latency should I expect?",
@@ -632,7 +632,7 @@ export const services: Service[] = [
     ],
     caveat: {
       title: "You may not need this",
-      body: "TradeFx Scalper, Infinity and Heddge already run on our infrastructure, so a VPS adds nothing to them. Buy one for TradeFx Investor, or if you host your own terminals or software from elsewhere. We would rather turn down the sale than sell you something you will not use.",
+      body: "TradeFx Scalper, Infinity and Heddge already run on our infrastructure, so a VPS adds nothing to them. Buy one for TradeFx Gold, or if you host your own terminals or software from elsewhere. We would rather turn down the sale than sell you something you will not use.",
     },
   },
   {
