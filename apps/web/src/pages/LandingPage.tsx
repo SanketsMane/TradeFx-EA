@@ -17,6 +17,7 @@ import Mql5Badge from '@/components/marketing/Mql5Badge';
 import TrustBar from '@/components/marketing/TrustBar';
 import KillzoneSection from '@/components/investor/KillzoneSection';
 import TradeReplay from '@/components/investor/TradeReplay';
+import VideoEmbed from '@/components/marketing/VideoEmbed';
 import { BotOnChart } from '@/components/investor/BotPanel';
 import Backtest from '@/components/investor/Backtest';
 import { AiSizing, DailyLimit, DailyRange } from '@/components/investor/Explainers';
@@ -183,6 +184,14 @@ export default function LandingPage() {
             ))}
           </dl>
         </section>
+
+        {/* ---------------- Video walkthrough ---------------- */}
+        <Band sunk>
+          <Intro title="See TradeFx Gold in action" className="mb-12">
+            <p>A short look at the gold trading bot running in MetaTrader 5.</p>
+          </Intro>
+          <VideoEmbed id="xoL98eYrHVg" title="TradeFx Gold" />
+        </Band>
 
         {/* ---------------- Trade replay ---------------- */}
         <Band>
