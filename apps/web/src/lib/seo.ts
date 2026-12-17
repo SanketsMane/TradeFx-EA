@@ -14,6 +14,7 @@ export const SITE = {
   logo: 'https://tradefx.in/logo.png',
   telegram: 'https://t.me/TradeFx7170',
   instagram: 'https://www.instagram.com/tradefx.in_official/',
+  youtube: 'https://www.youtube.com/@TradeFxOfficial',
 } as const;
 
 export const absolute = (path: string): string =>
@@ -31,7 +32,7 @@ export function organizationSchema(): Json {
     url: SITE.origin,
     logo: { '@type': 'ImageObject', url: SITE.logo, contentUrl: SITE.logo },
     description: SITE.description,
-    sameAs: [SITE.telegram, SITE.instagram],
+    sameAs: [SITE.youtube, SITE.instagram, SITE.telegram],
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'sales',
