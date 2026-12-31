@@ -58,8 +58,8 @@ function CreateCoupon({ onCreated }: { onCreated: () => void }) {
 
   return (
     <Card className="p-5">
-      <h3 className="text-base font-semibold text-gray-900">New coupon</h3>
-      <p className="mt-1 text-sm text-gray-500">
+      <h3 className="text-base font-semibold text-fg">New coupon</h3>
+      <p className="mt-1 text-sm text-soft">
         Set the base price a buyer pays when they enter this code. Extra accounts still add the
         normal per-account price.
       </p>
@@ -73,7 +73,7 @@ function CreateCoupon({ onCreated }: { onCreated: () => void }) {
         </Field>
         <Field label="Product">
           <select
-            className="h-10 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm"
+            className="h-10 w-full rounded-lg border border-line bg-panel px-3 text-sm text-fg focus-ring"
             value={form.productSlug}
             onChange={(e) => setForm((f) => ({ ...f, productSlug: e.target.value }))}
           >
@@ -121,7 +121,7 @@ function CreateCoupon({ onCreated }: { onCreated: () => void }) {
           <Input value={form.note} onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))} />
         </Field>
       </div>
-      {err && <p className="mt-2 text-sm text-red-600">{err}</p>}
+      {err && <p className="mt-2 text-sm text-bad">{err}</p>}
       <div className="mt-4 flex justify-end">
         <Button onClick={save} disabled={busy}>
           {busy ? 'Creating…' : 'Create coupon'}
@@ -165,24 +165,24 @@ function Row({ c, onChanged }: { c: CouponView; onChanged: () => void }) {
   const usedUp = c.maxUses != null && c.usedCount >= c.maxUses;
 
   return (
-    <tr className="border-b border-gray-50 hover:bg-gray-50">
-      <td className="px-4 py-3 font-mono text-sm font-semibold text-gray-900">{c.code}</td>
-      <td className="px-4 py-3 text-sm text-gray-600">{c.productSlug ?? 'Any product'}</td>
-      <td className="px-4 py-3 text-right text-sm tabular-nums text-gray-900">
+    <tr className="border-b border-line/50 hover:bg-sunk">
+      <td className="px-4 py-3 font-mono text-sm font-semibold text-fg">{c.code}</td>
+      <td className="px-4 py-3 text-sm text-soft">{c.productSlug ?? 'Any product'}</td>
+      <td className="px-4 py-3 text-right text-sm tabular-nums text-fg">
         {formatMoney(c.priceOverride, c.currency)}
       </td>
-      <td className="px-4 py-3 text-right text-sm tabular-nums text-gray-600">
+      <td className="px-4 py-3 text-right text-sm tabular-nums text-soft">
         {c.usedCount}
         {c.maxUses != null ? ` / ${c.maxUses}` : ''}
       </td>
-      <td className="px-4 py-3 text-sm text-gray-500">
+      <td className="px-4 py-3 text-sm text-soft">
         {c.expiresAt ? new Date(c.expiresAt).toLocaleDateString() : '—'}
       </td>
       <td className="px-4 py-3">
         {expired ? (
-          <span className="rounded bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">Expired</span>
+          <span className="rounded bg-warn/10 px-2 py-0.5 text-xs font-semibold text-warn">Expired</span>
         ) : usedUp ? (
-          <span className="rounded bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">Used up</span>
+          <span className="rounded bg-warn/10 px-2 py-0.5 text-xs font-semibold text-warn">Used up</span>
         ) : (
           <Switch checked={c.active} onChange={toggle} />
         )}
@@ -191,7 +191,7 @@ function Row({ c, onChanged }: { c: CouponView; onChanged: () => void }) {
         <button
           onClick={remove}
           disabled={busy}
-          className="text-gray-400 transition-colors hover:text-red-600 disabled:opacity-50"
+          className="rounded text-faint transition-colors hover:text-bad disabled:opacity-50 focus-ring"
           title="Delete"
         >
           <Trash2 className="h-4 w-4" />
@@ -228,7 +228,7 @@ export default function CouponsPage() {
         <Card className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-100 text-left text-xs uppercase tracking-wide text-gray-500">
+              <tr className="border-b border-line/70 text-left text-xs uppercase tracking-wide text-faint">
                 <th className="px-4 py-3">Code</th>
                 <th className="px-4 py-3">Product</th>
                 <th className="px-4 py-3 text-right">Price</th>

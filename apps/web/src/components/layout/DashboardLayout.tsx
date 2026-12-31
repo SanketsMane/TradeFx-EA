@@ -34,6 +34,7 @@ import { cn } from '@/lib/utils';
 import { getUser, logout, logoutServer } from '@/lib/api';
 import { ToastProvider } from '@/components/ui/toast';
 import { Avatar } from '@/components/ui/misc';
+import ThemeToggle from '@/components/marketing/ThemeToggle';
 import { ChangePasswordDialog } from '@/components/ChangePasswordDialog';
 import { SessionsDialog } from '@/components/SessionsDialog';
 import { NotificationBell } from '@/components/NotificationBell';
@@ -50,8 +51,8 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-gray-900">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-gray-500">{subtitle}</p>}
+        <h1 className="text-xl font-semibold tracking-tight text-fg">{title}</h1>
+        {subtitle && <p className="mt-1 text-sm text-soft">{subtitle}</p>}
       </div>
       {actions}
     </div>
@@ -91,32 +92,32 @@ function UserMenu() {
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-gray-100"
+        className="focus-ring flex items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-raise"
       >
         <Avatar name={user?.email ?? '?'} className="h-9 w-9 text-sm" />
         <div className="hidden text-left sm:block">
-          <div className="text-sm font-semibold leading-tight text-gray-900">
+          <div className="text-sm font-semibold leading-tight text-fg">
             {user?.email?.split('@')[0]}
           </div>
-          <div className="text-xs leading-tight text-gray-400">
+          <div className="text-xs leading-tight text-faint">
             {user?.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Admin'}
           </div>
         </div>
-        <ChevronDown className="h-4 w-4 text-gray-400" />
+        <ChevronDown className="h-4 w-4 text-faint" />
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
-          <div className="border-b border-gray-100 px-4 py-3">
-            <div className="truncate text-sm font-medium text-gray-800">{user?.email}</div>
-            <div className="text-xs text-dash-700">{user?.role}</div>
+        <div className="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-line bg-panel shadow-card-hover">
+          <div className="border-b border-line px-4 py-3">
+            <div className="truncate text-sm font-medium text-fg">{user?.email}</div>
+            <div className="text-xs text-action">{user?.role}</div>
           </div>
           <button
             onClick={() => {
               setOpen(false);
               setPwOpen(true);
             }}
-            className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50"
+            className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-soft hover:bg-raise"
           >
             <KeyRound className="h-4 w-4" /> Change password
           </button>
@@ -125,13 +126,13 @@ function UserMenu() {
               setOpen(false);
               setSessionsOpen(true);
             }}
-            className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50"
+            className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-soft hover:bg-raise"
           >
             <MonitorSmartphone className="h-4 w-4" /> Active sessions
           </button>
           <button
             onClick={onLogout}
-            className="flex w-full items-center gap-2 border-t border-gray-100 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50"
+            className="flex w-full items-center gap-2 border-t border-line px-4 py-2.5 text-sm text-soft hover:bg-raise"
           >
             <LogOut className="h-4 w-4" /> Sign out
           </button>
@@ -207,18 +208,18 @@ export default function DashboardLayout() {
 
   return (
     <ToastProvider>
-      <div className="min-h-screen bg-slate-50">
+      <div className="dashboard min-h-screen bg-page text-fg">
         {/* Sidebar */}
         <aside
           className={cn(
-            'fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-gray-200 bg-white transition-[transform,width] md:translate-x-0',
+            'fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line bg-panel transition-[transform,width] md:translate-x-0',
             collapsed ? 'md:w-16' : 'md:w-64',
             mobileOpen ? 'translate-x-0' : '-translate-x-full',
           )}
         >
           <div
             className={cn(
-              'flex h-16 items-center border-b border-gray-100',
+              'flex h-16 items-center border-b border-line',
               collapsed ? 'justify-between px-5 md:justify-center md:px-2' : 'justify-between px-5',
             )}
           >
@@ -231,11 +232,16 @@ export default function DashboardLayout() {
               <img
                 src="/logo-dark.webp"
                 alt="TradeFx"
-                className={cn('h-7 w-auto shrink-0 object-contain', collapsed && 'md:hidden')}
+                className={cn('h-7 w-auto shrink-0 object-contain dark:hidden', collapsed && 'md:hidden')}
+              />
+              <img
+                src="/logo-light.webp"
+                alt="TradeFx"
+                className={cn('hidden h-7 w-auto shrink-0 object-contain dark:block', collapsed && 'md:hidden')}
               />
             </div>
             <button
-              className="text-gray-400 md:hidden"
+              className="text-faint md:hidden"
               onClick={() => setMobileOpen(false)}
               aria-label="Close menu"
             >
@@ -248,7 +254,7 @@ export default function DashboardLayout() {
               <div key={group.label}>
                 <div
                   className={cn(
-                    'px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-gray-400',
+                    'px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-faint',
                     collapsed && 'md:hidden',
                   )}
                 >
@@ -264,11 +270,11 @@ export default function DashboardLayout() {
                       onClick={() => setMobileOpen(false)}
                       className={({ isActive }) =>
                         cn(
-                          'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                          'focus-ring flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                           collapsed && 'md:justify-center md:px-2',
                           isActive
-                            ? 'bg-dash-50 font-semibold text-dash-700'
-                            : 'text-gray-600 hover:bg-gray-100',
+                            ? 'bg-action/10 font-semibold text-action'
+                            : 'text-soft hover:bg-raise hover:text-fg',
                         )
                       }
                     >
@@ -280,12 +286,11 @@ export default function DashboardLayout() {
               </div>
             ))}
           </nav>
-
         </aside>
 
         {mobileOpen && (
           <div
-            className="fixed inset-0 z-30 bg-gray-900/40 md:hidden"
+            className="fixed inset-0 z-30 bg-black/50 md:hidden"
             onClick={() => setMobileOpen(false)}
           />
         )}
@@ -297,26 +302,28 @@ export default function DashboardLayout() {
             collapsed ? 'md:pl-16' : 'md:pl-64',
           )}
         >
-          <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-gray-200 bg-white/80 px-4 backdrop-blur sm:px-6">
+          <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-line bg-panel/80 px-4 backdrop-blur sm:px-6">
             <button
               onClick={() => setMobileOpen(true)}
-              className="text-gray-600 md:hidden"
+              className="text-soft md:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </button>
             <button
               onClick={toggleCollapsed}
-              className="hidden text-gray-500 hover:text-gray-800 md:inline-flex"
+              className="hidden text-faint hover:text-fg md:inline-flex"
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
               {collapsed ? <PanelLeftOpen className="h-5 w-5" /> : <PanelLeftClose className="h-5 w-5" />}
             </button>
             <div className="flex items-center gap-2 md:hidden">
-              <img src="/logo-dark.webp" alt="TradeFx" className="h-6 w-auto object-contain" />
+              <img src="/logo-dark.webp" alt="TradeFx" className="h-6 w-auto object-contain dark:hidden" />
+              <img src="/logo-light.webp" alt="TradeFx" className="hidden h-6 w-auto object-contain dark:block" />
             </div>
             <div className="ml-auto flex items-center gap-1">
+              <ThemeToggle className="h-10 w-10" />
               <NotificationBell />
               <UserMenu />
             </div>
@@ -328,7 +335,7 @@ export default function DashboardLayout() {
             <Suspense
               fallback={
                 <div className="grid min-h-[40vh] place-content-center">
-                  <div className="h-7 w-7 animate-spin rounded-full border-2 border-gray-200 border-t-dash-600" />
+                  <div className="h-7 w-7 animate-spin rounded-full border-2 border-line border-t-action" />
                 </div>
               }
             >
@@ -337,10 +344,10 @@ export default function DashboardLayout() {
           </main>
 
           {/* Footer — shown at the bottom of every dashboard page */}
-          <footer className="border-t border-gray-100 px-4 py-4 text-center text-xs text-gray-400 sm:px-6">
+          <footer className="border-t border-line px-4 py-4 text-center text-xs text-faint sm:px-6">
             <div>TradeFx · v{__APP_VERSION__}</div>
             <div>
-              Developed by <span className="font-medium text-gray-500">Sanket Patil</span> · 9270507170
+              Developed by <span className="font-medium text-soft">Sanket Patil</span> · 9270507170
             </div>
           </footer>
         </div>

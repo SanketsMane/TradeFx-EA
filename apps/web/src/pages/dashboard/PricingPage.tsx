@@ -96,12 +96,12 @@ function PriceRow({ row, onSaved }: { row: ProductPriceView; onSaved: () => void
     <Card className="p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-base font-semibold text-gray-900">{row.productName}</h3>
-          <p className="text-xs text-gray-400">
+          <h3 className="text-base font-semibold text-fg">{row.productName}</h3>
+          <p className="text-xs text-faint">
             {row.productSlug} · updated {new Date(row.updatedAt).toLocaleDateString()}
           </p>
         </div>
-        <label className="flex items-center gap-2 text-sm text-gray-600">
+        <label className="flex items-center gap-2 text-sm text-soft">
           <Switch
             checked={form.active}
             onChange={(value) => setForm((f) => ({ ...f, active: value }))}
@@ -143,17 +143,17 @@ function PriceRow({ row, onSaved }: { row: ProductPriceView; onSaved: () => void
       </div>
 
       {preview && (
-        <p className="mt-3 text-xs text-gray-500">
+        <p className="mt-3 text-xs text-soft tabular-nums">
           1 account ={' '}
           {preview.hasSale && (
-            <span className="text-gray-400 line-through">{preview.listOne} </span>
+            <span className="text-faint line-through">{preview.listOne} </span>
           )}
-          <span className="font-medium text-gray-700">{preview.one}</span>
-          {preview.hasSale && <span className="ml-1 font-medium text-green-600">(on sale)</span>} · 3
-          accounts = <span className="font-medium text-gray-700">{preview.three}</span>
+          <span className="font-medium text-fg">{preview.one}</span>
+          {preview.hasSale && <span className="ml-1 font-medium text-good">(on sale)</span>} · 3
+          accounts = <span className="font-medium text-fg">{preview.three}</span>
         </p>
       )}
-      {err && <p className="mt-2 text-sm text-red-600">{err}</p>}
+      {err && <p className="mt-2 text-sm text-bad">{err}</p>}
 
       <div className="mt-4 flex justify-end">
         <Button onClick={save} disabled={!dirty || busy}>

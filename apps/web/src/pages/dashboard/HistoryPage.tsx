@@ -144,7 +144,7 @@ export default function HistoryPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-gray-100 text-left text-xs font-medium uppercase tracking-wide text-gray-400">
+                  <tr className="border-b border-line/70 text-left text-xs font-medium uppercase tracking-wide text-faint">
                     <th className="px-4 py-3">Time</th>
                     <th className="px-4 py-3">Symbol</th>
                     <th className="px-4 py-3">Side</th>
@@ -157,16 +157,16 @@ export default function HistoryPage() {
                 </thead>
                 <tbody>
                   {items.map((e) => (
-                    <tr key={e.id} className="border-b border-gray-50 hover:bg-gray-50/60">
-                      <td className="px-4 py-3 text-gray-500">{new Date(e.ts).toLocaleString()}</td>
-                      <td className="px-4 py-3 font-medium text-gray-900">{e.symbol}</td>
+                    <tr key={e.id} className="border-b border-line/50 hover:bg-sunk/60">
+                      <td className="px-4 py-3 text-soft tabular-nums">{new Date(e.ts).toLocaleString()}</td>
+                      <td className="px-4 py-3 font-medium text-fg">{e.symbol}</td>
                       <td className="px-4 py-3">{e.side}</td>
-                      <td className="px-4 py-3 text-gray-600">{e.lots}</td>
-                      <td className="px-4 py-3 text-gray-600">{e.action}</td>
-                      <td className="px-4 py-3 text-gray-500">{e.latencyMs != null ? `${e.latencyMs}ms` : '—'}</td>
+                      <td className="px-4 py-3 text-soft tabular-nums">{e.lots}</td>
+                      <td className="px-4 py-3 text-soft">{e.action}</td>
+                      <td className="px-4 py-3 text-soft tabular-nums">{e.latencyMs != null ? `${e.latencyMs}ms` : '—'}</td>
                       <td
-                        className={`px-4 py-3 font-medium ${
-                          e.pnl == null ? 'text-gray-400' : Number(e.pnl) >= 0 ? 'text-emerald-600' : 'text-red-600'
+                        className={`px-4 py-3 font-medium tabular-nums ${
+                          e.pnl == null ? 'text-faint' : Number(e.pnl) >= 0 ? 'text-good' : 'text-bad'
                         }`}
                       >
                         {e.pnl == null ? '—' : Number(e.pnl).toFixed(2)}
@@ -179,7 +179,7 @@ export default function HistoryPage() {
                 </tbody>
               </table>
             </div>
-            <div className="flex items-center justify-between border-t border-gray-100 px-4 py-3 text-sm text-gray-500">
+            <div className="flex items-center justify-between border-t border-line/70 px-4 py-3 text-sm text-soft">
               <span>
                 {total} event{total === 1 ? '' : 's'} · page {page + 1} of {pages}
               </span>

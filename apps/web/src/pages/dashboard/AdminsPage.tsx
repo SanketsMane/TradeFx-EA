@@ -86,8 +86,8 @@ export default function AdminsPage() {
       />
 
       <Card>
-        <div className="flex items-center gap-2 border-b border-gray-100 p-4 text-sm font-semibold text-gray-800">
-          <ShieldCheck className="h-4 w-4 text-brand-600" /> Admin Users
+        <div className="flex items-center gap-2 border-b border-line/70 p-4 text-sm font-semibold text-fg">
+          <ShieldCheck className="h-4 w-4 text-action" /> Admin Users
         </div>
 
         {loading ? (
@@ -109,7 +109,7 @@ export default function AdminsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-100 text-left text-xs font-medium uppercase tracking-wide text-gray-400">
+                <tr className="border-b border-line/70 text-left text-xs font-medium uppercase tracking-wide text-faint">
                   <th className="px-4 py-3">Email</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3">Created</th>
@@ -119,12 +119,12 @@ export default function AdminsPage() {
               </thead>
               <tbody>
                 {list.map((a) => (
-                  <tr key={a.id} className="border-b border-gray-50 hover:bg-gray-50/60">
-                    <td className="px-4 py-3 font-medium text-gray-900">{a.email}</td>
+                  <tr key={a.id} className="border-b border-line/70 hover:bg-sunk/60">
+                    <td className="px-4 py-3 font-medium text-fg">{a.email}</td>
                     <td className="px-4 py-3">
                       <StatusBadge status={a.status} />
                     </td>
-                    <td className="px-4 py-3 text-gray-500">
+                    <td className="px-4 py-3 text-soft">
                       {new Date(a.createdAt).toLocaleDateString()}
                     </td>
                     <td className="px-4 py-3">
@@ -140,13 +140,13 @@ export default function AdminsPage() {
                             setResetFor(a);
                             setNewPass('');
                           }}
-                          className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-800"
+                          className="focus-ring inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium text-soft hover:bg-raise hover:text-fg"
                         >
                           <KeyRound className="h-3.5 w-3.5" /> Reset password
                         </button>
                         <button
                           onClick={() => setDeleteFor(a)}
-                          className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium text-red-500 hover:bg-red-50 hover:text-red-600"
+                          className="focus-ring inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium text-bad hover:bg-bad/10 hover:text-bad"
                         >
                           <Trash2 className="h-3.5 w-3.5" /> Delete
                         </button>
@@ -198,7 +198,7 @@ export default function AdminsPage() {
         loading={deleting}
         message={
           <>
-            Permanently delete <span className="font-medium text-gray-900">{deleteFor?.email}</span>?
+            Permanently delete <span className="font-medium text-fg">{deleteFor?.email}</span>?
             They must own no accounts. This cannot be undone.
           </>
         }

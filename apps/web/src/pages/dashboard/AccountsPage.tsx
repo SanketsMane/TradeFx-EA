@@ -26,7 +26,7 @@ import { money, num } from '@/lib/format';
 function RoleBadges({ a }: { a: Account }) {
   const isSource = !!a.sourceForConfig;
   const isReceiver = a._count.receiverSubscriptions > 0;
-  if (!isSource && !isReceiver) return <span className="text-xs text-gray-400">Unused</span>;
+  if (!isSource && !isReceiver) return <span className="text-xs text-faint">Unused</span>;
   return (
     <div className="flex flex-wrap gap-1">
       {isSource && <Badge tone="blue">Source</Badge>}
@@ -158,12 +158,12 @@ export default function AccountsPage() {
       </div>
 
       <Card>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 p-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-gray-800">
-            <Server className="h-4 w-4 text-brand-600" /> Accounts
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/70 p-4">
+          <div className="flex items-center gap-2 text-sm font-semibold text-fg">
+            <Server className="h-4 w-4 text-action" /> Accounts
           </div>
           <div className="relative w-full max-w-xs">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
             <Input className="pl-9" placeholder="Search accounts" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
         </div>
@@ -187,7 +187,7 @@ export default function AccountsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-100 text-left text-xs font-medium uppercase tracking-wide text-gray-400">
+                <tr className="border-b border-line/70 text-left text-xs font-medium uppercase tracking-wide text-faint">
                   <th className="px-4 py-3">Name</th>
                   <th className="px-4 py-3">Account</th>
                   <th className="px-4 py-3">Platform</th>
@@ -201,21 +201,21 @@ export default function AccountsPage() {
               </thead>
               <tbody>
                 {filtered.map((a) => (
-                  <tr key={a.id} className="border-b border-gray-50 hover:bg-gray-50/60">
+                  <tr key={a.id} className="border-b border-line/70 hover:bg-sunk/60">
                     <td className="px-4 py-3 font-medium">
-                      <Link to={`/dashboard/accounts/${a.id}`} className="text-gray-900 hover:text-brand-700 hover:underline">
+                      <Link to={`/dashboard/accounts/${a.id}`} className="text-fg hover:text-action hover:underline">
                         {a.label}
                       </Link>
                     </td>
-                    <td className="px-4 py-3 text-gray-500">{a.login}</td>
+                    <td className="px-4 py-3 text-soft">{a.login}</td>
                     <td className="px-4 py-3">
                       <Badge tone="blue">{a.platform}</Badge>
                     </td>
-                    <td className="px-4 py-3 text-right tabular-nums text-gray-700">
-                      {balances[a.id] ? money(balances[a.id]!.balance) : <span className="text-gray-300">—</span>}
+                    <td className="px-4 py-3 text-right tabular-nums text-soft">
+                      {balances[a.id] ? money(balances[a.id]!.balance) : <span className="text-faint">—</span>}
                     </td>
-                    <td className="px-4 py-3 text-right tabular-nums font-medium text-gray-900">
-                      {balances[a.id] ? money(balances[a.id]!.equity) : <span className="text-gray-300">—</span>}
+                    <td className="px-4 py-3 text-right tabular-nums font-medium text-fg">
+                      {balances[a.id] ? money(balances[a.id]!.equity) : <span className="text-faint">—</span>}
                     </td>
                     <td className="px-4 py-3">
                       <RoleBadges a={a} />
@@ -230,14 +230,14 @@ export default function AccountsPage() {
                       <div className="flex items-center justify-end gap-1">
                         <button
                           onClick={() => setEditFor(a)}
-                          className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+                          className="focus-ring rounded-md p-1.5 text-faint hover:bg-raise hover:text-fg"
                           title="Edit"
                         >
                           <Pencil className="h-4 w-4" />
                         </button>
                         <button
                           onClick={() => setToDelete(a)}
-                          className="rounded-md p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
+                          className="focus-ring rounded-md p-1.5 text-faint hover:bg-bad/10 hover:text-bad"
                           title="Delete"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -248,7 +248,7 @@ export default function AccountsPage() {
                 ))}
                 {filtered.length === 0 && (
                   <tr>
-                    <td colSpan={9} className="px-4 py-10 text-center text-sm text-gray-400">
+                    <td colSpan={9} className="px-4 py-10 text-center text-sm text-faint">
                       No accounts match “{q}”.
                     </td>
                   </tr>

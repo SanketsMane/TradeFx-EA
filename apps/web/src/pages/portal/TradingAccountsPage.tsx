@@ -78,7 +78,7 @@ function TrialBadge({ account }: { account: ActivatedAccount }) {
   if (!account.isTrial) return null;
   const left = account.trialDaysLeft ?? 0;
   const tone =
-    left <= 0 ? 'bg-red-50 text-red-700' : left <= 3 ? 'bg-amber-50 text-amber-700' : 'bg-blue-50 text-blue-700';
+    left <= 0 ? 'bg-bad/10 text-bad' : left <= 3 ? 'bg-warn/10 text-warn' : 'bg-action/10 text-action';
   return (
     <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold', tone)}>
       <Clock className="h-3 w-3" />
@@ -145,9 +145,9 @@ function AddonDialog({
     <Dialog open={product !== null} onClose={onClose} title="Buy an additional account">
       {product && (
         <div className="space-y-4">
-          <div className="flex items-start gap-3 rounded-xl bg-brand-50 p-4">
-            <BadgePercent className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />
-            <p className="text-sm text-gray-700">
+          <div className="flex items-start gap-3 rounded-xl bg-action/10 p-4">
+            <BadgePercent className="mt-0.5 h-5 w-5 shrink-0 text-action" />
+            <p className="text-sm text-soft">
               You already own <span className="font-semibold">{product.name}</span>. Additional accounts are{' '}
               <span className="font-semibold">{discountPct}% off</span> the licence price — buy one to activate
               another trading account.
@@ -157,16 +157,16 @@ function AddonDialog({
           {loading ? (
             <LoadingBlock label="Pricing your extra account…" />
           ) : quote ? (
-            <div className="rounded-xl border border-gray-200 p-4">
+            <div className="rounded-xl border border-line p-4">
               <div className="flex items-baseline justify-between">
-                <span className="text-sm text-gray-600">One additional account</span>
-                <span className="text-sm text-gray-400 line-through">
+                <span className="text-sm text-soft">One additional account</span>
+                <span className="text-sm text-faint line-through tabular-nums">
                   {price(quote.subtotal, quote.currency)}
                 </span>
               </div>
               <div className="mt-1 flex items-baseline justify-between">
-                <span className="text-sm font-semibold text-gray-900">You pay</span>
-                <span className="text-2xl font-bold text-gray-900">
+                <span className="text-sm font-semibold text-fg">You pay</span>
+                <span className="text-2xl font-bold text-fg tabular-nums">
                   {price(quote.total, quote.currency)}
                 </span>
               </div>
@@ -174,11 +174,11 @@ function AddonDialog({
           ) : null}
 
           {error && (
-            <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
+            <p className="rounded-lg bg-bad/10 px-3 py-2 text-sm text-bad">{error}</p>
           )}
 
           {opened ? (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+            <div className="rounded-xl border border-good/30 bg-good/10 p-4 text-sm text-good">
               Finish the payment in the new tab (USDT or any supported coin). Once it confirms, your new
               licence is issued automatically and you can activate this account. You can close this window.
             </div>
@@ -188,7 +188,7 @@ function AddonDialog({
               {quote ? `Pay ${price(quote.total, quote.currency)} with crypto` : 'Pay with crypto'}
             </Button>
           )}
-          <p className="text-center text-xs text-gray-400">
+          <p className="text-center text-xs text-faint">
             Secure crypto checkout via Oxapay. Pay in USDT or any supported currency.
           </p>
         </div>
@@ -276,7 +276,7 @@ export default function TradingAccountsPage() {
         actions={
           <Link
             to="/app/bots"
-            className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
+            className="focus-ring inline-flex items-center gap-2 rounded-lg border border-line bg-panel px-4 py-2 text-sm font-semibold text-soft transition-colors hover:bg-sunk"
           >
             <Download className="h-4 w-4" /> Download EA & presets
           </Link>
@@ -292,12 +292,12 @@ export default function TradingAccountsPage() {
           {/* Activate a new account */}
           <Card className="relative overflow-hidden p-6">
             <div className="flex items-center gap-2">
-              <span className="grid h-9 w-9 place-content-center rounded-xl bg-brand-50 text-brand-700">
+              <span className="grid h-9 w-9 place-content-center rounded-xl bg-action/10 text-action">
                 <Rocket className="h-5 w-5" />
               </span>
               <div>
-                <h2 className="font-semibold text-gray-900">Activate a new account</h2>
-                <p className="text-sm text-gray-500">
+                <h2 className="font-semibold text-fg">Activate a new account</h2>
+                <p className="text-sm text-soft">
                   Enter your MetaTrader account number and choose the product to run on it.
                 </p>
               </div>
@@ -312,7 +312,7 @@ export default function TradingAccountsPage() {
                   action={
                     <Link
                       to="/app/buy"
-                      className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+                      className="focus-ring inline-flex items-center gap-2 rounded-lg bg-action px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
                     >
                       Go to the Store <ArrowRight className="h-4 w-4" />
                     </Link>
@@ -355,10 +355,10 @@ export default function TradingAccountsPage() {
                         type="button"
                         onClick={() => setAccountType(t)}
                         className={cn(
-                          'flex-1 rounded-lg border px-4 py-2 text-sm font-semibold capitalize transition-colors',
+                          'focus-ring flex-1 rounded-lg border px-4 py-2 text-sm font-semibold capitalize transition-colors',
                           accountType === t
-                            ? 'border-brand-600 bg-brand-50 text-brand-700'
-                            : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50',
+                            ? 'border-action bg-action/10 text-action'
+                            : 'border-line bg-panel text-soft hover:bg-sunk',
                         )}
                       >
                         {t.toLowerCase()}
@@ -374,17 +374,17 @@ export default function TradingAccountsPage() {
                 </div>
 
                 {formError && (
-                  <p className="sm:col-span-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+                  <p className="sm:col-span-2 rounded-lg bg-bad/10 px-3 py-2 text-sm text-bad">
                     {formError}
                   </p>
                 )}
 
                 {capacity && (
-                  <div className="sm:col-span-2 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                  <div className="sm:col-span-2 rounded-xl border border-warn/30 bg-warn/10 p-4">
                     <div className="flex items-start gap-3">
-                      <BadgePercent className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+                      <BadgePercent className="mt-0.5 h-5 w-5 shrink-0 text-warn" />
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-amber-900">{capacity.message}</p>
+                        <p className="text-sm font-medium text-warn">{capacity.message}</p>
                         {capacity.code === 'NO_LICENCE_AVAILABLE' ? (
                           <Button
                             size="sm"
@@ -398,7 +398,7 @@ export default function TradingAccountsPage() {
                         ) : (
                           <Link
                             to="/app/buy"
-                            className="mt-3 inline-flex items-center gap-2 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700"
+                            className="focus-ring mt-3 inline-flex items-center gap-2 rounded-lg bg-action px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
                           >
                             Go to the Store <ArrowRight className="h-4 w-4" />
                           </Link>
@@ -408,7 +408,7 @@ export default function TradingAccountsPage() {
                   </div>
                 )}
 
-                <p className="sm:col-span-2 flex items-start gap-2 text-xs text-gray-400">
+                <p className="sm:col-span-2 flex items-start gap-2 text-xs text-faint">
                   <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   After activating, attach the EA in MetaTrader and enter your licence code once. The broker
                   server is detected automatically — we never ask for your trading password.
@@ -423,9 +423,9 @@ export default function TradingAccountsPage() {
 
           {/* Currently activated accounts */}
           <div>
-            <h2 className="mb-3 text-sm font-semibold text-gray-700">Currently activated accounts</h2>
+            <h2 className="mb-3 text-sm font-semibold text-soft">Currently activated accounts</h2>
             {data.accounts.length === 0 ? (
-              <Card className="p-8 text-center text-sm text-gray-500">
+              <Card className="p-8 text-center text-sm text-soft">
                 No accounts activated yet. Use the form above to activate your first one.
               </Card>
             ) : (
@@ -433,7 +433,7 @@ export default function TradingAccountsPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-gray-100 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                      <tr className="border-b border-line text-left text-xs font-semibold uppercase tracking-wide text-soft">
                         <th className="px-5 py-3">Account</th>
                         <th className="px-5 py-3">Type</th>
                         <th className="px-5 py-3">Product</th>
@@ -444,24 +444,24 @@ export default function TradingAccountsPage() {
                     </thead>
                     <tbody>
                       {data.accounts.map((a) => (
-                        <tr key={a.activationId} className="border-b border-gray-50 last:border-0">
-                          <td className="px-5 py-3 font-semibold text-gray-900">#{a.accountLogin}</td>
-                          <td className="px-5 py-3 capitalize text-gray-600">
+                        <tr key={a.activationId} className="border-b border-line/70 last:border-0">
+                          <td className="px-5 py-3 font-semibold tabular-nums text-fg">#{a.accountLogin}</td>
+                          <td className="px-5 py-3 capitalize text-soft">
                             {a.accountType.toLowerCase()}
                           </td>
-                          <td className="px-5 py-3 text-gray-700">{a.productName}</td>
+                          <td className="px-5 py-3 text-soft">{a.productName}</td>
                           <td className="px-5 py-3">
                             <div className="flex flex-wrap items-center gap-2">
                               <span
                                 className={cn(
                                   'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold',
-                                  a.online ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-600',
+                                  a.online ? 'bg-good/10 text-good' : 'bg-raise text-soft',
                                 )}
                               >
                                 <span
                                   className={cn(
                                     'h-2 w-2 rounded-full',
-                                    a.online ? 'bg-emerald-500' : 'bg-gray-400',
+                                    a.online ? 'bg-good' : 'bg-faint',
                                   )}
                                 />
                                 {a.online ? 'Online' : a.server ? 'Offline' : 'Awaiting EA'}
@@ -469,13 +469,13 @@ export default function TradingAccountsPage() {
                               <TrialBadge account={a} />
                             </div>
                           </td>
-                          <td className="px-5 py-3 text-gray-500">{fmtDate(a.activatedAt)}</td>
+                          <td className="px-5 py-3 text-soft">{fmtDate(a.activatedAt)}</td>
                           <td className="px-5 py-3 text-right">
                             <button
                               type="button"
                               onClick={() => setRemove(a)}
                               aria-label={`Remove account ${a.accountLogin}`}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                              className="focus-ring inline-flex h-8 w-8 items-center justify-center rounded-lg text-faint transition-colors hover:bg-bad/10 hover:text-bad"
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>
@@ -492,21 +492,21 @@ export default function TradingAccountsPage() {
       )}
 
       {/* Broker upsell */}
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gray-200 bg-white p-6">
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-panel p-6">
         <div className="flex items-start gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-content-center rounded-xl bg-brand-50 text-brand-700">
+          <span className="grid h-10 w-10 shrink-0 place-content-center rounded-xl bg-action/10 text-action">
             <Building2 className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="font-semibold text-gray-900">Need a broker account?</h2>
-            <p className="mt-1 max-w-lg text-sm text-gray-600">
+            <h2 className="font-semibold text-fg">Need a broker account?</h2>
+            <p className="mt-1 max-w-lg text-sm text-soft">
               Open one through our recommended broker for low spreads and full setup support.
             </p>
           </div>
         </div>
         <Link
           to="/app/broker"
-          className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
+          className="focus-ring inline-flex items-center gap-2 rounded-lg border border-line bg-panel px-4 py-2 text-sm font-semibold text-soft transition-colors hover:bg-sunk"
         >
           Recommended broker <ArrowRight className="h-4 w-4" />
         </Link>
@@ -517,7 +517,7 @@ export default function TradingAccountsPage() {
       <Dialog open={remove !== null} onClose={() => setRemove(null)} title="Remove this account?">
         {remove && (
           <div className="space-y-4">
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-soft">
               This removes account <span className="font-semibold">#{remove.accountLogin}</span> and its
               recorded trades, and frees the {remove.productName} licence so you can activate a different
               account. The EA will stop trading on this account.

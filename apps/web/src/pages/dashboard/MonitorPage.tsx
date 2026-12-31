@@ -131,9 +131,9 @@ export default function MonitorPage() {
           </div>
 
           <Card>
-            <div className="flex items-center gap-2 border-b border-gray-100 p-4 text-sm font-semibold text-gray-800">
-              <Activity className="h-4 w-4 text-brand-600" /> Trade Log
-              <span className="ml-auto text-xs font-normal text-gray-400">{events.length} events</span>
+            <div className="flex items-center gap-2 border-b border-line/70 p-4 text-sm font-semibold text-fg">
+              <Activity className="h-4 w-4 text-action" /> Trade Log
+              <span className="ml-auto text-xs font-normal text-faint">{events.length} events</span>
             </div>
             {events.length === 0 ? (
               <EmptyState
@@ -148,8 +148,8 @@ export default function MonitorPage() {
             ) : (
               <div className="max-h-[560px] overflow-auto">
                 <table className="w-full text-sm">
-                  <thead className="sticky top-0 bg-white">
-                    <tr className="border-b border-gray-100 text-left text-xs font-medium uppercase tracking-wide text-gray-400">
+                  <thead className="sticky top-0 bg-panel">
+                    <tr className="border-b border-line/70 text-left text-xs font-medium uppercase tracking-wide text-faint">
                       <th className="px-4 py-3">Time</th>
                       <th className="px-4 py-3">Action</th>
                       <th className="px-4 py-3">Symbol</th>
@@ -161,31 +161,31 @@ export default function MonitorPage() {
                   </thead>
                   <tbody>
                     {events.map((e) => (
-                      <tr key={e.id} className="border-b border-gray-50">
-                        <td className="px-4 py-2.5 text-gray-500">{time(e.ts)}</td>
+                      <tr key={e.id} className="border-b border-line/70">
+                        <td className="px-4 py-2.5 text-soft tabular-nums">{time(e.ts)}</td>
                         <td className="px-4 py-2.5">
                           <Badge tone={e.action === 'OPEN' ? 'green' : e.action === 'CLOSE' ? 'gray' : 'blue'}>
                             {e.action}
                           </Badge>
                         </td>
-                        <td className="px-4 py-2.5 font-medium text-gray-800">{e.symbol}</td>
+                        <td className="px-4 py-2.5 font-medium text-fg">{e.symbol}</td>
                         <td className="px-4 py-2.5">
-                          <span className={e.side === 'BUY' ? 'text-emerald-600' : 'text-red-600'}>
+                          <span className={e.side === 'BUY' ? 'text-good' : 'text-bad'}>
                             {e.side}
                           </span>
                         </td>
-                        <td className="px-4 py-2.5 text-gray-700">{e.lots}</td>
-                        <td className="px-4 py-2.5 text-gray-500">
+                        <td className="px-4 py-2.5 text-soft tabular-nums">{e.lots}</td>
+                        <td className="px-4 py-2.5 text-soft tabular-nums">
                           {e.latencyMs != null ? `${e.latencyMs} ms` : '—'}
                         </td>
                         <td className="px-4 py-2.5 text-right">
                           {e.pnl != null ? (
-                            <span className={Number(e.pnl) >= 0 ? 'text-emerald-600' : 'text-red-600'}>
+                            <span className={`tabular-nums ${Number(e.pnl) >= 0 ? 'text-good' : 'text-bad'}`}>
                               {Number(e.pnl) >= 0 ? '+' : ''}
                               {e.pnl}
                             </span>
                           ) : (
-                            <span className="text-gray-300">—</span>
+                            <span className="text-faint">—</span>
                           )}
                         </td>
                       </tr>

@@ -200,6 +200,64 @@
     background: rgb(var(--page));
     color: rgb(var(--fg));
   }
+
+  /*
+   * Authenticated app (customer portal `/app` → `.portal`, and staff dashboard
+   * `/dashboard` → `.dashboard`), dark. Scoped to the shell marker classes so
+   * the marketing site (`.site`, which has its own dark block) is unaffected,
+   * mirroring that pattern. Each shell paints its own `bg-page`, so these
+   * tokens flip the whole area at once.
+   */
+  :root[data-theme='dark']:has(.portal),
+  :root[data-theme='dark']:has(.dashboard) {
+    --page: 14 14 16;
+    --sunk: 20 20 23;
+    --panel: 26 26 30;
+    --raise: 38 38 43;
+    --line: 48 48 54;
+    --fg: 244 243 241;
+    --soft: 178 176 184;
+    --faint: 140 139 148;
+    --action: 233 110 62;
+    --action-text: 255 146 100;
+    --price: 228 178 92;
+    --price-down: 122 120 128;
+    --good: 74 203 141;
+    --bad: 243 112 112;
+    --warn: 238 188 100;
+    color-scheme: dark;
+  }
+}
+
+/* Dashboard motion: a line that draws itself in, and content that rises on
+   mount. `pathLength="1"` normalises the stroke so the dash math is length-
+   independent. Both respect reduced-motion below. */
+@keyframes tfx-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes tfx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.tfx-rise {
+  animation: tfx-rise 0.4s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tfx-rise,
+  [style*='tfx-draw'] {
+    animation: none !important;
+  }
 }
 
 @layer components {

@@ -167,7 +167,7 @@ export default function BuyPage() {
       ) : prices.error ? (
         <ErrorState message={prices.error} onRetry={prices.reload} />
       ) : !prices.data || prices.data.length === 0 ? (
-        <Card className="p-6 text-sm text-gray-500">
+        <Card className="p-6 text-sm text-soft">
           No products are available for online purchase right now. Please request a quotation.
         </Card>
       ) : (
@@ -182,20 +182,20 @@ export default function BuyPage() {
                   key={p.productSlug}
                   onClick={() => setSlug(p.productSlug)}
                   className={cn(
-                    'flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition-colors',
-                    active ? 'border-brand-500 bg-brand-50/40 ring-1 ring-brand-500' : 'border-gray-200 hover:bg-gray-50',
+                    'focus-ring flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition-colors',
+                    active ? 'border-action bg-action/10 ring-1 ring-action' : 'border-line hover:bg-sunk',
                   )}
                 >
                   {prod?.cardImage && <img src={prod.cardImage} alt="" className="h-14 w-auto object-contain" />}
                   <div className="min-w-0 flex-1">
-                    <div className="font-semibold text-gray-900">{p.productName}</div>
-                    <div className="text-sm text-gray-500">{prod?.tag ?? 'Expert Advisor'}</div>
+                    <div className="font-semibold text-fg">{p.productName}</div>
+                    <div className="text-sm text-soft">{prod?.tag ?? 'Expert Advisor'}</div>
                   </div>
                   <div className="text-right">
-                    <div className="font-bold text-gray-900">{formatMoney(p.basePrice, p.currency)}</div>
-                    <div className="text-xs text-gray-400">per account</div>
+                    <div className="font-bold text-fg tabular-nums">{formatMoney(p.basePrice, p.currency)}</div>
+                    <div className="text-xs text-faint">per account</div>
                   </div>
-                  {active && <Check className="h-5 w-5 text-brand-600" />}
+                  {active && <Check className="h-5 w-5 text-action" />}
                 </button>
               );
             })}
@@ -203,22 +203,22 @@ export default function BuyPage() {
 
           {/* Order summary */}
           <Card className="h-fit p-5">
-            <h3 className="text-base font-semibold text-gray-900">Your order</h3>
+            <h3 className="text-base font-semibold text-fg">Your order</h3>
 
             {/* Accounts stepper */}
             <div className="mt-4 flex items-center justify-between">
-              <span className="text-sm text-gray-600">Trading accounts</span>
+              <span className="text-sm text-soft">Trading accounts</span>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setAccounts((n) => Math.max(1, n - 1))}
-                  className="grid h-8 w-8 place-content-center rounded-lg border border-gray-200 hover:bg-gray-50"
+                  className="focus-ring grid h-8 w-8 place-content-center rounded-lg border border-line hover:bg-sunk"
                 >
                   <Minus className="h-4 w-4" />
                 </button>
-                <span className="w-8 text-center font-semibold tabular-nums">{accounts}</span>
+                <span className="w-8 text-center font-semibold tabular-nums text-fg">{accounts}</span>
                 <button
                   onClick={() => setAccounts((n) => Math.min(50, n + 1))}
-                  className="grid h-8 w-8 place-content-center rounded-lg border border-gray-200 hover:bg-gray-50"
+                  className="focus-ring grid h-8 w-8 place-content-center rounded-lg border border-line hover:bg-sunk"
                 >
                   <Plus className="h-4 w-4" />
                 </button>
@@ -227,13 +227,13 @@ export default function BuyPage() {
 
             {/* Coupon */}
             <div className="mt-4">
-              <label className="text-sm text-gray-600">Coupon code</label>
+              <label className="text-sm text-soft">Coupon code</label>
               {appliedCoupon && quote?.coupon?.applied ? (
-                <div className="mt-1 flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2">
-                  <span className="flex items-center gap-2 text-sm font-medium text-emerald-700">
+                <div className="mt-1 flex items-center justify-between rounded-lg border border-good/30 bg-good/10 px-3 py-2">
+                  <span className="flex items-center gap-2 text-sm font-medium text-good">
                     <Tag className="h-4 w-4" /> {quote.coupon.code} applied
                   </span>
-                  <button onClick={clearCoupon} className="text-xs font-medium text-emerald-700 hover:underline">
+                  <button onClick={clearCoupon} className="focus-ring text-xs font-medium text-good hover:underline">
                     Remove
                   </button>
                 </div>
@@ -243,12 +243,12 @@ export default function BuyPage() {
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
                     placeholder="Have a code?"
-                    className="h-10 min-w-0 flex-1 rounded-lg border border-gray-200 px-3 text-sm uppercase"
+                    className="focus-ring h-10 min-w-0 flex-1 rounded-lg border border-line bg-panel px-3 text-sm uppercase text-fg"
                     onKeyDown={(e) => e.key === 'Enter' && applyCoupon()}
                   />
                   <button
                     onClick={applyCoupon}
-                    className="rounded-lg border border-gray-200 px-3 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                    className="focus-ring rounded-lg border border-line px-3 text-sm font-semibold text-soft hover:bg-sunk"
                   >
                     Apply
                   </button>
@@ -257,36 +257,36 @@ export default function BuyPage() {
             </div>
 
             {/* Breakdown */}
-            <div className="mt-5 space-y-2 border-t border-gray-100 pt-4 text-sm">
+            <div className="mt-5 space-y-2 border-t border-line/70 pt-4 text-sm">
               {quote?.lineItems.map((li, i) => (
-                <div key={i} className="flex justify-between gap-3 text-gray-600">
+                <div key={i} className="flex justify-between gap-3 text-soft">
                   <span className="min-w-0">{li.label}</span>
                   <span className="shrink-0 tabular-nums">{formatMoney(li.amount, currency)}</span>
                 </div>
               ))}
               {quote && Number(quote.discount) > 0 && (
-                <div className="flex justify-between text-emerald-600">
+                <div className="flex justify-between text-good">
                   <span>Coupon discount</span>
                   <span className="tabular-nums">−{formatMoney(quote.discount, currency)}</span>
                 </div>
               )}
             </div>
 
-            <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-4">
-              <span className="font-semibold text-gray-900">Total</span>
-              <span className="text-xl font-bold text-gray-900 tabular-nums">
+            <div className="mt-4 flex items-center justify-between border-t border-line/70 pt-4">
+              <span className="font-semibold text-fg">Total</span>
+              <span className="text-xl font-bold text-fg tabular-nums">
                 {quoting ? '…' : quote ? formatMoney(quote.total, currency) : '—'}
               </span>
             </div>
 
-            {quoteErr && <p className="mt-2 text-sm text-red-600">{quoteErr}</p>}
+            {quoteErr && <p className="mt-2 text-sm text-bad">{quoteErr}</p>}
 
             {!order ? (
               <>
                 <button
                   onClick={pay}
                   disabled={paying || quoting || !quote}
-                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 font-semibold text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
+                  className="focus-ring mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-action px-4 py-3 font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
                 >
                   {paying ? (
                     <>
@@ -298,62 +298,62 @@ export default function BuyPage() {
                     </>
                   )}
                 </button>
-                <p className="mt-3 text-center text-xs text-gray-400">
+                <p className="mt-3 text-center text-xs text-faint">
                   Secure crypto checkout via Oxapay — opens in a new tab. Licence codes are issued
                   automatically on payment.
                 </p>
               </>
             ) : settled ? (
-              <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-center">
-                <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-600" />
-                <p className="mt-2 font-semibold text-emerald-900">Payment confirmed</p>
-                <p className="mt-1 text-sm text-emerald-800">
+              <div className="mt-5 rounded-xl border border-good/30 bg-good/10 p-4 text-center">
+                <CheckCircle2 className="mx-auto h-8 w-8 text-good" />
+                <p className="mt-2 font-semibold text-good">Payment confirmed</p>
+                <p className="mt-1 text-sm text-good">
                   Your licence{accounts > 1 ? 's are' : ' is'} ready. Activate your account to start
                   trading.
                 </p>
                 <Link
                   to="/app/accounts"
-                  className="mt-3 inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+                  className="focus-ring mt-3 inline-flex items-center gap-2 rounded-lg bg-action px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
                 >
                   Activate an account <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
             ) : dead ? (
-              <div className="mt-5 rounded-xl border border-gray-200 bg-gray-50 p-4 text-center">
-                <p className="font-semibold text-gray-800">
+              <div className="mt-5 rounded-xl border border-line bg-sunk p-4 text-center">
+                <p className="font-semibold text-fg">
                   Payment {order.status.toLowerCase()}
                 </p>
-                <p className="mt-1 text-sm text-gray-600">
+                <p className="mt-1 text-sm text-soft">
                   No charge was completed. You can start a new checkout.
                 </p>
                 <button
                   onClick={startOver}
-                  className="mt-3 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+                  className="focus-ring mt-3 rounded-lg bg-action px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
                 >
                   Try again
                 </button>
               </div>
             ) : (
-              <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4">
-                <div className="flex items-center gap-2 text-amber-900">
+              <div className="mt-5 rounded-xl border border-warn/30 bg-warn/10 p-4">
+                <div className="flex items-center gap-2 text-warn">
                   <Clock className="h-5 w-5 animate-pulse" />
                   <span className="font-semibold">Waiting for your payment…</span>
                 </div>
-                <p className="mt-1 text-sm text-amber-800">
+                <p className="mt-1 text-sm text-warn">
                   Complete the payment in the new tab (USDT or any supported coin). This updates
                   automatically the moment it confirms.
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button
                     onClick={reopenPayment}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100"
+                    className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-warn/30 bg-panel px-3 py-1.5 text-xs font-semibold text-warn hover:bg-warn/10"
                   >
                     Reopen payment <ExternalLink className="h-3.5 w-3.5" />
                   </button>
                   <button
                     onClick={checkNow}
                     disabled={checking}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100 disabled:opacity-60"
+                    className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-warn/30 bg-panel px-3 py-1.5 text-xs font-semibold text-warn hover:bg-warn/10 disabled:opacity-60"
                   >
                     {checking ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null} Check now
                   </button>

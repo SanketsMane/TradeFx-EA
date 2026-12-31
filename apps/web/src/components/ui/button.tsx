@@ -12,10 +12,10 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-brand-600 text-white shadow-sm shadow-brand-600/20 hover:bg-brand-700',
-  secondary: 'bg-white text-gray-700 border border-gray-200 shadow-tile hover:bg-gray-50',
-  ghost: 'text-gray-600 hover:bg-gray-100',
-  danger: 'bg-white text-red-600 border border-red-200 hover:bg-red-50',
+  primary: 'bg-action text-white shadow-sm shadow-action/20 hover:opacity-90',
+  secondary: 'bg-panel text-soft border border-line hover:bg-sunk',
+  ghost: 'text-soft hover:bg-raise',
+  danger: 'bg-panel text-bad border border-bad/30 hover:bg-bad/10',
 };
 const sizes: Record<Size, string> = {
   sm: 'h-8 px-3 text-xs',
@@ -35,7 +35,7 @@ export function Button({
     <button
       disabled={disabled || loading}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/40 focus-visible:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none',
+        'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action/40 focus-visible:ring-offset-1 focus-visible:ring-offset-page disabled:opacity-50 disabled:pointer-events-none',
         variants[variant],
         sizes[size],
         className,

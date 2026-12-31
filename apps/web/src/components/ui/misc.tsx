@@ -7,7 +7,7 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={cn(
-        'rounded-xl border border-gray-200/70 bg-white shadow-card',
+        'rounded-2xl border border-line/70 bg-panel shadow-card',
         className,
       )}
       {...props}
@@ -44,15 +44,15 @@ export function SectionCard({
   return (
     <Card className={cn('flex flex-col', className)}>
       {(title || actions) && (
-        <div className="flex items-start justify-between gap-3 border-b border-gray-100 px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-line/70 px-5 py-4">
           <div className="min-w-0">
             {title && (
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-900">
-                {icon && <span className="text-dash-600">{icon}</span>}
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-fg">
+                {icon && <span className="text-action">{icon}</span>}
                 {title}
               </h2>
             )}
-            {subtitle && <p className="mt-0.5 text-xs text-gray-500">{subtitle}</p>}
+            {subtitle && <p className="mt-0.5 text-xs text-soft">{subtitle}</p>}
           </div>
           {actions && <div className="shrink-0">{actions}</div>}
         </div>
@@ -63,12 +63,12 @@ export function SectionCard({
 }
 
 export function Spinner({ className }: { className?: string }) {
-  return <Loader2 className={cn('h-5 w-5 animate-spin text-gray-400', className)} />;
+  return <Loader2 className={cn('h-5 w-5 animate-spin text-faint', className)} />;
 }
 
 export function LoadingBlock({ label = 'Loading…' }: { label?: string }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 py-16 text-gray-400">
+    <div className="flex flex-col items-center justify-center gap-2 py-16 text-faint">
       <Spinner />
       <span className="text-sm">{label}</span>
     </div>
@@ -78,27 +78,27 @@ export function LoadingBlock({ label = 'Loading…' }: { label?: string }) {
 type Tone = 'gray' | 'green' | 'red' | 'amber' | 'blue';
 
 const dot: Record<Tone, string> = {
-  gray: 'bg-gray-400',
-  green: 'bg-emerald-500',
-  red: 'bg-red-500',
-  amber: 'bg-amber-500',
-  blue: 'bg-blue-500',
+  gray: 'bg-faint',
+  green: 'bg-good',
+  red: 'bg-bad',
+  amber: 'bg-warn',
+  blue: 'bg-action',
 };
 
 const fill: Record<Tone, string> = {
-  gray: 'bg-gray-100 text-gray-600',
-  green: 'bg-emerald-50 text-emerald-700',
-  red: 'bg-red-50 text-red-600',
-  amber: 'bg-amber-50 text-amber-700',
-  blue: 'bg-blue-50 text-blue-700',
+  gray: 'bg-faint/10 text-soft',
+  green: 'bg-good/10 text-good',
+  red: 'bg-bad/10 text-bad',
+  amber: 'bg-warn/10 text-warn',
+  blue: 'bg-action/10 text-action',
 };
 
 const outline: Record<Tone, string> = {
-  gray: 'border-gray-200 bg-gray-50 text-gray-500',
-  green: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-  red: 'border-red-200 bg-red-50 text-red-600',
-  amber: 'border-amber-200 bg-amber-50 text-amber-600',
-  blue: 'border-blue-200 bg-blue-50 text-blue-700',
+  gray: 'border-line bg-sunk text-soft',
+  green: 'border-good/30 bg-good/10 text-good',
+  red: 'border-bad/30 bg-bad/10 text-bad',
+  amber: 'border-warn/30 bg-warn/10 text-warn',
+  blue: 'border-action/30 bg-action/10 text-action',
 };
 
 export function Badge({ children, tone = 'gray' }: { children: ReactNode; tone?: Tone }) {
@@ -161,11 +161,11 @@ export function StatCard({
 }) {
   return (
     <Card className="p-5">
-      <div className="text-[13px] font-medium text-gray-500">{label}</div>
-      <div className="mt-2.5 text-[26px] font-semibold leading-none tracking-tight text-gray-900 tabular-nums">
+      <div className="text-[13px] font-medium text-soft">{label}</div>
+      <div className="mt-2.5 text-[26px] font-semibold leading-none tracking-tight text-fg tabular-nums">
         {value}
       </div>
-      {sub && <div className="mt-2 text-xs text-gray-400">{sub}</div>}
+      {sub && <div className="mt-2 text-xs text-faint">{sub}</div>}
     </Card>
   );
 }
@@ -179,7 +179,7 @@ export function Avatar({ name, className }: { name: string; className?: string }
   return (
     <span
       className={cn(
-        'grid shrink-0 place-content-center rounded-full bg-dash-100 font-semibold text-dash-700',
+        'grid shrink-0 place-content-center rounded-full bg-action/12 font-semibold text-action',
         className,
       )}
     >
@@ -201,10 +201,10 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-      {icon && <div className="text-gray-300">{icon}</div>}
+      {icon && <div className="text-faint/70">{icon}</div>}
       <div>
-        <h3 className="text-sm font-medium text-gray-900">{title}</h3>
-        {description && <p className="mt-1 text-sm text-gray-500">{description}</p>}
+        <h3 className="text-sm font-medium text-fg">{title}</h3>
+        {description && <p className="mt-1 text-sm text-soft">{description}</p>}
       </div>
       {action}
     </div>
@@ -214,8 +214,8 @@ export function EmptyState({
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-      <AlertCircle className="h-8 w-8 text-red-400" />
-      <p className="max-w-sm text-sm text-gray-600">{message}</p>
+      <AlertCircle className="h-8 w-8 text-bad/80" />
+      <p className="max-w-sm text-sm text-soft">{message}</p>
       {onRetry && (
         <Button variant="secondary" size="sm" onClick={onRetry}>
           <RefreshCw className="h-3.5 w-3.5" /> Retry

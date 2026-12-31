@@ -40,17 +40,17 @@ export default function SupportPage() {
           href={TELEGRAM_URL}
           target="_blank"
           rel="noreferrer"
-          className="group flex items-start gap-4 rounded-2xl border border-gray-200 bg-white p-5 transition-colors hover:border-brand-300 hover:bg-brand-50/40"
+          className="focus-ring group flex items-start gap-4 rounded-2xl border border-line/70 bg-panel p-5 transition-colors hover:border-action/30 hover:bg-action/5"
         >
           <span className="grid h-11 w-11 shrink-0 place-content-center rounded-xl bg-[#229ED9]/10 text-[#229ED9]">
             <Send className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <h2 className="font-semibold text-gray-900">Chat on Telegram</h2>
-            <p className="mt-1 text-sm text-gray-600">
+            <h2 className="font-semibold text-fg">Chat on Telegram</h2>
+            <p className="mt-1 text-sm text-soft">
               The fastest way to reach us during market hours — usually a reply within minutes.
             </p>
-            <span className="mt-2 inline-block text-sm font-semibold text-brand-700 group-hover:text-brand-800">
+            <span className="mt-2 inline-block text-sm font-semibold text-action group-hover:opacity-80">
               Open Telegram →
             </span>
           </div>
@@ -58,17 +58,17 @@ export default function SupportPage() {
 
         <a
           href={`mailto:${SUPPORT_EMAIL}`}
-          className="group flex items-start gap-4 rounded-2xl border border-gray-200 bg-white p-5 transition-colors hover:border-brand-300 hover:bg-brand-50/40"
+          className="focus-ring group flex items-start gap-4 rounded-2xl border border-line/70 bg-panel p-5 transition-colors hover:border-action/30 hover:bg-action/5"
         >
-          <span className="grid h-11 w-11 shrink-0 place-content-center rounded-xl bg-brand-50 text-brand-700">
+          <span className="grid h-11 w-11 shrink-0 place-content-center rounded-xl bg-action/10 text-action">
             <Mail className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <h2 className="font-semibold text-gray-900">Email us</h2>
-            <p className="mt-1 text-sm text-gray-600">
+            <h2 className="font-semibold text-fg">Email us</h2>
+            <p className="mt-1 text-sm text-soft">
               For anything to do with licences, invoices or your account.
             </p>
-            <span className="mt-2 inline-block break-all text-sm font-semibold text-brand-700 group-hover:text-brand-800">
+            <span className="mt-2 inline-block break-all text-sm font-semibold text-action group-hover:opacity-80">
               {SUPPORT_EMAIL}
             </span>
           </div>
@@ -78,10 +78,10 @@ export default function SupportPage() {
       {/* Message composer (opens the customer's email client, pre-filled) */}
       <Card className="mt-6 p-5 sm:p-6">
         <div className="flex items-center gap-2.5">
-          <MessageSquare className="h-5 w-5 text-brand-700" />
-          <h2 className="font-semibold text-gray-900">Send us a message</h2>
+          <MessageSquare className="h-5 w-5 text-action" />
+          <h2 className="font-semibold text-fg">Send us a message</h2>
         </div>
-        <p className="mt-1 text-sm text-gray-500">
+        <p className="mt-1 text-sm text-soft">
           This opens your email app with the details filled in — just hit send.
         </p>
 
@@ -111,15 +111,15 @@ export default function SupportPage() {
               href={TELEGRAM_URL}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
+              className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-line bg-panel px-4 py-2 text-sm font-semibold text-soft transition-colors hover:bg-sunk"
             >
               <Send className="h-4 w-4" /> Message on Telegram
             </a>
           </div>
         </div>
 
-        <div className="mt-5 flex items-center gap-2 border-t border-gray-100 pt-4 text-xs text-gray-500">
-          <Clock className="h-4 w-4 text-gray-400" />
+        <div className="mt-5 flex items-center gap-2 border-t border-line/70 pt-4 text-xs text-soft">
+          <Clock className="h-4 w-4 text-faint" />
           {SUPPORT_HOURS}
         </div>
       </Card>

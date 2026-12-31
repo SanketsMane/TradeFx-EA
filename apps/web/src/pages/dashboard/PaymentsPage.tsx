@@ -101,12 +101,12 @@ function Editor({ status, onSaved }: { status: OxapayStatus; onSaved: () => void
       <Card className="p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-base font-semibold text-gray-900">Gateway</h3>
-            <p className="text-sm text-gray-500">
+            <h3 className="text-base font-semibold text-fg">Gateway</h3>
+            <p className="text-sm text-soft">
               Turn on crypto payments and connect your Oxapay account.
             </p>
           </div>
-          <label className="flex items-center gap-2 text-sm text-gray-600">
+          <label className="flex items-center gap-2 text-sm text-soft">
             <Switch checked={form.enabled} onChange={(v) => set('enabled', v)} />
             {form.enabled ? 'Payments on' : 'Payments off'}
           </label>
@@ -132,20 +132,20 @@ function Editor({ status, onSaved }: { status: OxapayStatus; onSaved: () => void
             />
           </Field>
         </div>
-        <label className="mt-3 flex items-center gap-2 text-sm text-gray-600">
+        <label className="mt-3 flex items-center gap-2 text-sm text-soft">
           <Switch checked={form.sandbox} onChange={(v) => set('sandbox', v)} />
           Sandbox / test mode
         </label>
-        <p className="mt-4 rounded-lg bg-gray-50 p-3 text-xs text-gray-500">
+        <p className="mt-4 rounded-lg bg-sunk p-3 text-xs text-soft">
           Set your Oxapay <span className="font-medium">Callback URL</span> to this endpoint so paid
           invoices are confirmed automatically:
           <br />
-          <span className="font-mono text-gray-700">{webhookHint}</span>
+          <span className="font-mono text-fg">{webhookHint}</span>
         </p>
       </Card>
 
       <Card className="p-5">
-        <h3 className="text-base font-semibold text-gray-900">Invoice options</h3>
+        <h3 className="text-base font-semibold text-fg">Invoice options</h3>
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <Field label="Underpaid coverage (%)">
             <Input
@@ -165,7 +165,7 @@ function Editor({ status, onSaved }: { status: OxapayStatus; onSaved: () => void
           </Field>
           <Field label="Default theme mode">
             <select
-              className="h-10 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm"
+              className="focus-ring h-10 w-full rounded-lg border border-line bg-panel px-3 text-sm text-fg"
               value={form.themeMode}
               onChange={(e) => set('themeMode', e.target.value)}
             >
@@ -174,7 +174,7 @@ function Editor({ status, onSaved }: { status: OxapayStatus; onSaved: () => void
             </select>
           </Field>
         </div>
-        <label className="mt-3 flex items-center gap-2 text-sm text-gray-600">
+        <label className="mt-3 flex items-center gap-2 text-sm text-soft">
           <Switch checked={form.feePaidByPayer} onChange={(v) => set('feePaidByPayer', v)} />
           Payer covers the network/gateway fee
         </label>
@@ -196,8 +196,8 @@ function Editor({ status, onSaved }: { status: OxapayStatus; onSaved: () => void
       </Card>
 
       <Card className="p-5">
-        <h3 className="text-base font-semibold text-gray-900">Branding</h3>
-        <p className="mt-1 text-xs text-gray-500">
+        <h3 className="text-base font-semibold text-fg">Branding</h3>
+        <p className="mt-1 text-xs text-soft">
           Used on your invoices and, where supported, on the hosted payment page.
         </p>
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -211,7 +211,7 @@ function Editor({ status, onSaved }: { status: OxapayStatus; onSaved: () => void
             <div className="flex items-center gap-2">
               <Input value={form.orgColor} onChange={(e) => set('orgColor', e.target.value)} placeholder="1A34C2" />
               <span
-                className="h-9 w-9 shrink-0 rounded-lg border border-gray-200"
+                className="h-9 w-9 shrink-0 rounded-lg border border-line"
                 style={{ background: /^#?[0-9a-fA-F]{6}$/.test(form.orgColor) ? `#${form.orgColor.replace(/^#/, '')}` : '#eee' }}
               />
             </div>
@@ -219,7 +219,7 @@ function Editor({ status, onSaved }: { status: OxapayStatus; onSaved: () => void
         </div>
       </Card>
 
-      {err && <p className="text-sm text-red-600">{err}</p>}
+      {err && <p className="text-sm text-bad">{err}</p>}
       <div className="flex justify-end">
         <Button onClick={save} disabled={busy}>
           {busy ? 'Saving…' : 'Save payment settings'}
@@ -243,8 +243,8 @@ export default function PaymentsPage() {
       ) : error ? (
         <ErrorState message={error} onRetry={reload} />
       ) : !data ? (
-        <Card className="p-6 text-sm text-gray-500">
-          <Wallet className="mb-2 h-6 w-6 text-gray-300" />
+        <Card className="p-6 text-sm text-soft">
+          <Wallet className="mb-2 h-6 w-6 text-faint" />
           No settings available.
         </Card>
       ) : (

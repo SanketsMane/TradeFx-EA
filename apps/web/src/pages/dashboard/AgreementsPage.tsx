@@ -93,7 +93,7 @@ export default function AgreementsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-100 text-left text-xs font-medium uppercase tracking-wide text-gray-400">
+                <tr className="border-b border-line/70 text-left text-xs font-medium uppercase tracking-wide text-faint">
                   <th className="px-4 py-3">Member</th>
                   <th className="px-4 py-3">Version</th>
                   <th className="px-4 py-3">Signed</th>
@@ -102,23 +102,23 @@ export default function AgreementsPage() {
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.id} className="border-b border-gray-50 align-top hover:bg-gray-50/60">
+                  <tr key={r.id} className="border-b border-line/70 align-top hover:bg-sunk/60">
                     <td className="px-4 py-3">
-                      <div className="font-medium text-gray-800">{r.user.fullName ?? '—'}</div>
-                      <div className="text-xs text-gray-500">{r.user.email}</div>
+                      <div className="font-medium text-fg">{r.user.fullName ?? '—'}</div>
+                      <div className="text-xs text-soft">{r.user.email}</div>
                     </td>
                     <td className="px-4 py-3">
                       <Badge tone="gray">v{r.version}</Badge>
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-gray-600">
+                    <td className="whitespace-nowrap px-4 py-3 text-soft">
                       {new Date(r.acceptedAt).toLocaleString()}
                     </td>
-                    <td className="px-4 py-3 text-gray-500">{r.ip ?? '—'}</td>
+                    <td className="px-4 py-3 text-soft">{r.ip ?? '—'}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <div className="border-t border-gray-100 px-4 py-3 text-sm text-gray-500">
+            <div className="border-t border-line/70 px-4 py-3 text-sm text-soft">
               {rows.length} signed agreement{rows.length === 1 ? '' : 's'}
             </div>
           </div>

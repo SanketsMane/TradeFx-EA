@@ -19,9 +19,9 @@ export function money(v: string | number | null | undefined, opts: { sign?: bool
 /** A 0–1 fraction rendered as a whole-number percentage. */
 export const pct = (fraction: number | null | undefined): string => `${Math.round(num(fraction) * 100)}%`;
 
-/** Tailwind text color for a P/L value. */
+/** Tailwind text color for a P/L value. Token-based so it adapts to dark mode. */
 export const pnlColor = (v: string | number | null | undefined): string =>
-  num(v) > 0 ? 'text-emerald-600' : num(v) < 0 ? 'text-red-600' : 'text-gray-500';
+  num(v) > 0 ? 'text-good' : num(v) < 0 ? 'text-bad' : 'text-faint';
 
 /**
  * Money with its account currency, e.g. "$12,612.10" or "AED 4,500.00".

@@ -80,13 +80,13 @@ export default function SettingsPage() {
       <div className="max-w-2xl space-y-6">
         <Card className="p-6">
           <div className="mb-4 flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sm font-semibold text-gray-800">
-              <KeyRound className="h-4 w-4 text-brand-600" /> MetaApi Connection
+            <div className="flex items-center gap-2 text-sm font-semibold text-fg">
+              <KeyRound className="h-4 w-4 text-action" /> MetaApi Connection
             </div>
             {!loading &&
               (status?.configured ? (
                 <Badge tone="green">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Connected
+                  <span className="h-1.5 w-1.5 rounded-full bg-good" /> Connected
                 </Badge>
               ) : (
                 <Badge tone="amber">Not configured</Badge>
@@ -98,11 +98,11 @@ export default function SettingsPage() {
           ) : (
             <>
               {status?.configured ? (
-                <div className="mb-5 rounded-lg border border-emerald-100 bg-emerald-50/60 px-4 py-3 text-sm">
-                  <div className="font-medium text-emerald-800">
+                <div className="mb-5 rounded-lg border border-good/30 bg-good/10 px-4 py-3 text-sm">
+                  <div className="font-medium text-good">
                     Token configured{status.source === 'env' ? ' (from environment)' : ''}
                   </div>
-                  <div className="mt-1 text-emerald-700">
+                  <div className="mt-1 text-good">
                     <span className="font-mono">{status.tokenPreview}</span> · region{' '}
                     <span className="font-medium">{status.region}</span>
                     {status.updatedAt && (
@@ -111,7 +111,7 @@ export default function SettingsPage() {
                   </div>
                 </div>
               ) : (
-                <p className="mb-5 rounded-lg border border-amber-100 bg-amber-50/60 px-4 py-3 text-sm text-amber-800">
+                <p className="mb-5 rounded-lg border border-warn/30 bg-warn/10 px-4 py-3 text-sm text-warn">
                   No MetaApi token yet. Paste your token below to connect real MT4/MT5 accounts.
                   Until then the platform runs in mock mode.
                 </p>
@@ -144,8 +144,8 @@ export default function SettingsPage() {
                   <div
                     className={`flex items-start gap-2 rounded-lg px-3 py-2 text-sm ${
                       testResult.ok
-                        ? 'bg-emerald-50 text-emerald-700'
-                        : 'bg-red-50 text-red-600'
+                        ? 'bg-good/10 text-good'
+                        : 'bg-bad/10 text-bad'
                     }`}
                   >
                     {testResult.ok ? (
@@ -179,8 +179,8 @@ export default function SettingsPage() {
         <SmtpCard />
 
         <Card className="p-6">
-          <h3 className="text-sm font-semibold text-gray-800">How it works</h3>
-          <ul className="mt-3 space-y-2 text-sm text-gray-600">
+          <h3 className="text-sm font-semibold text-fg">How it works</h3>
+          <ul className="mt-3 space-y-2 text-sm text-soft">
             <li>• You create <span className="font-medium">one</span> MetaApi token — it manages every account (masters + slaves), across any number of brokers.</li>
             <li>• Get it from your MetaApi dashboard, paste it here once.</li>
             <li>• After saving, adding accounts provisions them live via MetaApi + CopyFactory.</li>
@@ -189,7 +189,7 @@ export default function SettingsPage() {
             href="https://app.metaapi.cloud"
             target="_blank"
             rel="noreferrer"
-            className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:text-brand-800"
+            className="focus-ring mt-4 inline-flex items-center gap-1.5 rounded text-sm font-medium text-action hover:opacity-90"
           >
             Open MetaApi dashboard <ExternalLink className="h-3.5 w-3.5" />
           </a>
@@ -321,13 +321,13 @@ function SmtpCard() {
   return (
     <Card className="p-6">
       <div className="mb-4 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-sm font-semibold text-gray-800">
-          <Mail className="h-4 w-4 text-brand-600" /> Email / SMTP
+        <div className="flex items-center gap-2 text-sm font-semibold text-fg">
+          <Mail className="h-4 w-4 text-action" /> Email / SMTP
         </div>
         {!loading &&
           (status && status.transport !== 'none' ? (
             <Badge tone="green">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              <span className="h-1.5 w-1.5 rounded-full bg-good" />
               {status.transport === 'resend' ? 'Resend' : 'SMTP'}
             </Badge>
           ) : (
@@ -340,14 +340,14 @@ function SmtpCard() {
       ) : (
         <>
           {status?.resend.enabled && (
-            <div className="mb-5 rounded-lg border border-emerald-100 bg-emerald-50/60 px-4 py-3 text-sm">
-              <div className="font-medium text-emerald-800">
+            <div className="mb-5 rounded-lg border border-good/30 bg-good/10 px-4 py-3 text-sm">
+              <div className="font-medium text-good">
                 Sending through Resend (from the environment)
               </div>
-              <div className="mt-1 text-emerald-700">
+              <div className="mt-1 text-good">
                 From <span className="font-mono">{status.resend.from}</span>
               </div>
-              <p className="mt-2 text-emerald-700/90">
+              <p className="mt-2 text-good/90">
                 Resend takes priority over the SMTP settings below, which stay available as a
                 fallback. The API key lives in the server environment, not on this screen — the
                 sender domain has to be verified in your Resend account or mail is rejected.
@@ -356,11 +356,11 @@ function SmtpCard() {
           )}
 
           {status?.configured ? (
-            <div className="mb-5 rounded-lg border border-emerald-100 bg-emerald-50/60 px-4 py-3 text-sm">
-              <div className="font-medium text-emerald-800">
+            <div className="mb-5 rounded-lg border border-good/30 bg-good/10 px-4 py-3 text-sm">
+              <div className="font-medium text-good">
                 Email configured{status.source === 'env' ? ' (from environment)' : ''}
               </div>
-              <div className="mt-1 text-emerald-700">
+              <div className="mt-1 text-good">
                 <span className="font-mono">
                   {status.host}:{status.port}
                 </span>{' '}
@@ -370,7 +370,7 @@ function SmtpCard() {
             </div>
           ) : (
             !status?.resend.enabled && (
-              <p className="mb-5 rounded-lg border border-amber-100 bg-amber-50/60 px-4 py-3 text-sm text-amber-800">
+              <p className="mb-5 rounded-lg border border-warn/30 bg-warn/10 px-4 py-3 text-sm text-warn">
                 No email configured. Set RESEND_API_KEY in the server environment, or add SMTP
                 details below, to send admin invites, password-reset notices and failure alerts.
                 For Gmail, use an app password (not your normal password).
@@ -395,10 +395,10 @@ function SmtpCard() {
               </Field>
             </div>
 
-            <div className="flex items-center justify-between rounded-lg border border-gray-200 px-4 py-3">
+            <div className="flex items-center justify-between rounded-lg border border-line px-4 py-3">
               <div>
-                <div className="text-sm font-medium text-gray-800">SSL/TLS (secure)</div>
-                <div className="text-xs text-gray-400">On for port 465, off for 587 (STARTTLS).</div>
+                <div className="text-sm font-medium text-fg">SSL/TLS (secure)</div>
+                <div className="text-xs text-faint">On for port 465, off for 587 (STARTTLS).</div>
               </div>
               <Switch checked={secure} onChange={setSecure} />
             </div>
@@ -432,10 +432,10 @@ function SmtpCard() {
               <Input value={fromName} onChange={(e) => setFromName(e.target.value)} placeholder="TradeFx" />
             </Field>
 
-            <div className="flex items-center justify-between rounded-lg border border-gray-200 px-4 py-3">
+            <div className="flex items-center justify-between rounded-lg border border-line px-4 py-3">
               <div>
-                <div className="text-sm font-medium text-gray-800">Execution alerts</div>
-                <div className="text-xs text-gray-400">Email when a copy fails (errors only).</div>
+                <div className="text-sm font-medium text-fg">Execution alerts</div>
+                <div className="text-xs text-faint">Email when a copy fails (errors only).</div>
               </div>
               <Switch checked={alertsEnabled} onChange={setAlertsEnabled} />
             </div>
@@ -464,7 +464,7 @@ function SmtpCard() {
             {result && (
               <div
                 className={`flex items-start gap-2 rounded-lg px-3 py-2 text-sm ${
-                  result.ok ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'
+                  result.ok ? 'bg-good/10 text-good' : 'bg-bad/10 text-bad'
                 }`}
               >
                 {result.ok ? (

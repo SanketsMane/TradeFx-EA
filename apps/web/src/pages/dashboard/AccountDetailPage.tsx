@@ -70,7 +70,7 @@ export default function AccountDetailPage() {
 
   return (
     <>
-      <Link to="/dashboard/accounts" className="mb-4 inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800">
+      <Link to="/dashboard/accounts" className="focus-ring mb-4 inline-flex items-center gap-1.5 text-sm text-soft hover:text-fg">
         <ArrowLeft className="h-4 w-4" /> Accounts
       </Link>
 
@@ -88,9 +88,9 @@ export default function AccountDetailPage() {
       </div>
 
       <Card className="mb-6">
-        <div className="flex items-center gap-2 border-b border-gray-100 p-4 text-sm font-semibold text-gray-800">
+        <div className="flex items-center gap-2 border-b border-line/70 p-4 text-sm font-semibold text-fg">
           Open Positions
-          <span className="ml-auto text-xs font-normal text-gray-400">live · refreshes every 15s</span>
+          <span className="ml-auto text-xs font-normal text-faint">live · refreshes every 15s</span>
         </div>
         {positions.length === 0 ? (
           <EmptyState title="No open positions" description="This account has no open trades right now." />
@@ -98,7 +98,7 @@ export default function AccountDetailPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-100 text-left text-xs font-medium uppercase tracking-wide text-gray-400">
+                <tr className="border-b border-line/70 text-left text-xs font-medium uppercase tracking-wide text-faint">
                   <th className="px-4 py-3">Symbol</th>
                   <th className="px-4 py-3">Side</th>
                   <th className="px-4 py-3 text-right">Volume</th>
@@ -112,17 +112,17 @@ export default function AccountDetailPage() {
               </thead>
               <tbody>
                 {positions.map((p) => (
-                  <tr key={p.id} className="border-b border-gray-50 hover:bg-gray-50/60">
-                    <td className="px-4 py-3 font-medium text-gray-900">{p.symbol}</td>
+                  <tr key={p.id} className="border-b border-line/70 hover:bg-sunk/60">
+                    <td className="px-4 py-3 font-medium text-fg">{p.symbol}</td>
                     <td className="px-4 py-3">
                       <Badge tone={p.type === 'BUY' ? 'green' : 'red'}>{p.type}</Badge>
                     </td>
-                    <td className="px-4 py-3 text-right tabular-nums text-gray-700">{p.volume}</td>
-                    <td className="px-4 py-3 text-right tabular-nums text-gray-600">{p.openPrice}</td>
-                    <td className="px-4 py-3 text-right tabular-nums text-gray-600">{p.currentPrice ?? '—'}</td>
-                    <td className="px-4 py-3 text-right tabular-nums text-gray-500">{p.stopLoss ?? '—'}</td>
-                    <td className="px-4 py-3 text-right tabular-nums text-gray-500">{p.takeProfit ?? '—'}</td>
-                    <td className="px-4 py-3 text-right tabular-nums text-gray-500">{money(p.swap)}</td>
+                    <td className="px-4 py-3 text-right tabular-nums text-soft">{p.volume}</td>
+                    <td className="px-4 py-3 text-right tabular-nums text-soft">{p.openPrice}</td>
+                    <td className="px-4 py-3 text-right tabular-nums text-soft">{p.currentPrice ?? '—'}</td>
+                    <td className="px-4 py-3 text-right tabular-nums text-soft">{p.stopLoss ?? '—'}</td>
+                    <td className="px-4 py-3 text-right tabular-nums text-soft">{p.takeProfit ?? '—'}</td>
+                    <td className="px-4 py-3 text-right tabular-nums text-soft">{money(p.swap)}</td>
                     <td className={`px-4 py-3 text-right tabular-nums font-medium ${pnlColor(p.profit)}`}>
                       {money(p.profit, { sign: true })}
                     </td>
@@ -135,14 +135,14 @@ export default function AccountDetailPage() {
       </Card>
 
       <Card>
-        <div className="border-b border-gray-100 p-4 text-sm font-semibold text-gray-800">Recent copy activity</div>
+        <div className="border-b border-line/70 p-4 text-sm font-semibold text-fg">Recent copy activity</div>
         {events.length === 0 ? (
           <EmptyState title="No trades" description="This account has no recorded trade activity yet." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-100 text-left text-xs font-medium uppercase tracking-wide text-gray-400">
+                <tr className="border-b border-line/70 text-left text-xs font-medium uppercase tracking-wide text-faint">
                   <th className="px-4 py-3">Time</th>
                   <th className="px-4 py-3">Symbol</th>
                   <th className="px-4 py-3">Side</th>
@@ -154,12 +154,12 @@ export default function AccountDetailPage() {
               </thead>
               <tbody>
                 {events.map((e) => (
-                  <tr key={e.id} className="border-b border-gray-50 hover:bg-gray-50/60">
-                    <td className="px-4 py-3 text-gray-500">{new Date(e.ts).toLocaleString()}</td>
-                    <td className="px-4 py-3 font-medium text-gray-900">{e.symbol}</td>
+                  <tr key={e.id} className="border-b border-line/70 hover:bg-sunk/60">
+                    <td className="px-4 py-3 text-soft">{new Date(e.ts).toLocaleString()}</td>
+                    <td className="px-4 py-3 font-medium text-fg">{e.symbol}</td>
                     <td className="px-4 py-3">{e.side}</td>
-                    <td className="px-4 py-3 text-gray-600">{e.lots}</td>
-                    <td className="px-4 py-3 text-gray-600">{e.action}</td>
+                    <td className="px-4 py-3 text-soft">{e.lots}</td>
+                    <td className="px-4 py-3 text-soft">{e.action}</td>
                     <td className="px-4 py-3">
                       {e.sourceAccountId === id ? <Badge tone="blue">Source</Badge> : <Badge tone="gray">Receiver</Badge>}
                     </td>

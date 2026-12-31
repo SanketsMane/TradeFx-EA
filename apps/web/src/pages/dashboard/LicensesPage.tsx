@@ -14,11 +14,11 @@ import { formatLicenseCode } from '@/lib/portalData';
 import { cn } from '@/lib/utils';
 
 const STATUS: Record<LicenseStatus, { label: string; className: string }> = {
-  ACTIVE: { label: 'Active', className: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
-  UNASSIGNED: { label: 'Not connected', className: 'bg-amber-50 text-amber-700 ring-amber-200' },
-  SUSPENDED: { label: 'Suspended', className: 'bg-gray-100 text-gray-600 ring-gray-200' },
-  EXPIRED: { label: 'Expired', className: 'bg-gray-100 text-gray-600 ring-gray-200' },
-  REVOKED: { label: 'Revoked', className: 'bg-red-50 text-red-700 ring-red-200' },
+  ACTIVE: { label: 'Active', className: 'bg-good/10 text-good ring-good/20' },
+  UNASSIGNED: { label: 'Not connected', className: 'bg-warn/10 text-warn ring-warn/20' },
+  SUSPENDED: { label: 'Suspended', className: 'bg-raise text-soft ring-line' },
+  EXPIRED: { label: 'Expired', className: 'bg-raise text-soft ring-line' },
+  REVOKED: { label: 'Revoked', className: 'bg-bad/10 text-bad ring-bad/20' },
 };
 
 const date = (iso: string) =>
@@ -103,31 +103,31 @@ export default function LicensesPage() {
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="border-b border-gray-100 bg-gray-50 text-left">
+              <thead className="border-b border-line/70 bg-sunk text-left">
                 <tr>
                   {['Code', 'Expert Advisor', 'Customer', 'Status', 'Connected to', 'Issued', ''].map((h) => (
                     <th
                       key={h}
-                      className="whitespace-nowrap px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-gray-500"
+                      className="whitespace-nowrap px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-soft"
                     >
                       {h}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-line/70">
                 {data?.map((l) => {
                   const s = STATUS[l.status];
                   return (
-                    <tr key={l.id} className="hover:bg-gray-50">
-                      <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-gray-900">
+                    <tr key={l.id} className="hover:bg-sunk">
+                      <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-fg tabular-nums">
                         {formatLicenseCode(l.code)}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-gray-900">{l.productName}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-fg">{l.productName}</td>
                       <td className="px-4 py-3">
                         <Link
                           to={`/dashboard/users/${l.user.id}`}
-                          className="text-brand-700 hover:underline"
+                          className="focus-ring text-action hover:underline"
                         >
                           {l.user.fullName ?? l.user.email}
                         </Link>
@@ -139,35 +139,35 @@ export default function LicensesPage() {
                           {s.label}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-xs text-gray-500">
+                      <td className="px-4 py-3 text-xs text-soft">
                         {l.linkedAccount
                           ? `${l.linkedAccount.label} (${l.linkedAccount.login})`
                           : '—'}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-gray-500">{date(l.issuedAt)}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-soft">{date(l.issuedAt)}</td>
                       <td className="whitespace-nowrap px-4 py-3 text-right">
                         {l.status === 'REVOKED' ? (
-                          <span className="text-xs text-gray-400">Revoked</span>
+                          <span className="text-xs text-faint">Revoked</span>
                         ) : (
                           <div className="flex justify-end gap-2">
                             {l.status === 'SUSPENDED' ? (
                               <button
                                 onClick={() => setStatus(l.id, l.linkedAccount ? 'ACTIVE' : 'UNASSIGNED')}
-                                className="text-xs font-semibold text-brand-700 hover:underline"
+                                className="focus-ring text-xs font-semibold text-action hover:underline"
                               >
                                 Restore
                               </button>
                             ) : (
                               <button
                                 onClick={() => setStatus(l.id, 'SUSPENDED')}
-                                className="text-xs font-semibold text-gray-600 hover:underline"
+                                className="focus-ring text-xs font-semibold text-soft hover:underline"
                               >
                                 Suspend
                               </button>
                             )}
                             <button
                               onClick={() => setStatus(l.id, 'REVOKED')}
-                              className="text-xs font-semibold text-red-600 hover:underline"
+                              className="focus-ring text-xs font-semibold text-bad hover:underline"
                             >
                               Revoke
                             </button>
@@ -232,7 +232,7 @@ export default function LicensesPage() {
           </Field>
 
           {err && (
-            <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
+            <div role="alert" className="rounded-lg border border-bad/30 bg-bad/10 px-3 py-2.5 text-sm text-bad">
               {err}
             </div>
           )}

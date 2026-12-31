@@ -31,20 +31,20 @@ export default function InvoicePage() {
   const hasDiscount = Number(order.discount) > 0;
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 print:bg-white print:py-0">
+    <div className="min-h-screen bg-sunk py-8 print:bg-white print:py-0">
       <style>{`@media print { @page { margin: 16mm; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }`}</style>
 
       {/* Toolbar — hidden when printing */}
       <div className="mx-auto mb-4 flex max-w-3xl items-center justify-between px-4 print:hidden">
         <button
           onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+          className="focus-ring inline-flex items-center gap-2 rounded-lg border border-line bg-panel px-3 py-1.5 text-sm font-semibold text-soft hover:bg-sunk"
         >
           <ArrowLeft className="h-4 w-4" /> Back
         </button>
         <button
           onClick={() => window.print()}
-          className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+          className="focus-ring inline-flex items-center gap-2 rounded-lg bg-action px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
         >
           <Printer className="h-4 w-4" /> Print / Save as PDF
         </button>

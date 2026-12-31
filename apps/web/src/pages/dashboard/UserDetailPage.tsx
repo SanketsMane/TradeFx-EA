@@ -25,9 +25,9 @@ const when = (iso: string) =>
 function Section({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
   return (
     <Card className="overflow-hidden">
-      <div className="flex items-center justify-between border-b border-gray-100 px-5 py-3">
-        <h2 className="text-sm font-semibold text-gray-800">{title}</h2>
-        {count !== undefined && <span className="text-xs text-gray-500">{count}</span>}
+      <div className="flex items-center justify-between border-b border-line/70 px-5 py-3">
+        <h2 className="text-sm font-semibold text-fg">{title}</h2>
+        {count !== undefined && <span className="text-xs text-soft">{count}</span>}
       </div>
       {children}
     </Card>
@@ -82,7 +82,7 @@ export default function UserDetailPage() {
     <>
       <Link
         to="/dashboard/users"
-        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-gray-900"
+        className="focus-ring mb-4 inline-flex items-center gap-1.5 rounded text-sm font-medium text-soft hover:text-fg"
       >
         <ArrowLeft className="h-4 w-4" /> All users
       </Link>
@@ -94,17 +94,17 @@ export default function UserDetailPage() {
           <span
             className={cn(
               'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold',
-              disabled ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700',
+              disabled ? 'bg-bad/10 text-bad' : 'bg-good/10 text-good',
             )}
           >
-            <span className={cn('h-2 w-2 rounded-full', disabled ? 'bg-red-500' : 'bg-emerald-500')} />
+            <span className={cn('h-2 w-2 rounded-full', disabled ? 'bg-bad' : 'bg-good')} />
             {disabled ? 'Disabled' : 'Active'}
           </span>
         }
       />
 
       {actionError && (
-        <div role="alert" className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div role="alert" className="mb-5 rounded-lg border border-bad/30 bg-bad/10 px-4 py-3 text-sm text-bad">
           {actionError}
         </div>
       )}
@@ -112,7 +112,7 @@ export default function UserDetailPage() {
       <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
         <div className="space-y-5">
           <Section title="Profile">
-            <dl className="divide-y divide-gray-100">
+            <dl className="divide-y divide-line/70">
               {[
                 ['Email', user.email],
                 ['Full name', user.fullName ?? '—'],
@@ -120,8 +120,8 @@ export default function UserDetailPage() {
                 ['User ID', user.id],
               ].map(([k, v]) => (
                 <div key={k} className="flex gap-4 px-5 py-3">
-                  <dt className="w-32 shrink-0 text-sm text-gray-500">{k}</dt>
-                  <dd className="break-all text-sm font-medium text-gray-900">{v}</dd>
+                  <dt className="w-32 shrink-0 text-sm text-soft">{k}</dt>
+                  <dd className="break-all text-sm font-medium text-fg">{v}</dd>
                 </div>
               ))}
             </dl>
@@ -129,20 +129,20 @@ export default function UserDetailPage() {
 
           <Section title="Expert Advisor licences" count={user.licenses.length}>
             {user.licenses.length === 0 ? (
-              <p className="px-5 py-6 text-sm text-gray-500">No licences issued to this user.</p>
+              <p className="px-5 py-6 text-sm text-soft">No licences issued to this user.</p>
             ) : (
               <table className="w-full text-sm">
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-line/70">
                   {user.licenses.map((l) => (
                     <tr key={l.id}>
                       <td className="px-5 py-3">
-                        <div className="font-medium text-gray-900">{l.productName}</div>
-                        <div className="font-mono text-xs text-gray-500">{formatLicenseCode(l.code)}</div>
+                        <div className="font-medium text-fg">{l.productName}</div>
+                        <div className="font-mono text-xs text-soft">{formatLicenseCode(l.code)}</div>
                       </td>
                       <td className="px-5 py-3">
                         <StatusBadge status={l.status} />
                       </td>
-                      <td className="px-5 py-3 text-xs text-gray-500">
+                      <td className="px-5 py-3 text-xs text-soft">
                         {l.linkedAccount
                           ? `${l.linkedAccount.label} (${l.linkedAccount.login})`
                           : 'Not connected'}
@@ -156,15 +156,15 @@ export default function UserDetailPage() {
 
           <Section title="Trading accounts" count={user.ownedAccounts.length}>
             {user.ownedAccounts.length === 0 ? (
-              <p className="px-5 py-6 text-sm text-gray-500">No trading accounts connected.</p>
+              <p className="px-5 py-6 text-sm text-soft">No trading accounts connected.</p>
             ) : (
               <table className="w-full text-sm">
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-line/70">
                   {user.ownedAccounts.map((a) => (
                     <tr key={a.id}>
                       <td className="px-5 py-3">
-                        <div className="font-medium text-gray-900">{a.label}</div>
-                        <div className="text-xs text-gray-500">
+                        <div className="font-medium text-fg">{a.label}</div>
+                        <div className="text-xs text-soft">
                           {a.platform} · {a.login} · {a.server}
                         </div>
                       </td>
@@ -174,7 +174,7 @@ export default function UserDetailPage() {
                       <td className="px-5 py-3 text-right">
                         <Link
                           to={`/dashboard/accounts/${a.id}`}
-                          className="text-xs font-semibold text-brand-700 hover:underline"
+                          className="focus-ring rounded text-xs font-semibold text-action hover:underline"
                         >
                           Open
                         </Link>
@@ -188,20 +188,20 @@ export default function UserDetailPage() {
 
           <Section title="Quotation requests" count={user.quoteRequests.length}>
             {user.quoteRequests.length === 0 ? (
-              <p className="px-5 py-6 text-sm text-gray-500">No quotation requests.</p>
+              <p className="px-5 py-6 text-sm text-soft">No quotation requests.</p>
             ) : (
               <table className="w-full text-sm">
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-line/70">
                   {user.quoteRequests.map((qr) => (
                     <tr key={qr.id}>
-                      <td className="px-5 py-3 font-mono text-xs text-gray-700">{qr.reference}</td>
-                      <td className="px-5 py-3 text-gray-900">
+                      <td className="px-5 py-3 font-mono text-xs text-soft">{qr.reference}</td>
+                      <td className="px-5 py-3 text-fg">
                         {qr.productSlug ?? qr.serviceSlug ?? 'General'}
                       </td>
                       <td className="px-5 py-3">
                         <StatusBadge status={qr.status} />
                       </td>
-                      <td className="px-5 py-3 text-xs text-gray-500">{when(qr.createdAt)}</td>
+                      <td className="px-5 py-3 text-xs text-soft">{when(qr.createdAt)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -213,15 +213,15 @@ export default function UserDetailPage() {
         {/* ---------------- Actions ---------------- */}
         <div className="space-y-5">
           <Card className="p-5">
-            <h2 className="text-sm font-semibold text-gray-800">Actions</h2>
+            <h2 className="text-sm font-semibold text-fg">Actions</h2>
 
             {!isSuper && (
-              <p className="mt-3 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-xs text-gray-600">
+              <p className="mt-3 rounded-lg border border-line bg-sunk px-3 py-2.5 text-xs text-soft">
                 Only a super admin can act on an account.
               </p>
             )}
             {isSelf && (
-              <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-800">
+              <p className="mt-3 rounded-lg border border-warn/30 bg-warn/10 px-3 py-2.5 text-xs text-warn">
                 This is your own account. Ask another super admin to act on it.
               </p>
             )}
@@ -273,7 +273,7 @@ export default function UserDetailPage() {
               >
                 <LogOut className="h-4 w-4" /> Sign out everywhere
                 {user.sessions.length > 0 && (
-                  <span className="ml-auto text-xs text-gray-400">{user.sessions.length} active</span>
+                  <span className="ml-auto text-xs text-faint">{user.sessions.length} active</span>
                 )}
               </Button>
 
@@ -287,7 +287,7 @@ export default function UserDetailPage() {
               </Button>
             </div>
 
-            <p className="mt-4 text-xs leading-relaxed text-gray-500">
+            <p className="mt-4 text-xs leading-relaxed text-soft">
               Disabling stops sign-in, ends every session and pauses this customer&apos;s running
               Expert Advisors. Re-enabling restores sign-in only — restarting a bot is a separate,
               deliberate step.
@@ -296,13 +296,13 @@ export default function UserDetailPage() {
 
           <Section title="Active sessions" count={user.sessions.length}>
             {user.sessions.length === 0 ? (
-              <p className="px-5 py-5 text-sm text-gray-500">Not signed in anywhere.</p>
+              <p className="px-5 py-5 text-sm text-soft">Not signed in anywhere.</p>
             ) : (
-              <ul className="divide-y divide-gray-100">
+              <ul className="divide-y divide-line/70">
                 {user.sessions.map((s) => (
                   <li key={s.id} className="px-5 py-3">
-                    <div className="truncate text-xs text-gray-700">{s.userAgent ?? 'Unknown device'}</div>
-                    <div className="text-xs text-gray-400">
+                    <div className="truncate text-xs text-soft">{s.userAgent ?? 'Unknown device'}</div>
+                    <div className="text-xs text-faint">
                       {s.ip ?? 'no IP'} · last used {when(s.lastUsedAt)}
                     </div>
                   </li>
@@ -438,7 +438,7 @@ export default function UserDetailPage() {
             placeholder="Enter a strong password"
           />
         </Field>
-        <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-800">
+        <p className="mt-3 rounded-lg border border-warn/30 bg-warn/10 px-3 py-2.5 text-xs leading-relaxed text-warn">
           This password is sent to the user by email in plain text. Tell them to change it after
           signing in.
         </p>

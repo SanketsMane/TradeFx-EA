@@ -24,7 +24,7 @@ const money = (v: string | null | undefined) => {
 };
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
 const signClass = (v: string | null | undefined) =>
-  v == null ? 'text-gray-400' : Number(v) >= 0 ? 'text-emerald-600' : 'text-red-600';
+  v == null ? 'text-faint' : Number(v) >= 0 ? 'text-good' : 'text-bad';
 
 const isAccountReport = (r: AccountReport | OverviewReport): r is AccountReport =>
   'account' in r;
@@ -203,7 +203,7 @@ export default function ReportsPage() {
             />
             <StatCard
               label="Max Drawdown"
-              value={<span className="text-red-600">{money(s.maxDrawdown)}</span>}
+              value={<span className="text-bad">{money(s.maxDrawdown)}</span>}
               sub="peak-to-trough, realized"
             />
             <StatCard
@@ -241,8 +241,8 @@ export default function ReportsPage() {
           </div>
 
           {isAccountReport(report) && report.asSource && (
-            <Card className="mb-6 p-4 text-sm text-gray-600">
-              This account is a <span className="font-medium text-gray-900">copier source</span>. It
+            <Card className="mb-6 p-4 text-sm text-soft">
+              This account is a <span className="font-medium text-fg">copier source</span>. It
               originated {report.asSource.events} copy event
               {report.asSource.events === 1 ? '' : 's'} to {report.asSource.receivers} receiver
               {report.asSource.receivers === 1 ? '' : 's'}, whose combined result was{' '}
@@ -256,13 +256,13 @@ export default function ReportsPage() {
           {report.periods.length > 0 && (
             <div className="mb-6 grid gap-6 lg:grid-cols-2">
               <Card className="p-4">
-                <div className="mb-3 text-sm font-medium text-gray-900">Equity curve (cumulative P/L)</div>
+                <div className="mb-3 text-sm font-medium text-fg">Equity curve (cumulative P/L)</div>
                 <EquityCurve
                   points={report.periods.map((p) => ({ label: p.period, value: Number(p.cumulativePnl) }))}
                 />
               </Card>
               <Card className="p-4">
-                <div className="mb-3 text-sm font-medium text-gray-900">
+                <div className="mb-3 text-sm font-medium text-fg">
                   P/L per {bucket === 'day' ? 'day' : bucket === 'week' ? 'week' : 'month'}
                 </div>
                 <PnlBars points={report.periods.map((p) => ({ label: p.period, value: Number(p.pnl) }))} />
@@ -271,7 +271,7 @@ export default function ReportsPage() {
           )}
 
           <Card className="mb-6">
-            <div className="border-b border-gray-100 px-4 py-3 text-sm font-medium text-gray-900">
+            <div className="border-b border-line/70 px-4 py-3 text-sm font-medium text-fg">
               Performance by {bucket === 'day' ? 'day' : bucket === 'week' ? 'week' : 'month'}
             </div>
             {report.periods.length === 0 ? (
@@ -284,7 +284,7 @@ export default function ReportsPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-gray-100 text-left text-xs font-medium uppercase tracking-wide text-gray-400">
+                    <tr className="border-b border-line/70 text-left text-xs font-medium uppercase tracking-wide text-faint">
                       <th className="px-4 py-3">Period</th>
                       <th className="px-4 py-3">Trades</th>
                       <th className="px-4 py-3">Win Rate</th>
@@ -294,14 +294,14 @@ export default function ReportsPage() {
                   </thead>
                   <tbody>
                     {report.periods.map((p) => (
-                      <tr key={p.period} className="border-b border-gray-50 hover:bg-gray-50/60">
-                        <td className="px-4 py-3 font-medium text-gray-900">{p.period}</td>
-                        <td className="px-4 py-3 text-gray-600">
-                          {p.trades} <span className="text-gray-400">({p.wins}W/{p.losses}L)</span>
+                      <tr key={p.period} className="border-b border-line/70 hover:bg-sunk">
+                        <td className="px-4 py-3 font-medium text-fg">{p.period}</td>
+                        <td className="px-4 py-3 text-soft tabular-nums">
+                          {p.trades} <span className="text-faint">({p.wins}W/{p.losses}L)</span>
                         </td>
-                        <td className="px-4 py-3 text-gray-600">{pct(p.winRate)}</td>
-                        <td className={`px-4 py-3 font-medium ${signClass(p.pnl)}`}>{money(p.pnl)}</td>
-                        <td className={`px-4 py-3 ${signClass(p.cumulativePnl)}`}>{money(p.cumulativePnl)}</td>
+                        <td className="px-4 py-3 text-soft tabular-nums">{pct(p.winRate)}</td>
+                        <td className={`px-4 py-3 font-medium tabular-nums ${signClass(p.pnl)}`}>{money(p.pnl)}</td>
+                        <td className={`px-4 py-3 tabular-nums ${signClass(p.cumulativePnl)}`}>{money(p.cumulativePnl)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -312,13 +312,13 @@ export default function ReportsPage() {
 
           {!isAccountReport(report) && report.accounts.length > 0 && (
             <Card className="mb-6">
-              <div className="border-b border-gray-100 px-4 py-3 text-sm font-medium text-gray-900">
+              <div className="border-b border-line/70 px-4 py-3 text-sm font-medium text-fg">
                 By account
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-gray-100 text-left text-xs font-medium uppercase tracking-wide text-gray-400">
+                    <tr className="border-b border-line/70 text-left text-xs font-medium uppercase tracking-wide text-faint">
                       <th className="px-4 py-3">Account</th>
                       <th className="px-4 py-3">Trades</th>
                       <th className="px-4 py-3">Win Rate</th>
@@ -328,14 +328,14 @@ export default function ReportsPage() {
                   </thead>
                   <tbody>
                     {report.accounts.map((a) => (
-                      <tr key={a.accountId} className="border-b border-gray-50 hover:bg-gray-50/60">
-                        <td className="px-4 py-3 font-medium text-gray-900">{a.label}</td>
-                        <td className="px-4 py-3 text-gray-600">{a.trades}</td>
-                        <td className="px-4 py-3 text-gray-600">{pct(a.winRate)}</td>
-                        <td className={`px-4 py-3 font-medium ${signClass(a.realizedPnl)}`}>
+                      <tr key={a.accountId} className="border-b border-line/70 hover:bg-sunk">
+                        <td className="px-4 py-3 font-medium text-fg">{a.label}</td>
+                        <td className="px-4 py-3 text-soft tabular-nums">{a.trades}</td>
+                        <td className="px-4 py-3 text-soft tabular-nums">{pct(a.winRate)}</td>
+                        <td className={`px-4 py-3 font-medium tabular-nums ${signClass(a.realizedPnl)}`}>
                           {money(a.realizedPnl)}
                         </td>
-                        <td className="px-4 py-3 text-red-600">{money(a.maxDrawdown)}</td>
+                        <td className="px-4 py-3 text-bad tabular-nums">{money(a.maxDrawdown)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -346,13 +346,13 @@ export default function ReportsPage() {
 
           {report.symbols.length > 0 && (
             <Card>
-              <div className="border-b border-gray-100 px-4 py-3 text-sm font-medium text-gray-900">
+              <div className="border-b border-line/70 px-4 py-3 text-sm font-medium text-fg">
                 By symbol
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-gray-100 text-left text-xs font-medium uppercase tracking-wide text-gray-400">
+                    <tr className="border-b border-line/70 text-left text-xs font-medium uppercase tracking-wide text-faint">
                       <th className="px-4 py-3">Symbol</th>
                       <th className="px-4 py-3">Trades</th>
                       <th className="px-4 py-3">Win Rate</th>
@@ -362,12 +362,12 @@ export default function ReportsPage() {
                   </thead>
                   <tbody>
                     {report.symbols.map((sym) => (
-                      <tr key={sym.symbol} className="border-b border-gray-50 hover:bg-gray-50/60">
-                        <td className="px-4 py-3 font-medium text-gray-900">{sym.symbol}</td>
-                        <td className="px-4 py-3 text-gray-600">{sym.trades}</td>
-                        <td className="px-4 py-3 text-gray-600">{pct(sym.winRate)}</td>
-                        <td className="px-4 py-3 text-gray-600">{sym.volumeLots}</td>
-                        <td className={`px-4 py-3 font-medium ${signClass(sym.pnl)}`}>{money(sym.pnl)}</td>
+                      <tr key={sym.symbol} className="border-b border-line/70 hover:bg-sunk">
+                        <td className="px-4 py-3 font-medium text-fg">{sym.symbol}</td>
+                        <td className="px-4 py-3 text-soft tabular-nums">{sym.trades}</td>
+                        <td className="px-4 py-3 text-soft tabular-nums">{pct(sym.winRate)}</td>
+                        <td className="px-4 py-3 text-soft tabular-nums">{sym.volumeLots}</td>
+                        <td className={`px-4 py-3 font-medium tabular-nums ${signClass(sym.pnl)}`}>{money(sym.pnl)}</td>
                       </tr>
                     ))}
                   </tbody>

@@ -47,14 +47,14 @@ function CopyRow({ label, value, secret }: { label: string; value: string; secre
   const toast = useToast();
   const [show, setShow] = useState(!secret);
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-gray-50 py-2 last:border-0">
-      <span className="text-sm text-gray-500">{label}</span>
+    <div className="flex items-center justify-between gap-3 border-b border-line/70 py-2 last:border-0">
+      <span className="text-sm text-soft">{label}</span>
       <div className="flex items-center gap-2">
-        <span className="font-mono text-sm text-gray-900">{show ? value : '••••••••'}</span>
+        <span className="font-mono text-sm text-fg tabular-nums">{show ? value : '••••••••'}</span>
         {secret && (
           <button
             onClick={() => setShow((v) => !v)}
-            className="text-gray-400 hover:text-gray-600"
+            className="focus-ring text-faint hover:text-soft"
             aria-label={show ? 'Hide' : 'Show'}
           >
             {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -65,7 +65,7 @@ function CopyRow({ label, value, secret }: { label: string; value: string; secre
             void navigator.clipboard?.writeText(value);
             toast(`${label} copied`, 'success');
           }}
-          className="text-gray-400 hover:text-gray-600"
+          className="focus-ring text-faint hover:text-soft"
           aria-label={`Copy ${label}`}
         >
           <Copy className="h-4 w-4" />
@@ -90,20 +90,20 @@ function VpsCard({ v }: { v: VpsSubscription }) {
     return (
       <Card className="p-5">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="font-semibold text-gray-900">{v.planName}</h3>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
+          <h3 className="font-semibold text-fg">{v.planName}</h3>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-warn/10 px-2.5 py-0.5 text-xs font-semibold text-warn">
             <Loader2 className="h-3 w-3 animate-spin" /> Activation in process
           </span>
         </div>
-        <p className="mt-3 text-sm text-gray-600">
+        <p className="mt-3 text-sm text-soft">
           Payment received. Our team is setting up your VPS and will deliver the login within 1 hour —
           here and by email.
         </p>
-        <div className="mt-4 flex items-center gap-2 rounded-xl bg-amber-50 px-4 py-3">
-          <Clock className="h-5 w-5 text-amber-600" />
+        <div className="mt-4 flex items-center gap-2 rounded-xl bg-warn/10 px-4 py-3">
+          <Clock className="h-5 w-5 text-warn" />
           <div>
-            <div className="text-xs font-medium text-amber-700">Estimated ready in</div>
-            <div className="font-mono text-lg font-bold tabular-nums text-amber-900">{cd.text}</div>
+            <div className="text-xs font-medium text-warn">Estimated ready in</div>
+            <div className="font-mono text-lg font-bold tabular-nums text-fg">{cd.text}</div>
           </div>
         </div>
       </Card>
@@ -114,23 +114,23 @@ function VpsCard({ v }: { v: VpsSubscription }) {
     return (
       <Card className="p-5">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="font-semibold text-gray-900">{v.planName}</h3>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+          <h3 className="font-semibold text-fg">{v.planName}</h3>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-good/10 px-2.5 py-0.5 text-xs font-semibold text-good">
             <CheckCircle2 className="h-3.5 w-3.5" /> Active
           </span>
         </div>
-        <p className="mt-2 text-xs text-gray-500">
+        <p className="mt-2 text-xs text-soft">
           Connect with Remote Desktop (RDP) using the details below.
         </p>
-        <div className="mt-3 rounded-xl border border-gray-100 px-4">
+        <div className="mt-3 rounded-xl border border-line/70 px-4">
           {v.host && <CopyRow label="Host / IP" value={v.host} />}
           {v.port != null && <CopyRow label="Port" value={String(v.port)} />}
           {v.username && <CopyRow label="Username" value={v.username} />}
           {v.password && <CopyRow label="Password" value={v.password} secret />}
         </div>
-        {v.notes && <p className="mt-3 text-sm text-gray-600">{v.notes}</p>}
+        {v.notes && <p className="mt-3 text-sm text-soft">{v.notes}</p>}
         {v.expiresAt && (
-          <p className="mt-3 text-xs text-gray-400">
+          <p className="mt-3 text-xs text-faint">
             Renews / expires {new Date(v.expiresAt).toLocaleDateString()}
           </p>
         )}
@@ -141,12 +141,12 @@ function VpsCard({ v }: { v: VpsSubscription }) {
   return (
     <Card className="p-5">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="font-semibold text-gray-900">{v.planName}</h3>
-        <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold capitalize text-gray-600">
+        <h3 className="font-semibold text-fg">{v.planName}</h3>
+        <span className="rounded-full bg-raise px-2.5 py-0.5 text-xs font-semibold capitalize text-soft">
           {v.status.toLowerCase().replace('_', ' ')}
         </span>
       </div>
-      <p className="mt-2 text-sm text-gray-500">
+      <p className="mt-2 text-sm text-soft">
         This VPS is {v.status.toLowerCase()}. Contact support if you need it restored.
       </p>
     </Card>
@@ -211,7 +211,7 @@ export default function ForexVpsPage() {
       {/* My VPS */}
       {subs.length > 0 && (
         <div className="mb-8">
-          <h2 className="mb-3 text-sm font-semibold text-gray-700">Your VPS</h2>
+          <h2 className="mb-3 text-sm font-semibold text-soft">Your VPS</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             {subs.map((v) => (
               <VpsCard key={v.id} v={v} />
@@ -223,13 +223,13 @@ export default function ForexVpsPage() {
       {/* Trust strip */}
       <div className="grid gap-4 sm:grid-cols-3">
         {TRUST.map((t) => (
-          <div key={t.title} className="flex items-start gap-3 rounded-2xl border border-gray-200 bg-white p-4">
-            <span className="grid h-10 w-10 shrink-0 place-content-center rounded-xl bg-brand-50 text-brand-700">
+          <div key={t.title} className="flex items-start gap-3 rounded-2xl border border-line/70 bg-panel p-4">
+            <span className="grid h-10 w-10 shrink-0 place-content-center rounded-xl bg-action/10 text-action">
               <t.icon className="h-5 w-5" />
             </span>
             <div className="min-w-0">
-              <h3 className="text-sm font-semibold text-gray-900">{t.title}</h3>
-              <p className="mt-0.5 text-xs leading-relaxed text-gray-600">{t.body}</p>
+              <h3 className="text-sm font-semibold text-fg">{t.title}</h3>
+              <p className="mt-0.5 text-xs leading-relaxed text-soft">{t.body}</p>
             </div>
           </div>
         ))}
@@ -237,13 +237,13 @@ export default function ForexVpsPage() {
 
       {/* Billing toggle */}
       <div className="mt-8 flex items-center justify-center">
-        <div className="inline-flex items-center rounded-full border border-gray-200 bg-white p-1">
+        <div className="inline-flex items-center rounded-full border border-line bg-panel p-1">
           <button
             type="button"
             onClick={() => setBilling('monthly')}
             className={cn(
-              'rounded-full px-4 py-1.5 text-sm font-semibold transition-colors',
-              billing === 'monthly' ? 'bg-brand-600 text-white' : 'text-gray-600 hover:text-gray-900',
+              'focus-ring rounded-full px-4 py-1.5 text-sm font-semibold transition-colors',
+              billing === 'monthly' ? 'bg-action text-white' : 'text-soft hover:text-fg',
             )}
           >
             Monthly
@@ -252,15 +252,15 @@ export default function ForexVpsPage() {
             type="button"
             onClick={() => setBilling('annual')}
             className={cn(
-              'flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition-colors',
-              billing === 'annual' ? 'bg-brand-600 text-white' : 'text-gray-600 hover:text-gray-900',
+              'focus-ring flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition-colors',
+              billing === 'annual' ? 'bg-action text-white' : 'text-soft hover:text-fg',
             )}
           >
             Annual
             <span
               className={cn(
                 'rounded-full px-1.5 py-0.5 text-[11px] font-bold',
-                billing === 'annual' ? 'bg-white/20 text-white' : 'bg-emerald-50 text-emerald-700',
+                billing === 'annual' ? 'bg-white/20 text-white' : 'bg-good/10 text-good',
               )}
             >
               2 months free
@@ -275,19 +275,19 @@ export default function ForexVpsPage() {
           <div
             key={p.id}
             className={cn(
-              'relative flex flex-col rounded-2xl border bg-white p-5 transition-shadow hover:shadow-sm',
-              p.featured ? 'border-brand-300 ring-1 ring-brand-200' : 'border-gray-200',
+              'relative flex flex-col rounded-2xl border bg-panel p-5 transition-shadow hover:shadow-card',
+              p.featured ? 'border-action/30 ring-1 ring-action/20' : 'border-line/70',
             )}
           >
             {p.featured && (
-              <span className="absolute -top-2.5 left-5 rounded-full bg-brand-600 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
+              <span className="absolute -top-2.5 left-5 rounded-full bg-action px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
                 Popular
               </span>
             )}
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-gray-900">{p.name}</h3>
+              <h3 className="font-semibold text-fg">{p.name}</h3>
               {p.tag && (
-                <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-500">
+                <span className="rounded-full bg-raise px-2 py-0.5 text-[11px] font-semibold text-soft">
                   {p.tag}
                 </span>
               )}
@@ -297,28 +297,28 @@ export default function ForexVpsPage() {
               {billing === 'annual' ? (
                 <>
                   <div className="flex items-baseline gap-1">
-                    <span className="text-3xl font-bold tracking-tight text-gray-900">${p.annual}</span>
-                    <span className="text-sm font-medium text-gray-400">/yr</span>
+                    <span className="text-3xl font-bold tracking-tight text-fg tabular-nums">${p.annual}</span>
+                    <span className="text-sm font-medium text-faint">/yr</span>
                   </div>
-                  <p className="mt-1 text-xs text-gray-500">
-                    ≈ ${p.monthlyEquiv}/mo · <span className="font-semibold text-emerald-600">2 months free</span>
+                  <p className="mt-1 text-xs text-soft">
+                    ≈ ${p.monthlyEquiv}/mo · <span className="font-semibold text-good">2 months free</span>
                   </p>
                 </>
               ) : (
                 <>
                   <div className="flex items-baseline gap-1">
-                    <span className="text-3xl font-bold tracking-tight text-gray-900">${p.monthly}</span>
-                    <span className="text-sm font-medium text-gray-400">/mo</span>
+                    <span className="text-3xl font-bold tracking-tight text-fg tabular-nums">${p.monthly}</span>
+                    <span className="text-sm font-medium text-faint">/mo</span>
                   </div>
-                  <p className="mt-1 text-xs text-gray-500">or ${p.annual}/yr with 2 months free</p>
+                  <p className="mt-1 text-xs text-soft">or ${p.annual}/yr with 2 months free</p>
                 </>
               )}
             </div>
 
-            <ul className="mt-4 flex-1 space-y-2 border-t border-gray-100 pt-4">
+            <ul className="mt-4 flex-1 space-y-2 border-t border-line/70 pt-4">
               {specs(p).map((s) => (
-                <li key={s.label} className="flex items-center gap-2 text-sm text-gray-700">
-                  <s.icon className="h-4 w-4 shrink-0 text-brand-600" />
+                <li key={s.label} className="flex items-center gap-2 text-sm text-soft">
+                  <s.icon className="h-4 w-4 shrink-0 text-action" />
                   {s.label}
                 </li>
               ))}
@@ -329,10 +329,10 @@ export default function ForexVpsPage() {
               onClick={() => order(p)}
               disabled={buying !== null}
               className={cn(
-                'mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-60',
+                'focus-ring mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-semibold transition-opacity disabled:opacity-60',
                 p.featured
-                  ? 'bg-brand-600 text-white hover:bg-brand-700'
-                  : 'border border-brand-200 bg-brand-50 text-brand-700 hover:bg-brand-100',
+                  ? 'bg-action text-white hover:opacity-90'
+                  : 'border border-action/30 bg-action/10 text-action hover:bg-action/15',
               )}
             >
               {buying === p.id ? (
@@ -349,7 +349,7 @@ export default function ForexVpsPage() {
         ))}
       </div>
 
-      <p className="mt-4 text-center text-xs text-gray-400">
+      <p className="mt-4 text-center text-xs text-faint">
         Prices in USD and exclude applicable taxes. Pay in USDT or any supported coin via Oxapay — your
         VPS login is delivered within 1 hour, here and by email.
       </p>

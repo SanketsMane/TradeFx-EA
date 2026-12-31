@@ -85,8 +85,8 @@ export default function CopiersPage() {
       </div>
 
       <Card>
-        <div className="flex items-center gap-2 border-b border-gray-100 p-4 text-sm font-semibold text-gray-800">
-          <Copy className="h-4 w-4 text-brand-600" /> EA Masters
+        <div className="flex items-center gap-2 border-b border-line/70 p-4 text-sm font-semibold text-fg">
+          <Copy className="h-4 w-4 text-action" /> EA Masters
         </div>
 
         {loading ? (
@@ -108,7 +108,7 @@ export default function CopiersPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-100 text-left text-xs font-medium uppercase tracking-wide text-gray-400">
+                <tr className="border-b border-line/70 text-left text-xs font-medium uppercase tracking-wide text-faint">
                   <th className="px-4 py-3">Name</th>
                   <th className="px-4 py-3">Expert Advisor</th>
                   <th className="px-4 py-3">Source</th>
@@ -119,11 +119,11 @@ export default function CopiersPage() {
               </thead>
               <tbody>
                 {list.map((c) => (
-                  <tr key={c.id} className="border-b border-gray-50 hover:bg-gray-50/60">
+                  <tr key={c.id} className="border-b border-line/50 hover:bg-sunk/60">
                     <td className="px-4 py-3">
                       <button
                         onClick={() => navigate(`/dashboard/copiers/${c.id}`)}
-                        className="font-medium text-gray-900 hover:text-brand-700"
+                        className="rounded font-medium text-fg hover:text-action focus-ring"
                       >
                         {c.name}
                       </button>
@@ -132,12 +132,12 @@ export default function CopiersPage() {
                       {c.productSlug ? (
                         <Badge tone="blue">{productName(c.productSlug)}</Badge>
                       ) : (
-                        <span className="text-gray-400">Internal</span>
+                        <span className="text-faint">Internal</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-gray-600">
+                    <td className="px-4 py-3 text-soft">
                       {c.sourceAccount.label}
-                      <span className="ml-1 text-gray-400">· {c.sourceAccount.login}</span>
+                      <span className="ml-1 text-faint tabular-nums">· {c.sourceAccount.login}</span>
                     </td>
                     <td className="px-4 py-3">
                       <Badge tone="gray">{c._count.subscriptions}</Badge>
@@ -149,14 +149,14 @@ export default function CopiersPage() {
                       <div className="flex items-center justify-end gap-1">
                         <button
                           onClick={() => navigate(`/dashboard/copiers/${c.id}`)}
-                          className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+                          className="rounded-md p-1.5 text-faint hover:bg-raise hover:text-soft focus-ring"
                           title="View"
                         >
                           <Eye className="h-4 w-4" />
                         </button>
                         <button
                           onClick={() => setToDelete(c)}
-                          className="rounded-md p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
+                          className="rounded-md p-1.5 text-faint hover:bg-bad/10 hover:text-bad focus-ring"
                           title="Delete"
                         >
                           <Trash2 className="h-4 w-4" />

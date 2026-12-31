@@ -63,7 +63,7 @@ export default function EaMonitorPage() {
         actions={
           <button
             onClick={reload}
-            className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm font-medium text-soft hover:bg-sunk focus-ring"
           >
             <RefreshCw className="h-4 w-4" /> Refresh
           </button>
@@ -87,7 +87,7 @@ export default function EaMonitorPage() {
         <Card className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-100 text-left text-xs uppercase tracking-wide text-gray-500">
+              <tr className="border-b border-line/70 text-left text-xs uppercase tracking-wide text-faint">
                 <th className="px-4 py-3">Account</th>
                 <th className="px-4 py-3">Customer</th>
                 <th className="px-4 py-3">Product</th>
@@ -105,19 +105,19 @@ export default function EaMonitorPage() {
                 <tr
                   key={r.id}
                   onClick={() => setSelected(r)}
-                  className={`cursor-pointer border-b border-gray-50 hover:bg-gray-50 ${selected?.id === r.id ? 'bg-amber-50' : ''}`}
+                  className={`cursor-pointer border-b border-line/50 hover:bg-sunk ${selected?.id === r.id ? 'bg-action/10' : ''}`}
                 >
                   <td className="px-4 py-3">
-                    <div className="font-medium text-gray-900">{r.account}</div>
-                    <div className="text-xs text-gray-500">
+                    <div className="font-medium text-fg tabular-nums">{r.account}</div>
+                    <div className="text-xs text-soft">
                       <Badge tone={r.accountType === 'REAL' ? 'red' : 'gray'}>{r.accountType}</Badge> {r.broker ?? r.server}
                     </div>
                   </td>
                   <td className="px-4 py-3">
-                    <div className="text-gray-900">{r.customer?.fullName ?? '—'}</div>
-                    <div className="text-xs text-gray-500">{r.customer?.email ?? ''}</div>
+                    <div className="text-fg">{r.customer?.fullName ?? '—'}</div>
+                    <div className="text-xs text-soft">{r.customer?.email ?? ''}</div>
                   </td>
-                  <td className="px-4 py-3 text-gray-700">{r.product}</td>
+                  <td className="px-4 py-3 text-soft">{r.product}</td>
                   <td className="px-4 py-3 text-right tabular-nums">{r.balance ? money(r.balance) : '—'}</td>
                   <td className="px-4 py-3 text-right tabular-nums">{r.equity ? money(r.equity) : '—'}</td>
                   <td className="px-4 py-3 text-right tabular-nums">{r.openPositions}</td>
@@ -131,7 +131,7 @@ export default function EaMonitorPage() {
                       <Badge tone="gray">Offline</Badge>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-gray-500">{ago(r.lastSeenAt)}</td>
+                  <td className="px-4 py-3 text-soft">{ago(r.lastSeenAt)}</td>
                   <td className="px-4 py-3">
                     <button
                       onClick={(e) => {
@@ -139,10 +139,10 @@ export default function EaMonitorPage() {
                         void toggleShowcase(r);
                       }}
                       disabled={showcasePending === r.id}
-                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors disabled:opacity-50 ${
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors disabled:opacity-50 focus-ring ${
                         r.showcase
-                          ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                          : 'border-gray-200 text-gray-500 hover:bg-gray-50'
+                          ? 'border-good/30 bg-good/10 text-good hover:bg-good/20'
+                          : 'border-line text-soft hover:bg-sunk'
                       }`}
                       title={
                         r.showcase
@@ -178,11 +178,11 @@ function TradesPanel({ activation, onClose }: { activation: EaActivation; onClos
   return (
     <Card className="overflow-x-auto">
       <div className="flex items-center justify-between px-4 py-3">
-        <div className="font-medium text-gray-900">
+        <div className="font-medium text-fg">
           Trades — account {activation.account}{' '}
-          <span className="text-sm font-normal text-gray-500">({activation.product})</span>
+          <span className="text-sm font-normal text-soft">({activation.product})</span>
         </div>
-        <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-800">
+        <button onClick={onClose} className="rounded text-sm text-soft hover:text-fg focus-ring">
           Close
         </button>
       </div>
@@ -195,7 +195,7 @@ function TradesPanel({ activation, onClose }: { activation: EaActivation; onClos
       ) : (
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-y border-gray-100 text-left text-xs uppercase tracking-wide text-gray-500">
+            <tr className="border-y border-line/70 text-left text-xs uppercase tracking-wide text-faint">
               <th className="px-4 py-2">Opened</th>
               <th className="px-4 py-2">Strat</th>
               <th className="px-4 py-2">Symbol</th>
@@ -209,10 +209,10 @@ function TradesPanel({ activation, onClose }: { activation: EaActivation; onClos
           </thead>
           <tbody>
             {list.map((t) => (
-              <tr key={t.id} className="border-b border-gray-50">
-                <td className="px-4 py-2 text-gray-600">{dt(t.openTime)}</td>
+              <tr key={t.id} className="border-b border-line/50">
+                <td className="px-4 py-2 text-soft">{dt(t.openTime)}</td>
                 <td className="px-4 py-2">{t.strategy ? `S${t.strategy}` : '—'}</td>
-                <td className="px-4 py-2 text-gray-900">{t.symbol}</td>
+                <td className="px-4 py-2 text-fg">{t.symbol}</td>
                 <td className="px-4 py-2">
                   <Badge tone={t.side === 'BUY' ? 'green' : 'red'}>{t.side}</Badge>
                 </td>

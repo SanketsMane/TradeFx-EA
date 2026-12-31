@@ -102,7 +102,7 @@ export default function CopierDetailPage() {
     <>
       <Link
         to="/dashboard/copiers"
-        className="mb-4 inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800"
+        className="mb-4 inline-flex items-center gap-1.5 rounded text-sm text-soft hover:text-fg focus-ring"
       >
         <ArrowLeft className="h-4 w-4" /> Back to copiers
       </Link>
@@ -112,7 +112,7 @@ export default function CopierDetailPage() {
         subtitle={`Source: ${config.sourceAccount.label} · ${config.sourceAccount.platform} · ${config.sourceAccount.login}`}
         actions={
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2 text-sm text-gray-600">
+            <div className="flex items-center gap-2 text-sm text-soft">
               <Switch checked={config.enabled} onChange={toggleEnabled} />
               {config.enabled ? 'Enabled' : 'Disabled'}
             </div>
@@ -134,11 +134,11 @@ export default function CopierDetailPage() {
         <Badge tone="gray">
           {receivers.length}/{MAX_RECEIVERS} receivers
         </Badge>
-        <span className="text-xs text-gray-400">Strategy {config.copyfactoryStrategyId}</span>
+        <span className="text-xs text-faint">Strategy {config.copyfactoryStrategyId}</span>
       </div>
 
       {mismatched.length > 0 && (
-        <div className="mb-6 flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div className="mb-6 flex items-start gap-2.5 rounded-lg border border-warn/30 bg-warn/10 px-4 py-3 text-sm text-warn">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
             <span className="font-semibold">Margin-mode mismatch.</span> The source is{' '}
@@ -152,8 +152,8 @@ export default function CopierDetailPage() {
       )}
 
       <Card>
-        <div className="flex items-center gap-2 border-b border-gray-100 p-4 text-sm font-semibold text-gray-800">
-          <Users className="h-4 w-4 text-brand-600" /> Receivers
+        <div className="flex items-center gap-2 border-b border-line/70 p-4 text-sm font-semibold text-fg">
+          <Users className="h-4 w-4 text-action" /> Receivers
         </div>
 
         {receivers.length === 0 ? (
@@ -171,7 +171,7 @@ export default function CopierDetailPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-100 text-left text-xs font-medium uppercase tracking-wide text-gray-400">
+                <tr className="border-b border-line/70 text-left text-xs font-medium uppercase tracking-wide text-faint">
                   <th className="px-4 py-3">Name</th>
                   <th className="px-4 py-3">Account</th>
                   <th className="px-4 py-3">Sizing</th>
@@ -183,12 +183,12 @@ export default function CopierDetailPage() {
               </thead>
               <tbody>
                 {receivers.map((s) => (
-                  <tr key={s.id} className="border-b border-gray-50 hover:bg-gray-50/60">
-                    <td className="px-4 py-3 font-medium text-gray-900">{s.receiverAccount.label}</td>
-                    <td className="px-4 py-3 text-gray-500">
+                  <tr key={s.id} className="border-b border-line/50 hover:bg-sunk/60">
+                    <td className="px-4 py-3 font-medium text-fg">{s.receiverAccount.label}</td>
+                    <td className="px-4 py-3 text-soft tabular-nums">
                       {s.receiverAccount.platform} · {s.receiverAccount.login}
                     </td>
-                    <td className="px-4 py-3 text-gray-700">{sizingText(s)}</td>
+                    <td className="px-4 py-3 text-soft">{sizingText(s)}</td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap gap-1">
                         {s.copySl && <Badge tone="gray">SL</Badge>}
@@ -216,14 +216,14 @@ export default function CopierDetailPage() {
                       <div className="flex items-center justify-end gap-1">
                         <button
                           onClick={() => setEditSub(s)}
-                          className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+                          className="rounded-md p-1.5 text-faint hover:bg-raise hover:text-soft focus-ring"
                           title="Edit"
                         >
                           <Pencil className="h-4 w-4" />
                         </button>
                         <button
                           onClick={() => setToDelete(s)}
-                          className="rounded-md p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
+                          className="rounded-md p-1.5 text-faint hover:bg-bad/10 hover:text-bad focus-ring"
                           title="Remove"
                         >
                           <Trash2 className="h-4 w-4" />

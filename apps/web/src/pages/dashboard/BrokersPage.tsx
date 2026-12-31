@@ -120,24 +120,24 @@ export default function BrokersPage() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2.5">
-                    <h2 className="font-semibold text-gray-900">{b.name}</h2>
+                    <h2 className="font-semibold text-fg">{b.name}</h2>
                     <span
                       className={cn(
                         'rounded-full px-2 py-0.5 text-xs font-semibold',
-                        b.published ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-600',
+                        b.published ? 'bg-good/10 text-good' : 'bg-raise text-soft',
                       )}
                     >
                       {b.published ? 'Published' : 'Hidden'}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-sm leading-relaxed text-gray-600">{b.blurb}</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-soft">{b.blurb}</p>
                 </div>
               </div>
 
               {b.highlights.length > 0 && (
                 <ul className="mt-3 space-y-1">
                   {b.highlights.map((h) => (
-                    <li key={h} className="text-xs text-gray-600">
+                    <li key={h} className="text-xs text-soft">
                       · {h}
                     </li>
                   ))}
@@ -148,13 +148,13 @@ export default function BrokersPage() {
                 href={b.signupUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-3 inline-flex items-center gap-1.5 break-all text-xs text-brand-700 hover:underline"
+                className="mt-3 inline-flex items-center gap-1.5 break-all rounded text-xs text-action hover:underline focus-ring"
               >
                 <ExternalLink className="h-3.5 w-3.5 shrink-0" /> {b.signupUrl}
               </a>
 
               {isSuper && (
-                <div className="mt-4 flex gap-2 border-t border-gray-100 pt-4">
+                <div className="mt-4 flex gap-2 border-t border-line pt-4">
                   <Button variant="secondary" size="sm" onClick={() => startEdit(b)}>
                     Edit
                   </Button>
@@ -200,7 +200,7 @@ export default function BrokersPage() {
               rows={3}
               value={form.blurb}
               onChange={(e) => setForm({ ...form, blurb: e.target.value })}
-              className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
+              className="w-full rounded-lg border border-line bg-panel px-3 py-2.5 text-sm text-fg outline-none focus:border-action focus:ring-2 focus:ring-action/20"
             />
           </Field>
 
@@ -225,7 +225,7 @@ export default function BrokersPage() {
               value={form.highlights}
               onChange={(e) => setForm({ ...form, highlights: e.target.value })}
               placeholder={'MT4 and MT5, hedging enabled\nAccounts usually approved same day'}
-              className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
+              className="w-full rounded-lg border border-line bg-panel px-3 py-2.5 text-sm text-fg outline-none focus:border-action focus:ring-2 focus:ring-action/20"
             />
           </Field>
 
@@ -244,7 +244,7 @@ export default function BrokersPage() {
                   checked={form.published}
                   onChange={(v) => setForm({ ...form, published: v })}
                 />
-                <span className="text-sm text-gray-700">
+                <span className="text-sm text-soft">
                   {form.published ? 'Visible to customers' : 'Hidden'}
                 </span>
               </div>
@@ -252,7 +252,7 @@ export default function BrokersPage() {
           </div>
 
           {err && (
-            <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
+            <div role="alert" className="rounded-lg border border-bad/30 bg-bad/10 px-3 py-2.5 text-sm text-bad">
               {err}
             </div>
           )}

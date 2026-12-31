@@ -24,10 +24,10 @@ function StatusCell({ status }: { status: UserStatus }) {
     <span
       className={cn(
         'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold',
-        active ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700',
+        active ? 'bg-good/10 text-good' : 'bg-bad/10 text-bad',
       )}
     >
-      <span className={cn('h-1.5 w-1.5 rounded-full', active ? 'bg-emerald-500' : 'bg-red-500')} />
+      <span className={cn('h-1.5 w-1.5 rounded-full', active ? 'bg-good' : 'bg-bad')} />
       {active ? 'Active' : 'Disabled'}
     </span>
   );
@@ -83,14 +83,14 @@ export default function UsersPage() {
         <StatCard
           label="Open quotations"
           value={stats.data?.openQuotes ?? '—'}
-          sub={<Link to="/dashboard/quotes" className="text-brand-700 hover:underline">Go to inbox</Link>}
+          sub={<Link to="/dashboard/quotes" className="focus-ring rounded text-action hover:underline">Go to inbox</Link>}
         />
       </div>
 
       <Card className="mb-4 p-4">
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-[240px] flex-1">
-            <label htmlFor="user-search" className="mb-1.5 block text-xs font-medium text-gray-600">
+            <label htmlFor="user-search" className="mb-1.5 block text-xs font-medium text-soft">
               Search
             </label>
             <div className="flex gap-2">
@@ -107,7 +107,7 @@ export default function UsersPage() {
             </div>
           </div>
           <div className="w-40">
-            <label htmlFor="user-role" className="mb-1.5 block text-xs font-medium text-gray-600">
+            <label htmlFor="user-role" className="mb-1.5 block text-xs font-medium text-soft">
               Role
             </label>
             <Select
@@ -125,7 +125,7 @@ export default function UsersPage() {
             </Select>
           </div>
           <div className="w-40">
-            <label htmlFor="user-status" className="mb-1.5 block text-xs font-medium text-gray-600">
+            <label htmlFor="user-status" className="mb-1.5 block text-xs font-medium text-soft">
               Status
             </label>
             <Select
@@ -162,31 +162,31 @@ export default function UsersPage() {
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="border-b border-gray-100 bg-gray-50 text-left">
+              <thead className="border-b border-line/70 bg-sunk text-left">
                 <tr>
                   {['User', 'Role', 'Status', 'Licences', 'Accounts', 'Joined', ''].map((h) => (
                     <th
                       key={h}
-                      className="whitespace-nowrap px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-gray-500"
+                      className="whitespace-nowrap px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-soft"
                     >
                       {h}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-line/70">
                 {data?.items.map((u) => (
-                  <tr key={u.id} className="hover:bg-gray-50">
+                  <tr key={u.id} className="hover:bg-sunk">
                     <td className="px-4 py-3">
-                      <div className="font-medium text-gray-900">{u.fullName ?? '—'}</div>
-                      <div className="text-xs text-gray-500">{u.email}</div>
-                      {u.phone && <div className="text-xs text-gray-400">+91 {u.phone}</div>}
+                      <div className="font-medium text-fg">{u.fullName ?? '—'}</div>
+                      <div className="text-xs text-soft">{u.email}</div>
+                      {u.phone && <div className="text-xs text-faint">+91 {u.phone}</div>}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3">
                       <span
                         className={cn(
                           'rounded px-1.5 py-0.5 text-xs font-medium',
-                          u.role === 'CUSTOMER' ? 'bg-gray-100 text-gray-700' : 'bg-brand-50 text-brand-700',
+                          u.role === 'CUSTOMER' ? 'bg-raise text-soft' : 'bg-action/10 text-action',
                         )}
                       >
                         {ROLE_LABEL[u.role]}
@@ -195,13 +195,13 @@ export default function UsersPage() {
                     <td className="whitespace-nowrap px-4 py-3">
                       <StatusCell status={u.status} />
                     </td>
-                    <td className="px-4 py-3 tabular-nums text-gray-600">{u._count.licenses}</td>
-                    <td className="px-4 py-3 tabular-nums text-gray-600">{u._count.ownedAccounts}</td>
-                    <td className="whitespace-nowrap px-4 py-3 text-gray-500">{date(u.createdAt)}</td>
+                    <td className="px-4 py-3 tabular-nums text-soft">{u._count.licenses}</td>
+                    <td className="px-4 py-3 tabular-nums text-soft">{u._count.ownedAccounts}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-soft">{date(u.createdAt)}</td>
                     <td className="whitespace-nowrap px-4 py-3 text-right">
                       <Link
                         to={`/dashboard/users/${u.id}`}
-                        className="text-sm font-semibold text-brand-700 hover:text-brand-800"
+                        className="focus-ring rounded text-sm font-semibold text-action hover:opacity-90"
                       >
                         Manage
                       </Link>
@@ -213,8 +213,8 @@ export default function UsersPage() {
           </div>
 
           {pages > 1 && (
-            <div className="flex items-center justify-between border-t border-gray-100 px-4 py-3">
-              <span className="text-xs text-gray-500">
+            <div className="flex items-center justify-between border-t border-line/70 px-4 py-3">
+              <span className="text-xs text-soft">
                 {page * PAGE + 1}–{Math.min((page + 1) * PAGE, total)} of {total}
               </span>
               <div className="flex gap-2">

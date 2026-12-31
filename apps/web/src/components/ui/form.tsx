@@ -8,7 +8,7 @@ import {
 import { cn } from '@/lib/utils';
 
 const controlBase =
-  'flex h-10 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-400 disabled:opacity-50';
+  'flex h-10 w-full rounded-lg border border-line bg-panel px-3 text-sm text-fg placeholder:text-faint focus:outline-none focus:ring-2 focus:ring-action/20 focus:border-action disabled:opacity-50';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
   ({ className, ...props }, ref) => (
@@ -56,13 +56,13 @@ export function Field({
   return (
     <div className="space-y-1.5">
       {label && (
-        <label htmlFor={htmlFor} className="block text-sm font-medium text-gray-700">
+        <label htmlFor={htmlFor} className="block text-sm font-medium text-soft">
           {label}
         </label>
       )}
       {children}
-      {hint && !error && <p className="text-xs text-gray-400">{hint}</p>}
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {hint && !error && <p className="text-xs text-faint">{hint}</p>}
+      {error && <p className="text-xs text-bad">{error}</p>}
     </div>
   );
 }
@@ -84,8 +84,8 @@ export function Switch({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors',
-        checked ? 'bg-gray-900' : 'bg-gray-200',
+        'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-ring',
+        checked ? 'bg-action' : 'bg-line',
         disabled && 'opacity-50',
       )}
     >

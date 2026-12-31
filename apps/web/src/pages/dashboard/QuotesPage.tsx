@@ -12,12 +12,12 @@ import { productBySlug, serviceBySlug } from '@/lib/catalog';
 import { cn } from '@/lib/utils';
 
 const STATUS: Record<QuoteStatus, { label: string; className: string }> = {
-  NEW: { label: 'New', className: 'bg-blue-50 text-blue-700 ring-blue-200' },
-  IN_REVIEW: { label: 'In review', className: 'bg-amber-50 text-amber-700 ring-amber-200' },
-  QUOTED: { label: 'Quoted', className: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
-  ACCEPTED: { label: 'Accepted', className: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
-  DECLINED: { label: 'Declined', className: 'bg-gray-100 text-gray-600 ring-gray-200' },
-  CLOSED: { label: 'Closed', className: 'bg-gray-100 text-gray-600 ring-gray-200' },
+  NEW: { label: 'New', className: 'bg-action/10 text-action ring-action/20' },
+  IN_REVIEW: { label: 'In review', className: 'bg-warn/10 text-warn ring-warn/20' },
+  QUOTED: { label: 'Quoted', className: 'bg-good/10 text-good ring-good/20' },
+  ACCEPTED: { label: 'Accepted', className: 'bg-good/10 text-good ring-good/20' },
+  DECLINED: { label: 'Declined', className: 'bg-raise text-soft ring-line' },
+  CLOSED: { label: 'Closed', className: 'bg-raise text-soft ring-line' },
 };
 
 const when = (iso: string) =>
@@ -100,7 +100,7 @@ export default function QuotesPage() {
       />
 
       {open > 0 && !filter && (
-        <div className="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="mb-5 rounded-lg border border-warn/30 bg-warn/10 px-4 py-3 text-sm text-warn">
           <strong>{open}</strong> request{open === 1 ? '' : 's'} waiting for a reply.
         </div>
       )}
@@ -124,7 +124,7 @@ export default function QuotesPage() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <h2 className="font-semibold text-gray-900">{subjectOf(q)}</h2>
+                      <h2 className="font-semibold text-fg">{subjectOf(q)}</h2>
                       <span
                         className={cn(
                           'rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1',
@@ -134,8 +134,8 @@ export default function QuotesPage() {
                         {s.label}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-gray-500">
-                      <span className="font-mono text-gray-700">{q.reference}</span> · {when(q.createdAt)}
+                    <p className="mt-1 text-xs text-soft">
+                      <span className="font-mono text-soft">{q.reference}</span> · {when(q.createdAt)}
                     </p>
                   </div>
                   <Button size="sm" onClick={() => openReply(q)}>
@@ -144,50 +144,50 @@ export default function QuotesPage() {
                 </div>
 
                 <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
-                  <span className="font-medium text-gray-900">{q.name}</span>
+                  <span className="font-medium text-fg">{q.name}</span>
                   <a
                     href={`mailto:${q.email}`}
-                    className="inline-flex items-center gap-1.5 text-gray-600 hover:text-brand-700"
+                    className="focus-ring inline-flex items-center gap-1.5 rounded text-soft hover:text-action"
                   >
                     <Mail className="h-3.5 w-3.5" /> {q.email}
                   </a>
                   {q.phone && (
                     <a
                       href={`tel:${q.phone}`}
-                      className="inline-flex items-center gap-1.5 text-gray-600 hover:text-brand-700"
+                      className="focus-ring inline-flex items-center gap-1.5 rounded text-soft hover:text-action"
                     >
                       <Phone className="h-3.5 w-3.5" /> {q.phone}
                     </a>
                   )}
                 </div>
 
-                <p className="mt-3 border-l-2 border-gray-200 pl-3 text-sm leading-relaxed text-gray-600">
+                <p className="mt-3 border-l-2 border-line pl-3 text-sm leading-relaxed text-soft">
                   {q.message}
                 </p>
 
                 {(q.broker || q.accountSize) && (
-                  <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-gray-500">
+                  <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-soft">
                     {q.broker && (
                       <span>
-                        Broker: <span className="font-medium text-gray-700">{q.broker}</span>
+                        Broker: <span className="font-medium text-fg">{q.broker}</span>
                       </span>
                     )}
                     {q.accountSize && (
                       <span>
-                        Account size: <span className="font-medium text-gray-700">{q.accountSize}</span>
+                        Account size: <span className="font-medium text-fg">{q.accountSize}</span>
                       </span>
                     )}
                   </div>
                 )}
 
                 {q.quotedNote && (
-                  <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3">
-                    <div className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+                  <div className="mt-4 rounded-lg border border-good/30 bg-good/10 px-4 py-3">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-good">
                       Sent to the customer
                     </div>
-                    <p className="mt-1 whitespace-pre-line text-sm text-emerald-900">{q.quotedNote}</p>
+                    <p className="mt-1 whitespace-pre-line text-sm text-fg">{q.quotedNote}</p>
                     {q.quotedAt && (
-                      <p className="mt-1.5 text-xs text-emerald-700">Replied {when(q.quotedAt)}</p>
+                      <p className="mt-1.5 text-xs text-good">Replied {when(q.quotedAt)}</p>
                     )}
                   </div>
                 )}
@@ -237,17 +237,17 @@ export default function QuotesPage() {
               placeholder={
                 'For a $10,000 account, TradeFx Heddge is USD 349 for a perpetual licence on one trading account.\nThe quote is valid for 14 days.'
               }
-              className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition-shadow placeholder:text-gray-400 focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
+              className="w-full rounded-lg border border-line bg-panel px-3 py-2.5 text-sm text-fg outline-none transition-shadow placeholder:text-faint focus:border-action focus:ring-2 focus:ring-action/20"
             />
           </Field>
 
-          <p className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs leading-relaxed text-blue-900">
+          <p className="rounded-lg border border-action/30 bg-action/10 px-3 py-2.5 text-xs leading-relaxed text-action">
             The platform stores no price field — this text is the quotation. Nothing else in the
             product will ever show the customer a number.
           </p>
 
           {err && (
-            <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
+            <div role="alert" className="rounded-lg border border-bad/30 bg-bad/10 px-3 py-2.5 text-sm text-bad">
               {err}
             </div>
           )}

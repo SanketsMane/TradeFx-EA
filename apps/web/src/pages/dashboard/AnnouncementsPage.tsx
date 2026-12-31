@@ -20,10 +20,10 @@ const LEVELS: { value: AnnouncementLevel; label: string }[] = [
 ];
 
 const LEVEL_BADGE: Record<AnnouncementLevel, string> = {
-  INFO: 'bg-brand-50 text-brand-700',
-  SUCCESS: 'bg-emerald-50 text-emerald-700',
-  WARNING: 'bg-amber-50 text-amber-700',
-  CRITICAL: 'bg-red-50 text-red-700',
+  INFO: 'bg-action/10 text-action',
+  SUCCESS: 'bg-good/10 text-good',
+  WARNING: 'bg-warn/10 text-warn',
+  CRITICAL: 'bg-bad/10 text-bad',
 };
 
 /** Convert a `datetime-local` value to ISO, or null when empty. */
@@ -78,8 +78,8 @@ function CreateAnnouncement({ onCreated }: { onCreated: () => void }) {
 
   return (
     <Card className="p-5">
-      <h3 className="text-base font-semibold text-gray-900">New announcement</h3>
-      <p className="mt-1 text-sm text-gray-500">
+      <h3 className="text-base font-semibold text-fg">New announcement</h3>
+      <p className="mt-1 text-sm text-soft">
         Active announcements show as a banner at the top of every customer&rsquo;s dashboard. Each
         visitor can dismiss them.
       </p>
@@ -130,11 +130,11 @@ function CreateAnnouncement({ onCreated }: { onCreated: () => void }) {
           />
         </Field>
       </div>
-      <label className="mt-4 flex items-center gap-2.5 text-sm text-gray-700">
+      <label className="mt-4 flex items-center gap-2.5 text-sm text-soft">
         <Switch checked={form.active} onChange={(active) => setForm((f) => ({ ...f, active }))} />
         Show this announcement now
       </label>
-      {err && <p className="mt-2 text-sm text-red-600">{err}</p>}
+      {err && <p className="mt-2 text-sm text-bad">{err}</p>}
       <div className="mt-4 flex justify-end">
         <Button onClick={save} disabled={busy}>
           {busy ? 'Publishing…' : 'Publish announcement'}
@@ -184,10 +184,10 @@ function Row({ a, onChanged }: { a: AdminAnnouncement; onChanged: () => void }) 
   };
 
   return (
-    <tr className="border-b border-gray-50 align-top hover:bg-gray-50">
+    <tr className="border-b border-line/70 align-top hover:bg-sunk">
       <td className="px-4 py-3">
-        <div className="font-semibold text-gray-900">{a.title}</div>
-        {a.body && <div className="mt-0.5 max-w-md text-sm text-gray-500">{a.body}</div>}
+        <div className="font-semibold text-fg">{a.title}</div>
+        {a.body && <div className="mt-0.5 max-w-md text-sm text-soft">{a.body}</div>}
       </td>
       <td className="px-4 py-3">
         <span
@@ -196,8 +196,8 @@ function Row({ a, onChanged }: { a: AdminAnnouncement; onChanged: () => void }) 
           {a.level}
         </span>
       </td>
-      <td className="px-4 py-3 text-sm text-gray-500">{windowLabel(a)}</td>
-      <td className="px-4 py-3 text-sm text-gray-500">
+      <td className="px-4 py-3 text-sm text-soft">{windowLabel(a)}</td>
+      <td className="px-4 py-3 text-sm text-soft">
         {a.createdBy?.fullName || a.createdBy?.email || '—'}
       </td>
       <td className="px-4 py-3">
@@ -207,7 +207,7 @@ function Row({ a, onChanged }: { a: AdminAnnouncement; onChanged: () => void }) 
         <button
           onClick={remove}
           disabled={busy}
-          className="text-gray-400 transition-colors hover:text-red-600 disabled:opacity-50"
+          className="focus-ring text-faint transition-colors hover:text-bad disabled:opacity-50"
           title="Delete"
         >
           <Trash2 className="h-4 w-4" />
@@ -244,7 +244,7 @@ export default function AnnouncementsPage() {
         <Card className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-100 text-left text-xs uppercase tracking-wide text-gray-500">
+              <tr className="border-b border-line/70 text-left text-xs uppercase tracking-wide text-soft">
                 <th className="px-4 py-3">Announcement</th>
                 <th className="px-4 py-3">Level</th>
                 <th className="px-4 py-3">Window</th>

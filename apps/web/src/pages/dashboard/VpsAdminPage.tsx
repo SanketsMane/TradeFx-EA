@@ -17,11 +17,11 @@ const FILTERS: { label: string; value?: string }[] = [
 ];
 
 const STATUS_CLS: Record<VpsStatus, string> = {
-  PENDING_SETUP: 'bg-amber-50 text-amber-700',
-  ACTIVE: 'bg-emerald-50 text-emerald-700',
-  SUSPENDED: 'bg-orange-50 text-orange-700',
-  CANCELLED: 'bg-gray-100 text-gray-500',
-  EXPIRED: 'bg-gray-100 text-gray-500',
+  PENDING_SETUP: 'bg-warn/10 text-warn',
+  ACTIVE: 'bg-good/10 text-good',
+  SUSPENDED: 'bg-warn/10 text-warn',
+  CANCELLED: 'bg-raise text-soft',
+  EXPIRED: 'bg-raise text-soft',
 };
 
 function ProvisionDialog({
@@ -82,8 +82,8 @@ function ProvisionDialog({
     <Dialog open={vps !== null} onClose={onClose} title="Deliver VPS credentials">
       {vps && (
         <div className="space-y-4">
-          <div className="rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-600">
-            <span className="font-semibold text-gray-900">{vps.planName}</span> · {vps.cycle} · for{' '}
+          <div className="rounded-lg bg-sunk px-3 py-2 text-sm text-soft">
+            <span className="font-semibold text-fg">{vps.planName}</span> · {vps.cycle} · for{' '}
             {vps.customer?.email ?? '—'}
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -144,20 +144,20 @@ export default function VpsAdminPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Forex VPS</h1>
-          <p className="text-sm text-gray-500">
+          <h1 className="text-xl font-bold text-fg">Forex VPS</h1>
+          <p className="text-sm text-soft">
             Deliver credentials for paid VPS orders within the 1-hour SLA.
             {filter === 'PENDING_SETUP' && pendingCount > 0 ? ` ${pendingCount} waiting.` : ''}
           </p>
         </div>
-        <div className="inline-flex rounded-lg border border-gray-200 bg-white p-1">
+        <div className="inline-flex rounded-lg border border-line bg-panel p-1">
           {FILTERS.map((f) => (
             <button
               key={f.label}
               onClick={() => setFilter(f.value)}
               className={cn(
-                'rounded-md px-3 py-1.5 text-sm font-semibold transition-colors',
-                filter === f.value ? 'bg-brand-600 text-white' : 'text-gray-600 hover:text-gray-900',
+                'focus-ring rounded-md px-3 py-1.5 text-sm font-semibold transition-colors',
+                filter === f.value ? 'bg-action text-white hover:opacity-90' : 'text-soft hover:text-fg',
               )}
             >
               {f.label}
@@ -180,7 +180,7 @@ export default function VpsAdminPage() {
         <Card className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-100 text-left text-xs uppercase tracking-wide text-gray-500">
+              <tr className="border-b border-line/70 text-left text-xs uppercase tracking-wide text-soft">
                 <th className="px-4 py-3">Customer</th>
                 <th className="px-4 py-3">Plan</th>
                 <th className="px-4 py-3 text-right">Amount</th>
@@ -191,16 +191,16 @@ export default function VpsAdminPage() {
             </thead>
             <tbody>
               {rows.map((v) => (
-                <tr key={v.id} className="border-b border-gray-50 last:border-0 hover:bg-gray-50/60">
+                <tr key={v.id} className="border-b border-line/70 last:border-0 hover:bg-sunk">
                   <td className="px-4 py-3">
-                    <div className="font-medium text-gray-900">{v.customer?.email ?? '—'}</div>
-                    <div className="font-mono text-xs text-gray-400">{v.reference}</div>
+                    <div className="font-medium text-fg">{v.customer?.email ?? '—'}</div>
+                    <div className="font-mono text-xs text-faint">{v.reference}</div>
                   </td>
-                  <td className="px-4 py-3 text-gray-700">
+                  <td className="px-4 py-3 text-soft">
                     {v.planName}
-                    <span className="ml-1 text-xs text-gray-400">· {v.cycle}</span>
+                    <span className="ml-1 text-xs text-faint">· {v.cycle}</span>
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums text-gray-900">
+                  <td className="px-4 py-3 text-right tabular-nums text-fg">
                     {v.amount ? `$${v.amount}` : '—'}
                   </td>
                   <td className="px-4 py-3">
@@ -216,16 +216,16 @@ export default function VpsAdminPage() {
                   <td className="px-4 py-3 text-sm">
                     {v.status === 'PENDING_SETUP' ? (
                       v.overdue ? (
-                        <span className="inline-flex items-center gap-1 font-semibold text-red-600">
+                        <span className="inline-flex items-center gap-1 font-semibold text-bad">
                           <AlertTriangle className="h-3.5 w-3.5" /> Overdue
                         </span>
                       ) : (
-                        <span className="text-amber-600">
+                        <span className="text-warn">
                           by {new Date(v.dueBy).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </span>
                       )
                     ) : v.provisionedAt ? (
-                      <span className="text-gray-400">
+                      <span className="text-faint">
                         {new Date(v.provisionedAt).toLocaleDateString()}
                       </span>
                     ) : (
@@ -237,7 +237,7 @@ export default function VpsAdminPage() {
                       {v.status === 'ACTIVE' && (
                         <button
                           onClick={() => changeStatus(v, 'SUSPENDED')}
-                          className="rounded-lg border border-gray-200 px-2.5 py-1 text-xs font-semibold text-gray-600 hover:bg-gray-50"
+                          className="focus-ring rounded-lg border border-line px-2.5 py-1 text-xs font-semibold text-soft hover:bg-sunk"
                         >
                           Suspend
                         </button>
@@ -245,7 +245,7 @@ export default function VpsAdminPage() {
                       {v.status === 'SUSPENDED' && (
                         <button
                           onClick={() => changeStatus(v, 'ACTIVE')}
-                          className="rounded-lg border border-gray-200 px-2.5 py-1 text-xs font-semibold text-gray-600 hover:bg-gray-50"
+                          className="focus-ring rounded-lg border border-line px-2.5 py-1 text-xs font-semibold text-soft hover:bg-sunk"
                         >
                           Reactivate
                         </button>

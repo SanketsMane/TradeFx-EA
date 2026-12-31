@@ -15,17 +15,17 @@ import {
 import { cn } from '@/lib/utils';
 
 const STATUS_STYLE: Record<OrderStatus, { label: string; cls: string }> = {
-  PENDING: { label: 'Awaiting payment', cls: 'bg-amber-50 text-amber-700' },
-  AWAITING_PAYMENT: { label: 'Awaiting payment', cls: 'bg-amber-50 text-amber-700' },
-  PAID: { label: 'Paid', cls: 'bg-emerald-50 text-emerald-700' },
-  FULFILLED: { label: 'Completed', cls: 'bg-emerald-50 text-emerald-700' },
-  EXPIRED: { label: 'Expired', cls: 'bg-gray-100 text-gray-500' },
-  CANCELLED: { label: 'Cancelled', cls: 'bg-gray-100 text-gray-500' },
-  FAILED: { label: 'Failed', cls: 'bg-red-50 text-red-700' },
+  PENDING: { label: 'Awaiting payment', cls: 'bg-warn/10 text-warn' },
+  AWAITING_PAYMENT: { label: 'Awaiting payment', cls: 'bg-warn/10 text-warn' },
+  PAID: { label: 'Paid', cls: 'bg-good/10 text-good' },
+  FULFILLED: { label: 'Completed', cls: 'bg-good/10 text-good' },
+  EXPIRED: { label: 'Expired', cls: 'bg-faint/10 text-soft' },
+  CANCELLED: { label: 'Cancelled', cls: 'bg-faint/10 text-soft' },
+  FAILED: { label: 'Failed', cls: 'bg-bad/10 text-bad' },
 };
 
 function StatusBadge({ status }: { status: OrderStatus }) {
-  const s = STATUS_STYLE[status] ?? { label: status, cls: 'bg-gray-100 text-gray-500' };
+  const s = STATUS_STYLE[status] ?? { label: status, cls: 'bg-faint/10 text-soft' };
   return (
     <span className={cn('inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold', s.cls)}>
       {s.label}
@@ -37,18 +37,18 @@ function OrderRow({ o, invoiceId }: { o: OrderView; invoiceId?: string }) {
   const payable =
     (o.status === 'PENDING' || o.status === 'AWAITING_PAYMENT') && Boolean(o.paymentUrl);
   return (
-    <tr className="border-b border-gray-50 last:border-0 hover:bg-gray-50/60">
+    <tr className="border-b border-line/70 last:border-0 hover:bg-sunk/60">
       <td className="px-4 py-3">
-        <div className="font-mono text-xs text-gray-500">{o.reference}</div>
-        <div className="font-medium text-gray-900">{o.productName}</div>
+        <div className="font-mono text-xs text-soft">{o.reference}</div>
+        <div className="font-medium text-fg">{o.productName}</div>
       </td>
-      <td className="px-4 py-3 text-center text-sm tabular-nums text-gray-600">{o.accounts}</td>
+      <td className="px-4 py-3 text-center text-sm tabular-nums text-soft">{o.accounts}</td>
       <td className="px-4 py-3 text-right">
-        <div className="font-semibold text-gray-900 tabular-nums">
+        <div className="font-semibold text-fg tabular-nums">
           {formatMoney(o.total, o.currency)}
         </div>
         {Number(o.discount) > 0 && (
-          <div className="text-xs text-emerald-600 tabular-nums">
+          <div className="text-xs text-good tabular-nums">
             −{formatMoney(o.discount, o.currency)}
             {o.couponCode ? ` · ${o.couponCode}` : ''}
           </div>
@@ -57,7 +57,7 @@ function OrderRow({ o, invoiceId }: { o: OrderView; invoiceId?: string }) {
       <td className="px-4 py-3">
         <StatusBadge status={o.status} />
       </td>
-      <td className="px-4 py-3 text-sm text-gray-500">
+      <td className="px-4 py-3 text-sm text-soft">
         {new Date(o.createdAt).toLocaleDateString(undefined, {
           year: 'numeric',
           month: 'short',
@@ -70,14 +70,14 @@ function OrderRow({ o, invoiceId }: { o: OrderView; invoiceId?: string }) {
             href={o.paymentUrl!}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700"
+            className="focus-ring inline-flex items-center gap-1.5 rounded-lg bg-action px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
           >
             Pay now <ExternalLink className="h-3.5 w-3.5" />
           </a>
         ) : invoiceId ? (
           <Link
             to={`/invoice/${invoiceId}`}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+            className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-soft hover:bg-sunk"
           >
             <FileText className="h-3.5 w-3.5" /> Invoice
           </Link>
@@ -122,7 +122,7 @@ export default function OrdersPage() {
         actions={
           <Link
             to="/app/buy"
-            className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+            className="focus-ring inline-flex items-center gap-2 rounded-lg bg-action px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
           >
             <ShoppingBag className="h-4 w-4" /> Buy a Bot
           </Link>
@@ -143,7 +143,7 @@ export default function OrdersPage() {
         <Card className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-100 text-left text-xs uppercase tracking-wide text-gray-500">
+              <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-soft">
                 <th className="px-4 py-3">Order</th>
                 <th className="px-4 py-3 text-center">Accounts</th>
                 <th className="px-4 py-3 text-right">Total</th>

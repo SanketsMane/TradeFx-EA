@@ -125,7 +125,7 @@ export default function AuditPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-gray-100 text-left text-xs font-medium uppercase tracking-wide text-gray-400">
+                  <tr className="border-b border-line/70 text-left text-xs font-medium uppercase tracking-wide text-faint">
                     <th className="px-4 py-3">Time</th>
                     <th className="px-4 py-3">Actor</th>
                     <th className="px-4 py-3">Action</th>
@@ -135,19 +135,19 @@ export default function AuditPage() {
                 </thead>
                 <tbody>
                   {items.map((e) => (
-                    <tr key={e.id} className="border-b border-gray-50 align-top hover:bg-gray-50/60">
-                      <td className="whitespace-nowrap px-4 py-3 text-gray-500">{new Date(e.ts).toLocaleString()}</td>
-                      <td className="px-4 py-3 text-gray-700">{e.user?.email ?? <span className="text-gray-400">system</span>}</td>
+                    <tr key={e.id} className="border-b border-line/70 align-top hover:bg-sunk/60">
+                      <td className="whitespace-nowrap px-4 py-3 text-soft">{new Date(e.ts).toLocaleString()}</td>
+                      <td className="px-4 py-3 text-soft">{e.user?.email ?? <span className="text-faint">system</span>}</td>
                       <td className="px-4 py-3">
                         <Badge tone={e.action.includes('FAILED') || e.action.includes('DELETED') ? 'red' : 'gray'}>
                           {e.action}
                         </Badge>
                       </td>
-                      <td className="px-4 py-3 text-gray-500">
+                      <td className="px-4 py-3 text-soft">
                         {e.entityType ?? '—'}
-                        {e.entityId ? <span className="text-gray-300"> · {e.entityId.slice(0, 8)}</span> : null}
+                        {e.entityId ? <span className="text-faint"> · {e.entityId.slice(0, 8)}</span> : null}
                       </td>
-                      <td className="px-4 py-3 text-xs text-gray-500">
+                      <td className="px-4 py-3 text-xs text-soft">
                         {e.meta ? (
                           <code className="whitespace-pre-wrap break-all">{JSON.stringify(e.meta)}</code>
                         ) : (
@@ -159,7 +159,7 @@ export default function AuditPage() {
                 </tbody>
               </table>
             </div>
-            <div className="flex items-center justify-between border-t border-gray-100 px-4 py-3 text-sm text-gray-500">
+            <div className="flex items-center justify-between border-t border-line/70 px-4 py-3 text-sm text-soft">
               <span>
                 {total} entr{total === 1 ? 'y' : 'ies'} · page {page + 1} of {pages}
               </span>
