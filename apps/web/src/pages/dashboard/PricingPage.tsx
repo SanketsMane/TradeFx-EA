@@ -12,6 +12,7 @@ const MONEY_RE = /^\d{1,9}(\.\d{1,2})?$/;
 
 interface RowState {
   basePrice: string;
+  salePrice: string; // '' = no sale
   extraAccountPrice: string;
   currency: string;
   active: boolean;
@@ -21,6 +22,7 @@ function PriceRow({ row, onSaved }: { row: ProductPriceView; onSaved: () => void
   const toast = useToast();
   const [form, setForm] = useState<RowState>({
     basePrice: row.basePrice,
+    salePrice: row.salePrice ?? '',
     extraAccountPrice: row.extraAccountPrice,
     currency: row.currency,
     active: row.active,
@@ -30,6 +32,7 @@ function PriceRow({ row, onSaved }: { row: ProductPriceView; onSaved: () => void
 
   const dirty =
     form.basePrice !== row.basePrice ||
+    form.salePrice !== (row.salePrice ?? '') ||
     form.extraAccountPrice !== row.extraAccountPrice ||
     form.currency !== row.currency ||
     form.active !== row.active;
@@ -38,9 +41,15 @@ function PriceRow({ row, onSaved }: { row: ProductPriceView; onSaved: () => void
     const base = Number(form.basePrice);
     const extra = Number(form.extraAccountPrice);
     if (!Number.isFinite(base) || !Number.isFinite(extra)) return null;
+    const saleNum = Number(form.salePrice);
+    const hasSale =
+      form.salePrice.trim() !== '' && Number.isFinite(saleNum) && saleNum > 0 && saleNum < base;
+    const effBase = hasSale ? saleNum : base;
     return {
-      one: formatMoney(form.basePrice, form.currency),
-      three: formatMoney(String(base + extra * 2), form.currency),
+      hasSale,
+      listOne: formatMoney(form.basePrice, form.currency),
+      one: formatMoney(String(effBase), form.currency),
+      three: formatMoney(String(effBase + extra * 2), form.currency),
     };
   })();
 
@@ -50,6 +59,17 @@ function PriceRow({ row, onSaved }: { row: ProductPriceView; onSaved: () => void
       setErr('Prices must be a positive amount with up to 2 decimals (e.g. 1600 or 1600.50).');
       return;
     }
+    const sale = form.salePrice.trim();
+    if (sale !== '') {
+      if (!MONEY_RE.test(sale)) {
+        setErr('Sale price must be a positive amount with up to 2 decimals, or empty for no sale.');
+        return;
+      }
+      if (Number(sale) >= Number(form.basePrice)) {
+        setErr('Sale price must be below the base price.');
+        return;
+      }
+    }
     if (form.currency.trim().length !== 3) {
       setErr('Currency must be a 3-letter code, e.g. USD.');
       return;
@@ -58,6 +78,7 @@ function PriceRow({ row, onSaved }: { row: ProductPriceView; onSaved: () => void
     try {
       await pricingApi.set(row.productSlug, {
         basePrice: form.basePrice,
+        salePrice: sale, // '' clears the sale
         extraAccountPrice: form.extraAccountPrice,
         currency: form.currency.trim().toUpperCase(),
         active: form.active,
@@ -89,12 +110,20 @@ function PriceRow({ row, onSaved }: { row: ProductPriceView; onSaved: () => void
         </label>
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Field label="Base price (1 account)">
           <Input
             inputMode="decimal"
             value={form.basePrice}
             onChange={(e) => setForm((f) => ({ ...f, basePrice: e.target.value }))}
+          />
+        </Field>
+        <Field label="Sale price (optional)" hint="Charged to everyone; base shows struck through. Blank = no sale.">
+          <Input
+            inputMode="decimal"
+            placeholder="— none —"
+            value={form.salePrice}
+            onChange={(e) => setForm((f) => ({ ...f, salePrice: e.target.value }))}
           />
         </Field>
         <Field label="Per extra account">
@@ -115,8 +144,13 @@ function PriceRow({ row, onSaved }: { row: ProductPriceView; onSaved: () => void
 
       {preview && (
         <p className="mt-3 text-xs text-gray-500">
-          1 account = <span className="font-medium text-gray-700">{preview.one}</span> · 3 accounts ={' '}
-          <span className="font-medium text-gray-700">{preview.three}</span>
+          1 account ={' '}
+          {preview.hasSale && (
+            <span className="text-gray-400 line-through">{preview.listOne} </span>
+          )}
+          <span className="font-medium text-gray-700">{preview.one}</span>
+          {preview.hasSale && <span className="ml-1 font-medium text-green-600">(on sale)</span>} · 3
+          accounts = <span className="font-medium text-gray-700">{preview.three}</span>
         </p>
       )}
       {err && <p className="mt-2 text-sm text-red-600">{err}</p>}

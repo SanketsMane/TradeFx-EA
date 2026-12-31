@@ -88,10 +88,13 @@ export class CheckoutService {
     const n = dto.accounts;
     const extraAccounts = n - 1;
 
+    // List (anchor) price for the first account — before any discount.
     const normalBase = cfg.base;
     const subtotalDec = r2(normalBase.plus(cfg.extra.times(extraAccounts)));
 
-    let effectiveBase = normalBase;
+    // Automatic promo price (applies to everyone, no code). This is the base a
+    // buyer pays unless a coupon beats it further.
+    let effectiveBase = cfg.sale && cfg.sale.lt(normalBase) ? cfg.sale : normalBase;
     let couponRow: Coupon | null = null;
     if (dto.couponCode && dto.couponCode.trim().length > 0) {
       couponRow = await this.coupons.validate(dto.couponCode, dto.productSlug);
@@ -99,7 +102,8 @@ export class CheckoutService {
         throw new BadRequestException('That coupon is in a different currency to this product.');
       }
       const override = new Prisma.Decimal(couponRow.priceOverride);
-      if (override.gte(normalBase)) {
+      // The coupon must beat the price the buyer would already get (incl. the sale).
+      if (override.gte(effectiveBase)) {
         throw new BadRequestException('That coupon does not reduce the price of this product.');
       }
       effectiveBase = override;

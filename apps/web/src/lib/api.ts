@@ -1222,6 +1222,9 @@ export interface ProductPriceView {
   productName: string;
   /** Decimal strings, 2dp — never parse to a float for money display/maths. */
   basePrice: string;
+  /** Promo price everyone pays (first account), or null. When set it is below
+   *  basePrice, which becomes the struck-through list price. */
+  salePrice: string | null;
   extraAccountPrice: string;
   currency: string;
   active: boolean;
@@ -1264,7 +1267,14 @@ export const pricingApi = {
   /** Admin: set a product's price. */
   set: (
     slug: string,
-    input: { basePrice: string; extraAccountPrice: string; currency?: string; active?: boolean },
+    input: {
+      basePrice: string;
+      extraAccountPrice: string;
+      /** Omit to leave unchanged; "" to clear the sale; else a value below base. */
+      salePrice?: string;
+      currency?: string;
+      active?: boolean;
+    },
   ) => apiFetch<ProductPriceView>(`/pricing/${slug}`, { method: 'PUT', body: JSON.stringify(input) }),
 };
 

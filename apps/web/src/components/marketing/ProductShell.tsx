@@ -20,11 +20,27 @@ function PriceTag({ price }: { price: ProductPriceView | null }) {
   // siblings would render as several adjacent text nodes; the prerender
   // snapshots client DOM (no hydration comment markers), so on re-parse those
   // collapse into one node and hydration fails (React #425). See the price
-  // seed note below and the prerender script.
+  // seed note below and the prerender script. Spacing between the two price
+  // figures is a className margin, never a bare {' '} text node, for the same
+  // reason.
+  const tail = ` for one account · +${formatMoney(price.extraAccountPrice, price.currency)} per additional account`;
+  if (price.salePrice) {
+    return (
+      <p className="mt-4 text-sm text-soft">
+        <span className="text-faint line-through">
+          {formatMoney(price.basePrice, price.currency)}
+        </span>
+        <span className="ml-2 font-semibold text-price">
+          {formatMoney(price.salePrice, price.currency)}
+        </span>
+        {tail}
+      </p>
+    );
+  }
   return (
     <p className="mt-4 text-sm text-soft">
       <span className="font-semibold">{formatMoney(price.basePrice, price.currency)}</span>
-      {` for one account · +${formatMoney(price.extraAccountPrice, price.currency)} per additional account`}
+      {tail}
     </p>
   );
 }
@@ -91,7 +107,7 @@ export default function ProductShell({
               description: product.summary,
               image: product.cardImage,
               category: product.strategy,
-              offer: { price: price.basePrice, currency: price.currency },
+              offer: { price: price.salePrice ?? price.basePrice, currency: price.currency },
             }),
           ]
         : []),

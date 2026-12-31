@@ -22,7 +22,8 @@ export const MAX_ACCOUNTS = 50;
 export interface PriceView {
   productSlug: string;
   productName: string;
-  basePrice: string; // decimal string, 2dp
+  basePrice: string; // decimal string, 2dp — list/anchor price for the first account
+  salePrice: string | null; // decimal string, 2dp — promo price everyone pays, or null
   extraAccountPrice: string; // decimal string, 2dp
   currency: string;
   active: boolean;
@@ -46,11 +47,20 @@ function money(d: Prisma.Decimal | string): string {
   return new Prisma.Decimal(d).toFixed(2);
 }
 
+/** The sale price, only when it is set AND genuinely below the list price. */
+function effectiveSale(row: ProductPrice): Prisma.Decimal | null {
+  if (row.salePrice === null || row.salePrice === undefined) return null;
+  const sale = new Prisma.Decimal(row.salePrice);
+  return sale.gt(0) && sale.lt(new Prisma.Decimal(row.basePrice)) ? sale : null;
+}
+
 function toView(row: ProductPrice): PriceView {
+  const sale = effectiveSale(row);
   return {
     productSlug: row.productSlug,
     productName: productName(row.productSlug),
     basePrice: money(row.basePrice),
+    salePrice: sale ? money(sale) : null,
     extraAccountPrice: money(row.extraAccountPrice),
     currency: row.currency,
     active: row.active,
@@ -120,17 +130,21 @@ export class PricingService implements OnModuleInit {
     }
 
     const base = new Prisma.Decimal(row.basePrice);
+    const sale = effectiveSale(row);
+    const effBase = sale ?? base; // what the first account actually costs
     const extra = new Prisma.Decimal(row.extraAccountPrice);
     const extraAccounts = n - 1;
     const extraTotal = extra.times(extraAccounts);
-    const total = base.plus(extraTotal).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
+    const r2 = (d: Prisma.Decimal) => d.toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
+    const listTotal = r2(base.plus(extraTotal)); // before the automatic sale
+    const total = r2(effBase.plus(extraTotal)); // charged
 
     const lineItems = [
       {
         label: `${productName(slug)} — bot licence + set files (1 account)`,
         quantity: 1,
-        unitAmount: money(base),
-        amount: money(base),
+        unitAmount: money(effBase),
+        amount: money(effBase),
       },
     ];
     if (extraAccounts > 0) {
@@ -148,9 +162,9 @@ export class PricingService implements OnModuleInit {
       currency: row.currency,
       accounts: n,
       extraAccounts,
-      unitBase: money(base),
+      unitBase: money(effBase),
       unitExtra: money(extra),
-      subtotal: money(total),
+      subtotal: money(listTotal),
       total: money(total),
       lineItems,
     };
@@ -163,6 +177,7 @@ export class PricingService implements OnModuleInit {
    */
   async priceConfig(slug: string): Promise<{
     base: Prisma.Decimal;
+    sale: Prisma.Decimal | null;
     extra: Prisma.Decimal;
     currency: string;
   }> {
@@ -173,6 +188,7 @@ export class PricingService implements OnModuleInit {
     }
     return {
       base: new Prisma.Decimal(row.basePrice),
+      sale: effectiveSale(row),
       extra: new Prisma.Decimal(row.extraAccountPrice),
       currency: row.currency,
     };
@@ -186,6 +202,23 @@ export class PricingService implements OnModuleInit {
     const extraAccountPrice = new Prisma.Decimal(dto.extraAccountPrice).toDecimalPlaces(2);
     const currency = (dto.currency ?? DEFAULT_CURRENCY).toUpperCase();
 
+    // Optional promo price. Omitted => left unchanged; '' (empty) => clear the
+    // sale; otherwise it must be a positive amount strictly below basePrice.
+    let saleField: { salePrice?: Prisma.Decimal | null } = {};
+    if (dto.salePrice !== undefined) {
+      if (dto.salePrice.trim() === '') {
+        saleField = { salePrice: null };
+      } else {
+        const sp = new Prisma.Decimal(dto.salePrice).toDecimalPlaces(2);
+        if (sp.lte(0) || sp.gte(basePrice)) {
+          throw new BadRequestException(
+            'salePrice must be a positive amount below the base price.',
+          );
+        }
+        saleField = { salePrice: sp };
+      }
+    }
+
     const before = await this.prisma.productPrice.findUnique({ where: { productSlug: slug } });
 
     const row = await this.prisma.productPrice.upsert({
@@ -197,6 +230,7 @@ export class PricingService implements OnModuleInit {
         currency,
         active: dto.active ?? true,
         updatedById: actorId,
+        ...saleField,
       },
       update: {
         basePrice,
@@ -204,6 +238,7 @@ export class PricingService implements OnModuleInit {
         currency,
         ...(dto.active !== undefined ? { active: dto.active } : {}),
         updatedById: actorId,
+        ...saleField,
       },
     });
 
@@ -217,6 +252,7 @@ export class PricingService implements OnModuleInit {
         from: before
           ? {
               basePrice: money(before.basePrice),
+              salePrice: before.salePrice ? money(before.salePrice) : null,
               extraAccountPrice: money(before.extraAccountPrice),
               currency: before.currency,
               active: before.active,
@@ -224,6 +260,7 @@ export class PricingService implements OnModuleInit {
           : null,
         to: {
           basePrice: money(row.basePrice),
+          salePrice: row.salePrice ? money(row.salePrice) : null,
           extraAccountPrice: money(row.extraAccountPrice),
           currency: row.currency,
           active: row.active,

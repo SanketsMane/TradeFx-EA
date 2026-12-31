@@ -6,6 +6,7 @@ const D = (v: string | number) => new Prisma.Decimal(v);
 
 function make(opts: {
   base?: string;
+  sale?: string;
   extra?: string;
   currency?: string;
   coupon?: { priceOverride: string; currency: string; code: string } | null;
@@ -13,6 +14,7 @@ function make(opts: {
   const pricing = {
     priceConfig: jest.fn().mockResolvedValue({
       base: D(opts.base ?? '1600'),
+      sale: opts.sale ? D(opts.sale) : null,
       extra: D(opts.extra ?? '800'),
       currency: opts.currency ?? 'USD',
     }),
@@ -61,6 +63,39 @@ describe('CheckoutService.quote (money math)', () => {
     expect(q.total).toBe('2300.00');
     expect(q.discount).toBe('100.00');
     expect(q.coupon).toEqual({ code: 'SAVE100', applied: true });
+  });
+
+  it('charges an automatic sale price to everyone, discount vs list, no coupon', async () => {
+    const svc = make({ sale: '200' });
+    const q = await svc.quote({ productSlug: 'investor', accounts: 1 });
+    expect(q.subtotal).toBe('1600.00'); // list
+    expect(q.total).toBe('200.00'); // charged
+    expect(q.discount).toBe('1400.00');
+    expect(q.coupon).toBeNull();
+  });
+
+  it('sale discounts the first account only; extras stay at list extra price', async () => {
+    const svc = make({ sale: '200' });
+    const q = await svc.quote({ productSlug: 'investor', accounts: 2 }); // 200 + 800
+    expect(q.subtotal).toBe('2400.00'); // 1600 + 800
+    expect(q.total).toBe('1000.00');
+    expect(q.discount).toBe('1400.00');
+  });
+
+  it('a coupon only applies if it beats the automatic sale price', async () => {
+    // coupon 300 is above the 200 sale -> rejected (does not reduce further)
+    const svc = make({ sale: '200', coupon: { priceOverride: '300', currency: 'USD', code: 'X' } });
+    await expect(
+      svc.quote({ productSlug: 'investor', accounts: 1, couponCode: 'X' }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('a coupon below the sale price stacks and wins', async () => {
+    const svc = make({ sale: '200', coupon: { priceOverride: '150', currency: 'USD', code: 'DEEP' } });
+    const q = await svc.quote({ productSlug: 'investor', accounts: 1, couponCode: 'DEEP' });
+    expect(q.total).toBe('150.00');
+    expect(q.subtotal).toBe('1600.00');
+    expect(q.discount).toBe('1450.00');
   });
 
   it('rejects a coupon whose currency differs from the product', async () => {

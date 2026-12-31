@@ -652,6 +652,12 @@ model ProductPrice {
   productSlug       String  @unique
   basePrice         Decimal @db.Decimal(12, 2)
   extraAccountPrice Decimal @db.Decimal(12, 2)
+  /// Promotional sale price for the FIRST account, applied automatically to
+  /// EVERY buyer (no coupon code needed). When set and below `basePrice`, this
+  /// is the amount actually charged for the first account; `basePrice` becomes
+  /// the struck-through list/anchor price shown on the site. Null = no sale.
+  /// A coupon may still reduce the price further below this. Exact DECIMAL(12,2).
+  salePrice         Decimal? @db.Decimal(12, 2)
   currency          String  @default("USD")
   /// When false the product shows "quote only" and cannot be bought online.
   active            Boolean @default(true)
