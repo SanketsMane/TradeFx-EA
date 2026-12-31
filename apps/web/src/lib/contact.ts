@@ -5,6 +5,13 @@
 export const TELEGRAM_HANDLE = 'TradeFx7170';
 export const TELEGRAM_URL = `https://t.me/${TELEGRAM_HANDLE}`;
 
+/**
+ * Public Telegram community group (invite link). Distinct from TELEGRAM_URL,
+ * which is the account used for direct support. Shown as the "join us" link in
+ * the footer and community CTAs.
+ */
+export const TELEGRAM_GROUP_URL = 'https://t.me/+CGEHusOivqQxNDFl';
+
 /** Public Instagram account. */
 export const INSTAGRAM_HANDLE = 'tradefx.in_official';
 export const INSTAGRAM_URL = `https://www.instagram.com/${INSTAGRAM_HANDLE}/`;

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { productBySlug, products, services } from '@/lib/catalog';
-import { INSTAGRAM_URL, TELEGRAM_URL, YOUTUBE_URL } from '@/lib/contact';
+import { INSTAGRAM_URL, TELEGRAM_GROUP_URL, YOUTUBE_URL } from '@/lib/contact';
 import FloatingTelegram from './FloatingTelegram';
 import Mql5Badge from './Mql5Badge';
 import Logo from './Logo';
@@ -95,10 +95,10 @@ export default function SiteFooter() {
               <YouTubeIcon />
             </a>
             <a
-              href={TELEGRAM_URL}
+              href={TELEGRAM_GROUP_URL}
               target="_blank"
               rel="noreferrer"
-              aria-label="TradeFx on Telegram"
+              aria-label="Join the TradeFx Telegram group"
               className="focus-ring inline-flex h-11 w-11 items-center justify-center rounded-md text-soft transition-colors hover:text-fg"
             >
               <TelegramIcon />
